@@ -22,6 +22,7 @@ import { HourlyStrip } from "@/components/hourly-strip"
 import { DailyForecast } from "@/components/daily-forecast"
 import { FavoritesList } from "@/components/favorites-list"
 import { SaveFavoriteButton } from "@/components/save-favorite-button"
+import { WeatherMap } from "@/components/weather-map"
 
 // Shown on first load so the dashboard is never empty.
 const DEFAULT_CITY: CitySearchResult = {
@@ -73,6 +74,7 @@ export function WeatherDashboard({ favorites }: Props) {
       />
       <HourlyStrip state={forecast.state} onRetry={forecast.retry} />
       <DailyForecast state={forecast.state} onRetry={forecast.retry} />
+      <WeatherMap lat={city.lat} lon={city.lon} />
     </div>
   )
 }
