@@ -52,3 +52,87 @@ export type OpenWeatherErrorResponse = {
   cod: string | number
   message: string
 }
+
+// ===========================================================================
+// Day 3 — forecast and city search
+// ===========================================================================
+
+// --- Our own shapes (what our routes send to the browser) ------------------
+
+// One 3-hour reading, used by the "next 24 hours" strip.
+export type HourlyBlock = {
+  time: number // Unix time in seconds (UTC)
+  tempC: number
+  icon: string // OpenWeatherMap icon code, e.g. "10d"
+  condition: string // Bulgarian description from lang=bg, e.g. "слаб дъжд"
+  pop: number // probability of precipitation, 0 to 1
+}
+
+// One day in the 5-day list.
+export type DailyForecast = {
+  date: string // the city's local calendar date, "YYYY-MM-DD"
+  minC: number
+  maxC: number
+  icon: string // from the reading closest to local midday
+  condition: string
+}
+
+// What /api/forecast returns.
+// timezoneOffset is not in the original plan. It is needed because
+// OpenWeatherMap gives the city's timezone only as a shift in seconds
+// (e.g. 7200 for Sofia in winter), not as a name like "Europe/Sofia".
+// The browser needs that number to show times in the city's local time.
+export type ForecastResponse = {
+  timezoneOffset: number // seconds east of UTC
+  hourly: HourlyBlock[]
+  daily: DailyForecast[]
+}
+
+// One match from /api/geocode.
+export type CitySearchResult = {
+  name: string // Bulgarian name when OpenWeatherMap has one, else the default
+  country: string // two-letter code, e.g. "BG"
+  state?: string
+  lat: number
+  lon: number
+}
+
+// --- OpenWeatherMap's shapes (what upstream sends to our server) -----------
+// As above: only the fields we actually read.
+
+// One entry in /data/2.5/forecast's "list" array (40 of them, 3 hours apart).
+export type OpenWeatherForecastItem = {
+  dt: number // Unix time in seconds (UTC)
+  main: { temp: number; temp_min: number; temp_max: number }
+  weather: OpenWeatherCondition[]
+  pop: number // 0 to 1
+}
+
+export type OpenWeatherForecastResponse = {
+  list: OpenWeatherForecastItem[]
+  city: {
+    name: string
+    country: string
+    timezone: number // shift from UTC in seconds
+  }
+}
+
+// --- Open-Meteo's geocoding shape (city search only) -----------------------
+// Chosen on Day 3 over OpenWeatherMap's geocoder, which matches whole names
+// only and cannot autocomplete. With language=bg, names come in Bulgarian.
+
+export type OpenMeteoGeocodeItem = {
+  name: string // e.g. "Пловдив"
+  latitude: number
+  longitude: number
+  // GeoNames place type. "PPL…" = populated place (PPL village/town,
+  // PPLA regional centre, PPLC capital…); "PK" peak, "AIRP" airport, etc.
+  feature_code?: string
+  country_code?: string // two-letter code, e.g. "BG"
+  admin1?: string // top-level region, e.g. "Област София град"
+}
+
+// "results" is left out entirely when nothing matches.
+export type OpenMeteoGeocodeResponse = {
+  results?: OpenMeteoGeocodeItem[]
+}

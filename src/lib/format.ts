@@ -1,0 +1,64 @@
+// How numbers, times and dates are written on screen. One place, so the
+// card, the hourly strip and the 5-day list always agree.
+//
+// Timezones: OpenWeatherMap gives a city's timezone only as an offset in
+// seconds (e.g. 7200), not a name like "Europe/Sofia". So we add the offset
+// to the timestamp ourselves and then ask Intl.DateTimeFormat to format the
+// result as UTC. The clock it prints is the city's wall clock, whatever
+// timezone the visitor's own computer is in. Weekday and month names still
+// come from Intl ('bg-BG'), never from a hand-written list.
+
+const oneDecimal = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 1 })
+
+const timeFormat = new Intl.DateTimeFormat("bg-BG", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+})
+const weekdayFormat = new Intl.DateTimeFormat("bg-BG", { weekday: "long", timeZone: "UTC" })
+const shortDateFormat = new Intl.DateTimeFormat("bg-BG", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+})
+
+// "12°": no space before the degree sign, per BULGARIAN-COPY.md.
+export function degrees(celsius: number): string {
+  return `${Math.round(celsius)}°`
+}
+
+// "8,2 м/с": Bulgarian decimal comma.
+export function windSpeed(metresPerSecond: number): string {
+  return `${oneDecimal.format(metresPerSecond)} м/с`
+}
+
+// 0.27 -> "27%"
+export function percent(fraction: number): string {
+  return `${Math.round(fraction * 100)}%`
+}
+
+// "14:00 ч." in the city's local time.
+export function cityTime(unixSeconds: number, timezoneOffset: number): string {
+  return timeFormat.format(new Date((unixSeconds + timezoneOffset) * 1000))
+}
+
+// The city's local calendar date right now, "YYYY-MM-DD".
+export function cityToday(timezoneOffset: number, nowMs: number = Date.now()): string {
+  return new Date(nowMs + timezoneOffset * 1000).toISOString().slice(0, 10)
+}
+
+// "2026-12-10" is already a local date (see lib/forecast.ts), so it is read
+// as midnight UTC and formatted as UTC: no second shift.
+function fromDateKey(dateKey: string): Date {
+  return new Date(`${dateKey}T00:00:00Z`)
+}
+
+// "четвъртък"
+export function weekdayName(dateKey: string): string {
+  return weekdayFormat.format(fromDateKey(dateKey))
+}
+
+// Short date, e.g. "10.12" (Intl's bg-BG style for day + short month).
+export function shortDate(dateKey: string): string {
+  return shortDateFormat.format(fromDateKey(dateKey))
+}
