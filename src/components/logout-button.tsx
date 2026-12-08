@@ -40,7 +40,7 @@ export function LogoutButton() {
         onClick={handleLogout}
         disabled={pending}
         aria-busy={pending}
-        className="rounded-lg border border-foreground/20 px-3 py-1.5 text-sm font-medium disabled:opacity-60"
+        className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium disabled:opacity-60"
       >
         {pending ? "Моля, изчакайте…" : "Изход"}
       </button>

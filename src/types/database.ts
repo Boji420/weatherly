@@ -25,3 +25,8 @@ export type Favorite = {
 // `created_at` itself. `user_id` must be the logged-in user's own id —
 // the RLS insert policy rejects any other value.
 export type NewFavorite = Omit<Favorite, "id" | "created_at">
+
+// What the dashboard reads for its favourites list (Day 4). Only the
+// columns the page needs: no user_id (the page already knows it is yours)
+// and no created_at.
+export type SavedFavorite = Pick<Favorite, "id" | "city_name" | "country" | "lat" | "lon">

@@ -18,8 +18,8 @@ type FieldProps = {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-foreground/20 bg-background px-3 py-2.5 text-base " +
-  "outline-none focus:border-foreground/60 disabled:opacity-60 " +
+  "w-full rounded-lg border border-border-strong bg-background px-3 py-2.5 text-base " +
+  "focus:border-accent disabled:opacity-60 " +
   "aria-[invalid=true]:border-foreground"
 
 export function TextField(props: FieldProps) {
@@ -62,7 +62,7 @@ export function PasswordField(props: Omit<FieldProps, "type">) {
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-controls={id}
-          className="text-sm text-foreground/60 underline-offset-4 hover:underline"
+          className="text-sm text-muted underline-offset-4 hover:underline"
         >
           {visible ? "Скрий паролата" : "Покажи паролата"}
         </button>
@@ -115,7 +115,7 @@ export function FormError({ message }: { message: string | null }) {
   return (
     <p
       role="alert"
-      className="rounded-lg border border-foreground/30 bg-foreground/5 px-3 py-2.5 text-sm"
+      className="rounded-lg border border-border-strong bg-surface px-3 py-2.5 text-sm"
     >
       {message}
     </p>

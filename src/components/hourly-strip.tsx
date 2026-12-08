@@ -17,7 +17,7 @@ export function HourlyStrip({ state, onRetry }: Props) {
     <section
       aria-labelledby="hourly-heading"
       aria-busy={state.status === "loading"}
-      className="rounded-2xl border border-foreground/10 p-5 sm:p-6"
+      className="rounded-2xl border border-border p-5 sm:p-6"
     >
       <h2 id="hourly-heading" className="text-lg font-semibold">
         Следващите 24 часа
@@ -45,8 +45,8 @@ export function HourlyStrip({ state, onRetry }: Props) {
 
 function HourItem({ block, timezoneOffset }: { block: HourlyBlock; timezoneOffset: number }) {
   return (
-    <li className="flex w-20 shrink-0 snap-start flex-col items-center gap-1 rounded-xl bg-foreground/5 px-2 py-3 text-center">
-      <span className="text-sm text-foreground/70">{cityTime(block.time, timezoneOffset)}</span>
+    <li className="flex w-20 shrink-0 snap-start flex-col items-center gap-1 rounded-xl bg-surface px-2 py-3 text-center">
+      <span className="text-sm text-muted">{cityTime(block.time, timezoneOffset)}</span>
       {block.icon && (
         <Image
           src={`https://openweathermap.org/img/wn/${block.icon}@2x.png`}
@@ -61,7 +61,7 @@ function HourItem({ block, timezoneOffset }: { block: HourlyBlock; timezoneOffse
       <span className="text-base font-semibold">{degrees(block.tempC)}</span>
       {/* Only when rain or snow is possible at all, as the plan asks. */}
       {block.pop > 0 && (
-        <span className="flex items-center gap-0.5 text-xs text-foreground/70">
+        <span className="flex items-center gap-0.5 text-xs text-muted">
           <DropIcon />
           <span className="sr-only">Вероятност за валежи</span>
           {percent(block.pop)}
@@ -88,7 +88,7 @@ function StripSkeleton() {
         <div
           key={i}
           aria-hidden="true"
-          className="h-[124px] w-20 shrink-0 rounded-xl bg-foreground/10 motion-safe:animate-pulse"
+          className="h-[124px] w-20 shrink-0 rounded-xl bg-surface-strong motion-safe:animate-pulse"
         />
       ))}
     </div>

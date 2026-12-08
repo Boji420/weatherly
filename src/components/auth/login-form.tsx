@@ -58,7 +58,7 @@ export function LoginForm({ notice }: { notice: string | null }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Добре дошли отново</h1>
-        <p className="text-foreground/70">Влезте, за да видите любимите си градове.</p>
+        <p className="text-muted">Влезте, за да видите любимите си градове.</p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -85,7 +85,7 @@ export function LoginForm({ notice }: { notice: string | null }) {
         <SubmitButton label="Вход" pending={pending} />
       </form>
 
-      <p className="text-sm text-foreground/70">
+      <p className="text-sm text-muted">
         Нямате акаунт?{" "}
         <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">
           Регистрирайте се

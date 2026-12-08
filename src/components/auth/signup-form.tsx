@@ -89,7 +89,7 @@ export function SignupForm() {
     return (
       <div className="flex flex-col gap-3" role="status">
         <h1 className="text-2xl font-semibold tracking-tight">Проверете имейла си</h1>
-        <p className="text-foreground/70">
+        <p className="text-muted">
           Изпратихме линк за потвърждение на{" "}
           <span className="font-medium text-foreground">{sentTo}</span>. Отворете го, за да
           активирате акаунта си.
@@ -102,7 +102,7 @@ export function SignupForm() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Създайте акаунт</h1>
-        <p className="text-foreground/70">
+        <p className="text-muted">
           Запазвайте любимите си градове и ги намирайте при всяко влизане.
         </p>
       </div>
@@ -142,7 +142,7 @@ export function SignupForm() {
         <SubmitButton label="Създайте акаунт" pending={pending} />
       </form>
 
-      <p className="text-sm text-foreground/70">
+      <p className="text-sm text-muted">
         Вече имате акаунт?{" "}
         <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
           Влезте

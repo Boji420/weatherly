@@ -5,6 +5,7 @@
 // selection, so it is visible even while the weather is loading or failed.
 
 import Image from "next/image"
+import type { ReactNode } from "react"
 import type { CitySearchResult, CurrentWeather } from "@/types/weather"
 import type { ApiState } from "@/lib/use-api"
 import { SectionError } from "@/components/section-error"
@@ -14,20 +15,26 @@ type Props = {
   city: CitySearchResult
   state: ApiState<CurrentWeather>
   onRetry: () => void
+  // The save button, passed in by the dashboard. The card only decides
+  // where it goes, not what it does.
+  action?: ReactNode
 }
 
-export function CurrentWeatherCard({ city, state, onRetry }: Props) {
+export function CurrentWeatherCard({ city, state, onRetry, action }: Props) {
   return (
     <section
       aria-busy={state.status === "loading"}
-      className="rounded-2xl border border-foreground/10 p-5 sm:p-6"
+      className="rounded-2xl border border-border p-5 sm:p-6"
     >
-      <h1 className="text-2xl font-semibold">
-        {city.name}
-        <span className="ml-2 text-base font-normal text-foreground/60">
-          {city.country}
-        </span>
-      </h1>
+      <div className="flex items-start justify-between gap-4">
+        <h1 className="min-w-0 text-2xl font-semibold">
+          {city.name}
+          <span className="ml-2 text-base font-normal text-muted">
+            {city.country}
+          </span>
+        </h1>
+        {action}
+      </div>
 
       <div className="mt-4">
         {state.status === "loading" && <CardSkeleton />}
@@ -58,7 +65,7 @@ function CardBody({ weather }: { weather: CurrentWeather }) {
         )}
         <div>
           <p className="text-5xl font-semibold tracking-tight">{degrees(weather.tempC)}</p>
-          <p className="mt-1 text-foreground/70 first-letter:uppercase">
+          <p className="mt-1 text-muted first-letter:uppercase">
             {weather.description}
           </p>
         </div>
@@ -66,15 +73,15 @@ function CardBody({ weather }: { weather: CurrentWeather }) {
 
       <dl className="grid grid-cols-3 gap-4 text-sm sm:gap-8">
         <div>
-          <dt className="text-foreground/60">Усеща се като</dt>
+          <dt className="text-muted">Усеща се като</dt>
           <dd className="mt-0.5 text-base font-medium">{degrees(weather.feelsLikeC)}</dd>
         </div>
         <div>
-          <dt className="text-foreground/60">Влажност</dt>
+          <dt className="text-muted">Влажност</dt>
           <dd className="mt-0.5 text-base font-medium">{weather.humidity}%</dd>
         </div>
         <div>
-          <dt className="text-foreground/60">Вятър</dt>
+          <dt className="text-muted">Вятър</dt>
           <dd className="mt-0.5 text-base font-medium">
             {windSpeed(weather.windMs)}
           </dd>
@@ -88,7 +95,7 @@ function CardBody({ weather }: { weather: CurrentWeather }) {
 // layout does not jump when the data arrives. motion-safe: the pulse is
 // switched off for visitors who ask their system for reduced motion.
 function CardSkeleton() {
-  const block = "rounded-md bg-foreground/10 motion-safe:animate-pulse"
+  const block = "rounded-md bg-surface-strong motion-safe:animate-pulse"
   return (
     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <span className="sr-only">Зареждане…</span>

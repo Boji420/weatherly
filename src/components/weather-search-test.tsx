@@ -59,7 +59,7 @@ export function WeatherSearchTest() {
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="flex-1 rounded border border-zinc-400 bg-transparent px-3 py-2"
+            className="flex-1 rounded border border-border-strong bg-transparent px-3 py-2"
             autoComplete="off"
           />
           {/* Icon button: its accessible name comes from the label above,
@@ -68,7 +68,7 @@ export function WeatherSearchTest() {
             type="submit"
             aria-labelledby="city-label"
             disabled={view.status === "loading"}
-            className="rounded border border-zinc-400 px-3 py-2 disabled:opacity-50"
+            className="rounded border border-border-strong px-3 py-2 disabled:opacity-50"
           >
             <svg
               aria-hidden="true"
@@ -92,7 +92,7 @@ export function WeatherSearchTest() {
         {view.status === "loading" && <p>Зареждане…</p>}
 
         {view.status === "error" && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-foreground">
             {view.message}
           </p>
         )}

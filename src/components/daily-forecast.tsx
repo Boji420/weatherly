@@ -15,7 +15,7 @@ export function DailyForecast({ state, onRetry }: Props) {
     <section
       aria-labelledby="daily-heading"
       aria-busy={state.status === "loading"}
-      className="rounded-2xl border border-foreground/10 p-5 sm:p-6"
+      className="rounded-2xl border border-border p-5 sm:p-6"
     >
       <h2 id="daily-heading" className="text-lg font-semibold">
         Прогноза за 5 дни
@@ -41,7 +41,7 @@ function DayList({ days, timezoneOffset }: { days: Day[]; timezoneOffset: number
   const today = cityToday(timezoneOffset)
 
   return (
-    <ul className="divide-y divide-foreground/10">
+    <ul className="divide-y divide-border">
       {days.map((day) => (
         <li key={day.date} className="flex items-center gap-3 py-2">
           <div className="min-w-0 flex-1">
@@ -50,7 +50,7 @@ function DayList({ days, timezoneOffset }: { days: Day[]; timezoneOffset: number
             <p className="font-medium first-letter:uppercase">
               {day.date === today ? "Днес" : weekdayName(day.date)}
             </p>
-            <p className="text-xs text-foreground/60">{shortDate(day.date)}</p>
+            <p className="text-xs text-muted">{shortDate(day.date)}</p>
           </div>
           {day.icon && (
             <Image
@@ -64,8 +64,8 @@ function DayList({ days, timezoneOffset }: { days: Day[]; timezoneOffset: number
             />
           )}
           <p className="w-24 shrink-0 text-right tabular-nums">
-            <span className="text-foreground/60">{degrees(day.minC)}</span>
-            <span aria-hidden="true" className="mx-1.5 text-foreground/30">/</span>
+            <span className="text-muted">{degrees(day.minC)}</span>
+            <span aria-hidden="true" className="mx-1.5 text-border-strong">/</span>
             <span className="font-semibold">{degrees(day.maxC)}</span>
           </p>
         </li>
@@ -75,9 +75,9 @@ function DayList({ days, timezoneOffset }: { days: Day[]; timezoneOffset: number
 }
 
 function ListSkeleton() {
-  const block = "rounded-md bg-foreground/10 motion-safe:animate-pulse"
+  const block = "rounded-md bg-surface-strong motion-safe:animate-pulse"
   return (
-    <div className="divide-y divide-foreground/10">
+    <div className="divide-y divide-border">
       <span className="sr-only">Зареждане…</span>
       {Array.from({ length: 5 }, (_, i) => (
         <div key={i} aria-hidden="true" className="flex h-16 items-center gap-3 py-2">

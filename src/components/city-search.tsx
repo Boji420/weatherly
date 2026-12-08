@@ -158,7 +158,7 @@ export function CitySearch({ onSelect }: Props) {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        className="w-full rounded-lg border border-foreground/20 bg-background px-3 py-2.5 text-base outline-none focus:border-foreground/60"
+        className="w-full rounded-lg border border-border-strong bg-background px-3 py-2.5 text-base focus:border-accent"
       />
 
       {showDropdown && (
@@ -166,7 +166,9 @@ export function CitySearch({ onSelect }: Props) {
           // Clicking inside the dropdown would normally take focus away from
           // the input and close it before the click lands. This prevents that.
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-foreground/15 bg-background shadow-lg"
+          // border-strong: in dark mode a shadow is invisible, so the edge
+          // is what separates the dropdown from the card underneath.
+          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-strong bg-background shadow-lg"
         >
           {view.status === "results" ? (
             <ul id={listId} role="listbox" aria-label="Търсене на градове">
@@ -177,8 +179,8 @@ export function CitySearch({ onSelect }: Props) {
                   role="option"
                   aria-selected={i === activeIndex}
                   onClick={() => choose(city)}
-                  className={`cursor-pointer px-3 py-2.5 text-sm hover:bg-foreground/5 ${
-                    i === activeIndex ? "bg-foreground/10" : ""
+                  className={`cursor-pointer px-3 py-2.5 text-sm hover:bg-surface ${
+                    i === activeIndex ? "bg-surface-strong" : ""
                   }`}
                 >
                   {formatCity(city)}
@@ -190,7 +192,7 @@ export function CitySearch({ onSelect }: Props) {
             // message, announced to screen readers as it changes.
             <div id={listId} role="status" className="px-3 py-2.5 text-sm">
               {view.status === "searching" && (
-                <span className="text-foreground/60">Зареждане…</span>
+                <span className="text-muted">Зареждане…</span>
               )}
               {view.status === "no-results" && <span>Няма намерени резултати</span>}
               {view.status === "error" && (

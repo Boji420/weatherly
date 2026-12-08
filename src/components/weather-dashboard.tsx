@@ -14,11 +14,14 @@
 
 import { useState } from "react"
 import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
+import type { SavedFavorite } from "@/types/database"
 import { useApi } from "@/lib/use-api"
 import { CitySearch } from "@/components/city-search"
 import { CurrentWeatherCard } from "@/components/current-weather-card"
 import { HourlyStrip } from "@/components/hourly-strip"
 import { DailyForecast } from "@/components/daily-forecast"
+import { FavoritesList } from "@/components/favorites-list"
+import { SaveFavoriteButton } from "@/components/save-favorite-button"
 
 // Shown on first load so the dashboard is never empty.
 const DEFAULT_CITY: CitySearchResult = {
@@ -29,7 +32,12 @@ const DEFAULT_CITY: CitySearchResult = {
   lon: 23.3219,
 }
 
-export function WeatherDashboard() {
+type Props = {
+  // Read on the server by app/dashboard/page.tsx. null = could not load.
+  favorites: SavedFavorite[] | null
+}
+
+export function WeatherDashboard({ favorites }: Props) {
   // The one piece of shared state. The search box is the only thing that
   // changes it; everything below is derived from it.
   const [city, setCity] = useState<CitySearchResult>(DEFAULT_CITY)
@@ -43,10 +51,26 @@ export function WeatherDashboard() {
   // 5-day list are both derived from the same 40 readings.
   const forecast = useApi<ForecastResponse>(`/api/forecast?${coords}`)
 
+  // Is the displayed city saved? Same rule as the database's unique
+  // constraint: name + country. The id is what the button needs to remove it.
+  const savedFavorite = favorites?.find(
+    (f) => f.city_name === city.name && (f.country ?? "") === city.country,
+  )
+
   return (
     <div className="flex flex-col gap-6">
       <CitySearch onSelect={setCity} />
-      <CurrentWeatherCard city={city} state={current.state} onRetry={current.retry} />
+      <FavoritesList favorites={favorites} selected={city} onSelect={setCity} />
+      <CurrentWeatherCard
+        city={city}
+        state={current.state}
+        onRetry={current.retry}
+        action={
+          // key: a new city gets a fresh button, so an old message
+          // ("Този град вече е запазен") never sticks to the next city.
+          <SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />
+        }
+      />
       <HourlyStrip state={forecast.state} onRetry={forecast.retry} />
       <DailyForecast state={forecast.state} onRetry={forecast.retry} />
     </div>

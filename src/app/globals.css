@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
+/* Dark mode, Tailwind v4 style: there is no tailwind.config.ts, so the
+   rule lives here. It tells Tailwind that dark: utilities apply when the
+   element is inside something with class="dark", which next-themes puts
+   on <html>. (v4's default would be the OS setting only, with no way for
+   a toggle to override it.) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Colour tokens: the ONLY place colours are defined.
+
+   Components never name a colour ("zinc-400", "#2563eb"). They name a ROLE
+   ("muted text", "border"). Each role has one value for light and one for
+   dark, below. Changing the look of the whole app means editing these
+   lines, not hunting through components.
+
+   Contrast checked with the WCAG formula (Day 4), both themes:
+   text and muted text >= 4.5:1 on background and surface;
+   border-strong and accent >= 3:1 (the minimum for UI edges and focus).
+   Placeholder values; Day 5 replaces them with the real palette.
+   ========================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #ffffff; /* page */
+  --surface: #f4f4f5; /* tiles, hover */
+  --surface-strong: #e4e4e7; /* skeletons, selected/pressed */
+  --border: #e4e4e7; /* card edges, dividers */
+  --border-strong: #8a8a93; /* inputs and buttons: must be visible */
+  --foreground: #18181b; /* main text */
+  --muted: #52525b; /* secondary text */
+  --accent: #2563eb; /* focus ring, current selection */
 }
 
+.dark {
+  --background: #0a0a0b;
+  --surface: #18181b;
+  --surface-strong: #27272a;
+  --border: #27272a;
+  --border-strong: #71717a;
+  --foreground: #ededed;
+  --muted: #a1a1aa;
+  --accent: #60a5fa;
+}
+
+/* Exposes the tokens to Tailwind as colours: bg-surface, text-muted,
+   border-border, border-border-strong, ring/outline accent, and so on. */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* One visible focus ring for every focusable element, in both themes.
+   :focus-visible shows it for keyboard users only, not on mouse clicks. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
