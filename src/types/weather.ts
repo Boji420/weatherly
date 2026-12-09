@@ -16,6 +16,9 @@ export type CurrentWeather = {
   humidity: number // percent, 0-100
   windMs: number // metres per second
   observedAt: number // Unix time in seconds (when the reading was taken)
+  // Seconds east of UTC, from OpenWeatherMap's `timezone` field. Needed to
+  // show a city's local time (build spec Part F, item 6).
+  timezoneOffset: number
 }
 
 // ---------------------------------------------------------------------------

@@ -75,12 +75,19 @@ export function seconds(ms: number): number {
 
 // The CSS variables layout.tsx puts on <html>. globals.css reads them.
 // Names: --motion-<token>-duration and --motion-<token>-ease.
-export const motionCssVariables: Record<string, string> = Object.fromEntries(
-  (Object.keys(motion) as MotionName[]).flatMap((name) => [
-    [`--motion-${kebab(name)}-duration`, `${motion[name].duration}ms`],
-    [`--motion-${kebab(name)}-ease`, cssEase(name)],
-  ]),
-)
+// The loops too: --motion-marquee-duration, --motion-sky-min-duration,
+// --motion-sky-max-duration (CSS keyframe animations use these).
+export const motionCssVariables: Record<string, string> = {
+  ...Object.fromEntries(
+    (Object.keys(motion) as MotionName[]).flatMap((name) => [
+      [`--motion-${kebab(name)}-duration`, `${motion[name].duration}ms`],
+      [`--motion-${kebab(name)}-ease`, cssEase(name)],
+    ]),
+  ),
+  "--motion-marquee-duration": `${loops.marqueeMs}ms`,
+  "--motion-sky-min-duration": `${loops.skyMinMs}ms`,
+  "--motion-sky-max-duration": `${loops.skyMaxMs}ms`,
+}
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)

@@ -39,6 +39,11 @@
   --muted: #5e616e; /* secondary text */
   --muted-2: #9194a1; /* second sentence of two-tone headings */
   --accent: #2563eb; /* sky blue: primary button, focus, links */
+  /* Hero headline over the sky ribbon: a dark ink that MULTIPLIES with
+     what is behind it. Over white it stays this colour; over the ribbon
+     it darkens into that colour (deep violet, deep blue...). */
+  --headline-ink: #3a3c47;
+  --headline-blend: multiply;
   color-scheme: light; /* native scrollbars and form controls match */
 }
 
@@ -53,6 +58,10 @@
   --muted: rgba(237, 236, 236, 0.6); /* the same cream at 60% */
   --muted-2: rgba(237, 236, 236, 0.45);
   --accent: #60a5fa;
+  /* Dark mode does the opposite: a light ink that SCREENS (lightens)
+     with what is behind it, so over the aurora it picks up its colour. */
+  --headline-ink: #bebcba;
+  --headline-blend: screen;
   color-scheme: dark;
 }
 
@@ -61,14 +70,18 @@
   /* Dark navy for the "Как работи" and stats sections on the light page
      (Stripe). Deep navy, never black. */
   --night: #0d1738;
-  /* Sunrise -> sky: peach, pink, violet, blue. Used for gradient text,
-     the hero ribbon and accents. */
+  /* The four sky colours, sunrise -> sky. The gradient below, the hero
+     ribbon and the keyword chips are all built from these four. */
+  --sky-peach: #ff8a4c;
+  --sky-pink: #ff5e8a;
+  --sky-violet: #8b6cff;
+  --sky-blue: #38bdf8;
   --sky-gradient: linear-gradient(
     100deg,
-    #ff8a4c 0%,
-    #ff5e8a 30%,
-    #8b6cff 62%,
-    #38bdf8 100%
+    var(--sky-peach) 0%,
+    var(--sky-pink) 30%,
+    var(--sky-violet) 62%,
+    var(--sky-blue) 100%
   );
 }
 
@@ -91,6 +104,10 @@
   --color-muted-2: var(--muted-2);
   --color-accent: var(--accent);
   --color-night: var(--night);
+  --color-sky-peach: var(--sky-peach);
+  --color-sky-pink: var(--sky-pink);
+  --color-sky-violet: var(--sky-violet);
+  --color-sky-blue: var(--sky-blue);
 
   /* Fonts (spec A1), loaded in layout.tsx: font-sans, font-mono. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -306,6 +323,32 @@
   color: transparent;
 }
 
+/* The keyword chip (Vantage), used on "ясно" and "красиво" in the hero
+   and "времето" in the final CTA. A word in sky-gradient letters, sitting
+   on a barely-there tinted pill with hairlines above and below.
+   All sizes are in em, so the chip scales with whatever heading it is in.
+   The negative side margin cancels the side padding (almost exactly), so
+   the word keeps its place in the sentence and only the tint spills out. */
+@utility keyword-chip {
+  display: inline-grid;
+  border-radius: 0.3125em;
+  padding: 0.015625em 0.25em;
+  margin: 0 -0.3125em;
+  border-block: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background-image:
+    radial-gradient(
+      ellipse at 15% 0%,
+      color-mix(in srgb, var(--sky-peach) 8%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse at 85% 100%,
+      color-mix(in srgb, var(--sky-blue) 7%, transparent),
+      transparent 70%
+    );
+  font-weight: 500;
+}
+
 /* --------------------------------------------------------------------------
    6. Motion classes (spec A5). Each one sets a transition's duration AND
    curve from one token: `transition-transform motion-grow`.
@@ -346,6 +389,58 @@
   --tw-ease: var(--motion-reveal-ease);
   transition-duration: var(--motion-reveal-duration);
   transition-timing-function: var(--motion-reveal-ease);
+}
+
+/* Hero headline that takes on the ribbon's colours where it crosses it.
+   See --headline-ink above. */
+@utility headline-ink {
+  color: var(--headline-ink);
+  mix-blend-mode: var(--headline-blend);
+}
+
+/* One coloured oval of the sky ribbon (sky-ribbon.tsx), in the colour
+   given by --blob-color. Its softness comes from a radial gradient that
+   fades from the colour to transparent at the oval's edge, NOT from
+   `filter: blur()`: a blur left a dark fringe around each oval, and it
+   costs far more to draw on phones.
+   The resting transform matches the animation's start, so with reduced
+   motion (no animation) it sits in exactly the same place. */
+@utility sky-blob {
+  position: absolute;
+  background-image: radial-gradient(
+    closest-side,
+    var(--blob-color) 15%,
+    transparent 100%
+  );
+  transform: translateX(var(--orbit)) rotate(var(--tilt));
+  animation-name: sky-orbit;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* The ribbon fades out towards its bottom instead of ending in a line.
+   A mask only uses the alpha, so black here means "fully visible". */
+@utility sky-ribbon-mask {
+  /* Fully visible behind the headline, gone before the sub-line, so the
+     grey sub-line text always sits on the plain page colour. */
+  mask-image: linear-gradient(to bottom, black 35%, transparent 62%);
+}
+
+/* The sky ribbon's drift (spec B2, `sky` token). Each blob travels round
+   a small circle (radius --orbit) while staying upright: the first
+   rotate swings it round the circle, the last one undoes the spin, and
+   --tilt keeps its own angle. Linear and endless, so it never visibly
+   speeds up, slows down or restarts. Transform only. */
+@keyframes sky-orbit {
+  from {
+    transform: rotate(0turn) translateX(var(--orbit)) rotate(0turn)
+      rotate(var(--tilt));
+  }
+  to {
+    transform: rotate(1turn) translateX(var(--orbit)) rotate(-1turn)
+      rotate(var(--tilt));
+  }
 }
 
 /* Reduced motion: if the visitor's system asks for it, every CSS

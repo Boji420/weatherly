@@ -19,7 +19,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { primaryButtonClass, SECTION_LINKS } from "./header-shared"
+import { primaryButtonClass, secondaryButtonClass } from "./button-styles"
+import { SECTION_LINKS } from "./header-shared"
 
 // Same breakpoint as Tailwind's `md:` used in site-header.tsx.
 const DESKTOP_QUERY = "(min-width: 768px)"
@@ -120,7 +121,7 @@ export function MobileMenu({ isLoggedIn }: { isLoggedIn: boolean }) {
               <Link
                 href="/login"
                 onClick={close}
-                className="inline-flex h-11 items-center justify-center rounded-sm border border-border-strong text-[15px] font-semibold dark:rounded-pill dark:border-border dark:bg-surface-strong"
+                className={`${secondaryButtonClass} h-11 text-[15px]`}
               >
                 Вход
               </Link>

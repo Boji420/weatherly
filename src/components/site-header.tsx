@@ -16,7 +16,8 @@
 // through softly, and a 1px line at the bottom.
 
 import Link from "next/link"
-import { primaryButtonClass, SECTION_LINKS } from "./header-shared"
+import { primaryButtonClass } from "./button-styles"
+import { SECTION_LINKS } from "./header-shared"
 import { LogoutButton } from "./logout-button"
 import { MobileMenu } from "./mobile-menu"
 import { ThemeToggle } from "./theme-toggle"
@@ -44,7 +45,9 @@ function LandingActions({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
     <>
       {/* Centre column: section links. Desktop and tablet only. */}
-      <nav className="hidden items-center gap-7 md:flex">
+      {/* Gaps are tighter from 768 to 1023px so the whole row fits on a
+          tablet, and back to full size from 1024px. */}
+      <nav className="hidden items-center gap-5 md:flex lg:gap-7">
         {SECTION_LINKS.map((link) => (
           // A plain <a>, not <Link>: these jump within the same page.
           <a
@@ -58,9 +61,9 @@ function LandingActions({ isLoggedIn }: { isLoggedIn: boolean }) {
       </nav>
 
       {/* Right column */}
-      <div className="flex items-center justify-end gap-2 md:gap-4">
+      <div className="flex items-center justify-end gap-2 md:gap-3 lg:gap-4">
         <ThemeToggle />
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-3 md:flex lg:gap-4">
           {isLoggedIn ? (
             <Link href="/dashboard" className={`${primaryButtonClass} h-8 text-[13px]`}>
               Към таблото
@@ -69,7 +72,7 @@ function LandingActions({ isLoggedIn }: { isLoggedIn: boolean }) {
             <>
               <Link
                 href="/login"
-                className="text-[15px] font-medium transition-colors motion-ui hover:text-muted"
+                className="whitespace-nowrap text-[15px] font-medium transition-colors motion-ui hover:text-muted"
               >
                 Вход
               </Link>

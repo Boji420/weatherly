@@ -27,6 +27,17 @@ export function degrees(celsius: number): string {
   return `${Math.round(celsius)}°`
 }
 
+// "3,4°": one decimal, Bulgarian decimal comma (build spec Part F, item 8).
+// signDisplay "negative": a reading like -0.04 shows "0,0°", not "-0,0°".
+const temperatureOneDecimal = new Intl.NumberFormat("bg-BG", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: "negative",
+})
+export function degreesOneDecimal(celsius: number): string {
+  return `${temperatureOneDecimal.format(celsius)}°`
+}
+
 // "8,2 м/с": Bulgarian decimal comma.
 export function windSpeed(metresPerSecond: number): string {
   return `${oneDecimal.format(metresPerSecond)} м/с`
