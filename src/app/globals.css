@@ -8,60 +8,378 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   Colour tokens: the ONLY place colours are defined.
+   THE WEATHERLY DESIGN SYSTEM: the only place visual values are defined.
+   Source: 01-plan/DAY-5-BUILD-SPEC.md, Part A.
 
-   Components never name a colour ("zinc-400", "#2563eb"). They name a ROLE
-   ("muted text", "border"). Each role has one value for light and one for
-   dark, below. Changing the look of the whole app means editing these
-   lines, not hunting through components.
-
-   Contrast checked with the WCAG formula (Day 4), both themes:
-   text and muted text >= 4.5:1 on background and surface;
-   border-strong and accent >= 3:1 (the minimum for UI edges and focus).
-   Placeholder values; Day 5 replaces them with the real palette.
+   Components never name a raw colour or size. They name a ROLE ("muted
+   text", "border", "type-h1"). Changing the look of the whole app means
+   editing this file, not hunting through components.
    ========================================================================== */
 
-:root {
+/* --------------------------------------------------------------------------
+   1. Colour tokens (spec A3). Light = Vantage/Stripe, dark = Cursor.
+
+   Both selectors, `:root, .light` and `.dark`, exist so that a single box
+   can be forced into one theme by giving it class="light" or class="dark".
+   next-themes puts the same class on <html> for the whole page. The
+   /styleguide page uses this to show both themes side by side.
+   -------------------------------------------------------------------------- */
+
+:root,
+.light {
   --background: #ffffff; /* page */
-  --surface: #f4f4f5; /* tiles, hover */
-  --surface-strong: #e4e4e7; /* skeletons, selected/pressed */
-  --border: #e4e4e7; /* card edges, dividers */
-  --border-strong: #8a8a93; /* inputs and buttons: must be visible */
-  --foreground: #18181b; /* main text */
-  --muted: #52525b; /* secondary text */
-  --accent: #2563eb; /* focus ring, current selection */
+  --surface: #f9fafb; /* footer, raised areas */
+  --surface-strong: #f1f2f5; /* skeletons, selected/pressed */
+  --border: #eeeff1; /* card edges, dividers, header line */
+  --border-strong: #e2e3e9; /* buttons */
+  /* Input edges. Must stay >= 3:1 against background AND surface
+     (WCAG 1.4.11): 3.62:1 and 3.47:1. */
+  --input-border: #80869a;
+  --foreground: #040406; /* main text: near-black, never pure #000 */
+  --muted: #5e616e; /* secondary text */
+  --muted-2: #9194a1; /* second sentence of two-tone headings */
+  --accent: #2563eb; /* sky blue: primary button, focus, links */
+  color-scheme: light; /* native scrollbars and form controls match */
 }
 
 .dark {
-  --background: #0a0a0b;
-  --surface: #18181b;
-  --surface-strong: #27272a;
-  --border: #27272a;
-  --border-strong: #71717a;
-  --foreground: #ededed;
-  --muted: #a1a1aa;
+  --background: #14120b; /* warm near-black, not #000 (Cursor) */
+  --surface: #1b1913;
+  --surface-strong: #26241e;
+  --border: rgba(237, 236, 236, 0.1); /* cream at 10% */
+  --border-strong: rgba(237, 236, 236, 0.18);
+  --input-border: rgba(237, 236, 236, 0.42); /* 3.65:1 / 3.64:1 */
+  --foreground: #edecec; /* cream, not #fff */
+  --muted: rgba(237, 236, 236, 0.6); /* the same cream at 60% */
+  --muted-2: rgba(237, 236, 236, 0.45);
   --accent: #60a5fa;
+  color-scheme: dark;
 }
 
-/* Exposes the tokens to Tailwind as colours: bg-surface, text-muted,
-   border-border, border-border-strong, ring/outline accent, and so on. */
+/* The same in both themes. */
+:root {
+  /* Dark navy for the "Как работи" and stats sections on the light page
+     (Stripe). Deep navy, never black. */
+  --night: #0d1738;
+  /* Sunrise -> sky: peach, pink, violet, blue. Used for gradient text,
+     the hero ribbon and accents. */
+  --sky-gradient: linear-gradient(
+    100deg,
+    #ff8a4c 0%,
+    #ff5e8a 30%,
+    #8b6cff 62%,
+    #38bdf8 100%
+  );
+}
+
+/* --------------------------------------------------------------------------
+   2. Tokens exposed to Tailwind as classes.
+   "inline" means the class uses var(--token) directly, so it follows the
+   theme of whichever box it is in, not just the page's.
+   -------------------------------------------------------------------------- */
+
 @theme inline {
+  /* Colours: bg-surface, text-muted, text-muted-2, border-border, bg-night... */
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-input-border: var(--input-border);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-night: var(--night);
+
+  /* Fonts (spec A1), loaded in layout.tsx: font-sans, font-mono. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Shadows (spec A4): shadow-float, shadow-window, shadow-chip.
+     Only floating things get a shadow. Content cards use a border. */
+  --shadow-float: 0 18px 54px rgba(130, 134, 158, 0.2);
+  --shadow-window:
+    0 28px 70px rgba(0, 0, 0, 0.14), 0 14px 32px rgba(0, 0, 0, 0.1),
+    0 0 0 1px var(--border);
+  --shadow-chip: 0 4px 10px rgba(0, 0, 0, 0.05);
+
+  /* Motion curves as Tailwind classes: ease-ui, ease-reveal...
+     The values come from src/lib/motion.ts via layout.tsx. */
+  --ease-ui: var(--motion-ui-ease);
+  --ease-ui-slow: var(--motion-ui-slow-ease);
+  --ease-grow: var(--motion-grow-ease);
+  --ease-nudge: var(--motion-nudge-ease);
+  --ease-reveal: var(--motion-reveal-ease);
+
+  /* A bare `transition` / `transition-colors` class uses the ui token, so
+     there is no unchosen default anywhere. */
+  --default-transition-duration: var(--motion-ui-duration);
+  --default-transition-timing-function: var(--motion-ui-ease);
 }
 
+/* Radii (spec A4): rounded-sm, rounded-md, rounded-lg, rounded-xl,
+   rounded-pill. These REPLACE Tailwind's own sizes of the same name. */
+@theme {
+  --radius-sm: 8px; /* buttons (Vantage) */
+  --radius-md: 10px; /* chips, icon tiles, windows */
+  --radius-lg: 16px; /* content cards */
+  --radius-xl: 20px; /* iOS glass cards on the dashboard */
+  --radius-pill: 9999px; /* badges; dark-mode primary buttons (Cursor) */
+}
+
+/* --------------------------------------------------------------------------
+   3. Type scale (spec A2): one class per role, e.g. class="type-h1".
+   Each class sets size, line height, weight and letter spacing together.
+   Written mobile first: the first values are for phones, the
+   `width > 640px` block switches to the desktop values.
+
+   Letter spacing rule: headings -0.04em, large body -0.02em, small 0.
+   -------------------------------------------------------------------------- */
+
+@utility type-display {
+  /* Section titles, final CTA */
+  font-size: 40px;
+  line-height: 1.125;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  @media (width > 640px) {
+    font-size: 72px;
+  }
+}
+
+@utility type-h1 {
+  /* Hero headline */
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  @media (width > 640px) {
+    font-size: 64px;
+    line-height: 1.2;
+  }
+}
+
+@utility type-h2 {
+  /* Secondary sections */
+  font-size: 32px;
+  line-height: 1.125;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  @media (width > 640px) {
+    font-size: 44px;
+  }
+}
+
+@utility type-statement {
+  /* Two-tone statements */
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  @media (width > 640px) {
+    font-size: 36px;
+  }
+}
+
+@utility type-h3 {
+  /* Card titles */
+  font-size: 20px;
+  line-height: 1.33;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  @media (width > 640px) {
+    font-size: 24px;
+  }
+}
+
+@utility type-lead {
+  /* Hero sub-line */
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  @media (width > 640px) {
+    font-size: 20px;
+    line-height: 1.375;
+  }
+}
+
+@utility type-body-lg {
+  /* Card text */
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  @media (width > 640px) {
+    font-size: 18px;
+    line-height: 1.375;
+  }
+}
+
+@utility type-body {
+  /* Default text */
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@utility type-small {
+  /* Badges, captions */
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+@utility type-eyebrow {
+  /* Section labels */
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@utility type-temp-hero {
+  /* Dashboard big temperature, iOS style: huge and thin */
+  font-size: 88px;
+  line-height: 1;
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  @media (width > 640px) {
+    font-size: 112px;
+  }
+}
+
+/* The second sentence of a two-tone heading: "foreground. muted-2."
+   On phones the text is small (22px), and muted-2 is too faint to read
+   at that size (3.02:1, needs 4.5:1). So below 641px it uses `muted`
+   instead (6.16:1); from 641px up, where the text is large, muted-2. */
+@utility text-tone-2 {
+  color: var(--muted);
+  @media (width > 640px) {
+    color: var(--muted-2);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Layout (spec A4)
+   -------------------------------------------------------------------------- */
+
+/* The page column: max 1280px wide, 16px side padding on phones, 24px
+   from 641px up. */
+@utility page-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width > 640px) {
+    padding-inline: 24px;
+  }
+}
+
+/* The air above and below every landing-page section. */
+@utility section-y {
+  padding-block: 96px;
+  @media (width > 640px) {
+    padding-block: 200px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. The sky gradient as a background, and as text colour
+   -------------------------------------------------------------------------- */
+
+@utility bg-sky-gradient {
+  background-image: var(--sky-gradient);
+}
+
+/* The gradient painted only inside the letters: the background is
+   clipped to the text shape, and the text itself is made transparent so
+   the gradient shows through. */
+@utility text-sky-gradient {
+  background-image: var(--sky-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   6. Motion classes (spec A5). Each one sets a transition's duration AND
+   curve from one token: `transition-transform motion-grow`.
+   The --tw-* lines tell Tailwind's own transition classes to use the same
+   values, whichever class comes first in the stylesheet.
+   -------------------------------------------------------------------------- */
+
+@utility motion-ui {
+  --tw-duration: var(--motion-ui-duration);
+  --tw-ease: var(--motion-ui-ease);
+  transition-duration: var(--motion-ui-duration);
+  transition-timing-function: var(--motion-ui-ease);
+}
+
+@utility motion-ui-slow {
+  --tw-duration: var(--motion-ui-slow-duration);
+  --tw-ease: var(--motion-ui-slow-ease);
+  transition-duration: var(--motion-ui-slow-duration);
+  transition-timing-function: var(--motion-ui-slow-ease);
+}
+
+@utility motion-grow {
+  --tw-duration: var(--motion-grow-duration);
+  --tw-ease: var(--motion-grow-ease);
+  transition-duration: var(--motion-grow-duration);
+  transition-timing-function: var(--motion-grow-ease);
+}
+
+@utility motion-nudge {
+  --tw-duration: var(--motion-nudge-duration);
+  --tw-ease: var(--motion-nudge-ease);
+  transition-duration: var(--motion-nudge-duration);
+  transition-timing-function: var(--motion-nudge-ease);
+}
+
+@utility motion-reveal {
+  --tw-duration: var(--motion-reveal-duration);
+  --tw-ease: var(--motion-reveal-ease);
+  transition-duration: var(--motion-reveal-duration);
+  transition-timing-function: var(--motion-reveal-ease);
+}
+
+/* Reduced motion: if the visitor's system asks for it, every CSS
+   animation and transition finishes instantly, so things appear in their
+   final state with no movement. Loops (marquee, sky drift) stop. JS
+   animations check the same setting in src/lib/motion.ts. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Page defaults
+   -------------------------------------------------------------------------- */
+
+/* Jumping to a section (#features...) stops 52px lower, so the section
+   title isn't hidden under the sticky header. Lenis, added with the
+   landing page motion, will use the same 52px offset. */
+html {
+  scroll-padding-top: 52px;
+}
+
+/* The font itself is set by the `font-sans` class on <body> (layout.tsx). */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 /* One visible focus ring for every focusable element, in both themes.

@@ -1,0 +1,100 @@
+// Motion tokens: the ONLY place animation timings and curves are defined.
+//
+// Every animation in the app uses one of these. Nothing uses a library's
+// default duration or easing, because defaults are a sign nobody chose.
+//
+// The values come from the build spec (DAY-5-BUILD-SPEC.md, A5), measured
+// on the reference sites:
+// - ui, ui-slow, grow, nudge, draw: Vantage and Stripe's real curves
+// - reveal: the scroll-in for sections (fade up 24px)
+//
+// How the numbers reach each kind of animation:
+// - CSS transitions: layout.tsx writes them onto <html> as CSS variables
+//   (see motionCssVariables below). globals.css turns those into classes
+//   like `motion-ui-slow`. So a CSS hover and a JS animation read the
+//   same numbers from this file.
+// - JS animation libraries (Motion, GSAP, added in later stages) import
+//   the values from here directly.
+//
+// Reduced motion: when the visitor's system asks for less motion,
+// globals.css switches every CSS animation/transition off, and the JS
+// animations check prefersReducedMotion() before running.
+
+// A cubic-bezier curve as four numbers: the format Motion takes directly.
+type Bezier = readonly [number, number, number, number]
+
+type MotionToken = {
+  /** milliseconds */
+  duration: number
+  ease: Bezier
+}
+
+export const motion = {
+  // Colour, background, border changes on hover. Fast and quiet.
+  ui: { duration: 150, ease: [0.4, 0, 0.2, 1] },
+  // Buttons and the header's frosted glass. A soft ease-out.
+  uiSlow: { duration: 300, ease: [0.25, 1, 0.5, 1] },
+  // Bento cards growing 4px on hover (Stripe).
+  grow: { duration: 800, ease: [0.165, 0.84, 0.44, 1] },
+  // Small icon moves, like the expand arrows on a card. Strong ease-out.
+  nudge: { duration: 600, ease: [0.16, 1, 0.3, 1] },
+  // Sections arriving on scroll: opacity 0 -> 1, moving up 24px -> 0.
+  reveal: { duration: 700, ease: [0.16, 1, 0.3, 1] },
+  // SVG lines drawing themselves: the 24h chart, then the diagram.
+  drawChart: { duration: 1200, ease: [0.25, 1, 0.5, 1] },
+  drawDiagram: { duration: 2500, ease: [0.25, 1, 0.5, 1] },
+} as const satisfies Record<string, MotionToken>
+
+// The gap between items that arrive one after another (lists, stats).
+export const revealStaggerMs = 80
+// How far a revealing element travels upwards, in px.
+export const revealDistancePx = 24
+
+// Endless loops. Linear on purpose: a loop that eases would visibly
+// speed up and slow down at every repeat.
+export const loops = {
+  // The city strip scrolling sideways.
+  marqueeMs: 60_000,
+  // The sky ribbon and clouds drifting. Each layer picks a value in this
+  // range so the layers never line up into a visible repeat.
+  skyMinMs: 20_000,
+  skyMaxMs: 40_000,
+} as const
+
+export type MotionName = keyof typeof motion
+
+// "cubic-bezier(0.4, 0, 0.2, 1)": the same curve in the format CSS reads.
+export function cssEase(name: MotionName): string {
+  return `cubic-bezier(${motion[name].ease.join(", ")})`
+}
+
+// Motion (the library) measures time in seconds, not milliseconds.
+export function seconds(ms: number): number {
+  return ms / 1000
+}
+
+// The CSS variables layout.tsx puts on <html>. globals.css reads them.
+// Names: --motion-<token>-duration and --motion-<token>-ease.
+export const motionCssVariables: Record<string, string> = Object.fromEntries(
+  (Object.keys(motion) as MotionName[]).flatMap((name) => [
+    [`--motion-${kebab(name)}-duration`, `${motion[name].duration}ms`],
+    [`--motion-${kebab(name)}-ease`, cssEase(name)],
+  ]),
+)
+
+function kebab(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+}
+
+// For inline styles: motionVar("grow", "ease") -> "var(--motion-grow-ease)".
+export function motionVar(name: MotionName, part: "duration" | "ease"): string {
+  return `var(--motion-${kebab(name)}-${part})`
+}
+
+// True when the visitor's system asks for reduced motion. Browser only:
+// on the server there is no visitor setting to read, so it says false and
+// the browser decides once the page is running.
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}

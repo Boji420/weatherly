@@ -17,8 +17,10 @@ type FieldProps = {
   disabled: boolean
 }
 
+// border-input-border: the input-edge token, kept at >= 3:1 contrast so
+// the field is visible in both themes (see globals.css).
 const inputClass =
-  "w-full rounded-lg border border-border-strong bg-background px-3 py-2.5 text-base " +
+  "w-full rounded-lg border border-input-border bg-background px-3 py-2.5 text-base " +
   "focus:border-accent disabled:opacity-60 " +
   "aria-[invalid=true]:border-foreground"
 

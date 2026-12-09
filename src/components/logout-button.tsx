@@ -40,7 +40,9 @@ export function LogoutButton() {
         onClick={handleLogout}
         disabled={pending}
         aria-busy={pending}
-        className="rounded-lg border border-border-strong px-3 py-1.5 text-sm font-medium disabled:opacity-60"
+        // The header's outline button: 32px tall, 8px corners (Vantage);
+        // in dark mode a dark pill (Cursor).
+        className="inline-flex h-8 items-center rounded-sm border border-border-strong px-3 text-[13px] font-semibold transition-colors motion-ui hover:bg-surface disabled:opacity-60 dark:rounded-pill dark:border-border dark:bg-surface-strong"
       >
         {pending ? "Моля, изчакайте…" : "Изход"}
       </button>

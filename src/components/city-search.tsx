@@ -158,7 +158,7 @@ export function CitySearch({ onSelect }: Props) {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        className="w-full rounded-lg border border-border-strong bg-background px-3 py-2.5 text-base focus:border-accent"
+        className="w-full rounded-lg border border-input-border bg-background px-3 py-2.5 text-base focus:border-accent"
       />
 
       {showDropdown && (
@@ -166,9 +166,10 @@ export function CitySearch({ onSelect }: Props) {
           // Clicking inside the dropdown would normally take focus away from
           // the input and close it before the click lands. This prevents that.
           onMouseDown={(e) => e.preventDefault()}
-          // border-strong: in dark mode a shadow is invisible, so the edge
-          // is what separates the dropdown from the card underneath.
-          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-border-strong bg-background shadow-lg"
+          // input-border: in dark mode a shadow is invisible, so the edge
+          // is what separates the dropdown from the card underneath. Same
+          // visible edge as the search input it belongs to.
+          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-input-border bg-background shadow-lg"
         >
           {view.status === "results" ? (
             <ul id={listId} role="listbox" aria-label="Търсене на градове">

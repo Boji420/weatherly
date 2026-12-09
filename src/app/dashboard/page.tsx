@@ -54,7 +54,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <SiteHeader email={user.email ?? ""} />
+      <SiteHeader variant="app" email={user.email ?? ""} />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
         {/* Shown here too because the header hides it on small screens. */}
         <p className="text-sm text-muted sm:hidden">Влезли сте като {user.email}</p>
