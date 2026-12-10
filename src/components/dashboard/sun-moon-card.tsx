@@ -184,11 +184,13 @@ function MoonDisc({ cycle }: { cycle: number }) {
   const terminatorSweep = waxing === gibbous ? 1 : 0;
   const lit = `M${c} ${c - r} A ${r} ${r} 0 0 ${edgeSweep} ${c} ${c + r} A ${rx} ${r} 0 0 ${terminatorSweep} ${c} ${c - r} Z`;
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className="size-12 shrink-0 overflow-visible">
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="size-14 shrink-0 overflow-visible">
       {/* The dark part of the moon is a deep navy disc in both themes, so
           the lit shape (even a 2% sliver) is bright against it (review
           fix 8); a faint glow follows the lit shape. */}
-      <circle cx={c} cy={c} r={r} fill="var(--moon-dark)" />
+      {/* 3 units wider than the lit shape: on a white card the sliver
+          and its glow still have dark sky on both sides. */}
+      <circle cx={c} cy={c} r={r + 3} fill="var(--moon-dark)" />
       <path d={lit} fill="var(--moon-lit)" className="moon-lit" />
     </svg>
   );

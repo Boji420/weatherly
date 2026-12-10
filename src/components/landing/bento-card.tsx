@@ -32,12 +32,12 @@ export type BentoPanelContent = {
   heading: string
   text: string
   checklist: string[]
-  // The two big visual tiles (60/40), already built by the section.
-  tiles: [ReactNode, ReactNode]
-  // Map panel: its left tile is the illustration itself, edge to edge,
-  // and both tiles are REAL content (working tabs, the credit sentence),
-  // so they are not hidden from screen readers or the keyboard.
-  mapTiles?: boolean
+  // The visuals, already built by the section. Either two big tiles
+  // (60/40) with real dashboard cards scaled to fill them (pictures:
+  // hidden from screen readers, unreachable), or, for the map panel, one
+  // full-width tile with the working illustration and a small caption
+  // under it (review fix 14): REAL content, reachable by keyboard.
+  visual: { tiles: [ReactNode, ReactNode] } | { map: ReactNode; caption: string }
 }
 
 type BentoCardProps = {
@@ -217,24 +217,35 @@ export function BentoCard({ title, sky, className = "", id, fullBleed = false, i
               </ul>
             </div>
 
-            <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-[3fr_2fr]">
-              {panel.tiles.map((tile, index) => (
-                <div
-                  key={index}
-                  // The real cards in the tiles are pictures: hidden from
-                  // screen readers and unreachable (inert).
-                  aria-hidden={panel.mapTiles ? undefined : true}
-                  inert={!panel.mapTiles}
-                  className="relative min-h-[300px] overflow-hidden rounded-lg md:min-h-[420px]"
-                >
+            {"map" in panel.visual ? (
+              <figure className="mt-12 md:mt-16">
+                <div className="relative h-[340px] overflow-hidden rounded-lg sm:h-[440px] md:h-[500px]">
                   <div className="bento-panel-sky absolute inset-0" style={{ backgroundImage: sky } as CSSProperties} />
                   <div className="absolute inset-0 dark:bg-background/25" />
-                  <div className={index === 0 && panel.mapTiles ? "absolute inset-0" : "relative flex h-full items-center justify-center p-5 sm:p-8"}>
-                    {tile}
-                  </div>
+                  {panel.visual.map}
                 </div>
-              ))}
-            </div>
+                <figcaption className="mt-3 text-[13px] leading-5 text-muted">{panel.visual.caption}</figcaption>
+              </figure>
+            ) : (
+              <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-[3fr_2fr]">
+                {panel.visual.tiles.map((tile, index) => (
+                  <div
+                    key={index}
+                    // The real cards in the tiles are pictures: hidden from
+                    // screen readers and unreachable (inert).
+                    aria-hidden="true"
+                    inert
+                    className="relative h-[340px] overflow-hidden rounded-lg md:h-[440px]"
+                  >
+                    <div className="bento-panel-sky absolute inset-0" style={{ backgroundImage: sky } as CSSProperties} />
+                    <div className="absolute inset-0 dark:bg-background/25" />
+                    {/* The card is scaled up or down to fill the tile, less
+                        its padding (review fix 15). */}
+                    <div className="absolute inset-0 flex items-center justify-center p-5 sm:p-7">{tile}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </dialog>
       )}

@@ -58,7 +58,7 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
       aria-labelledby={headingId}
       aria-busy={state.status === "loading"}
       style={cardPlacement("current")}
-      className="dash-rise relative isolate flex min-h-[400px] flex-col overflow-hidden rounded-lg text-on-sky xl:min-h-0"
+      className="current-card dash-rise relative isolate flex min-h-[400px] flex-col overflow-hidden rounded-lg text-on-sky xl:min-h-0"
     >
       {/* The sky: painted once the city's weather is known; a calm neutral
           gradient while loading or after an error. */}

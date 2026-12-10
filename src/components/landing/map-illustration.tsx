@@ -8,8 +8,10 @@
 // Three layers, like the dashboard's map:
 // - Температура: a warm-to-cool colour field (south warm, north cool);
 // - Валежи: soft rain areas with ragged, radar-like edges;
-// - Вятър: rows of short streaks drifting east. They move with a
-//   transform only (CSS, .map-wind-flow), and stop under reduced motion.
+// - Вятър: curved streamlines, like a wind map's flow lines (review fix
+//   14), with brighter streaks riding on them. The whole layer drifts
+//   east with a transform only (CSS, .map-wind-flow) and stops under
+//   reduced motion.
 // In the bento card it is a still picture on "Валежи" (no tabs: the card
 // itself is a button). In the map panel the tabs work (aria-pressed),
 // and the layers cross-fade (opacity).
@@ -30,11 +32,34 @@ const MAP_CITIES = [
   { name: "Варна", x: 680, y: 214 },
 ]
 
-// Wind streaks: rows of short lines, drawn twice side by side (0-1200 and
-// 1200-2400) so sliding the group left by 1200 loops without a seam.
-const STREAKS = Array.from({ length: 9 }, (_, row) =>
-  Array.from({ length: 14 }, (_, col) => ({ x: col * 180 + (row % 2) * 90, y: 30 + row * 48, w: 50 + ((row * 7 + col * 13) % 4) * 14 })),
-).flat()
+// Wind: each streamline is a gentle wave across the map, y = y0 +
+// A·sin(2πx/400 + phase). Every wave repeats each 400 units, and the
+// drawing runs from 0 to 2400, so sliding the layer left by 1200 (three
+// waves) loops without a seam. The streaks are short pieces of the same
+// waves, every 200 units, drawn brighter.
+const WAVE = 400
+const FLOW_ROWS = Array.from({ length: 9 }, (_, row) => ({
+  y0: 34 + row * 47,
+  amplitude: 12 + (row % 3) * 7,
+  phase: row * 0.9,
+  offset: (row * 70) % 200,
+}))
+function flowY(row: (typeof FLOW_ROWS)[number], x: number): number {
+  return row.y0 + row.amplitude * Math.sin((2 * Math.PI * x) / WAVE + row.phase)
+}
+function flowPath(row: (typeof FLOW_ROWS)[number], from: number, to: number, step: number): string {
+  const points: string[] = []
+  for (let x = from; x <= to + 0.01; x += step) points.push(`${x.toFixed(0)},${flowY(row, x).toFixed(1)}`)
+  return `M${points.join(" L")}`
+}
+const STREAMLINES = FLOW_ROWS.map((row) => flowPath(row, -40, 2440, 20))
+const STREAKS = FLOW_ROWS.flatMap((row, index) =>
+  Array.from({ length: 12 }, (_, k) => {
+    const start = k * 200 + row.offset
+    const length = 60 + ((index * 7 + k * 13) % 4) * 16
+    return flowPath(row, start, start + length, 8)
+  }),
+)
 
 export function MapIllustration({ cities, interactive = false }: { cities: CityWeather[]; interactive?: boolean }) {
   const [layer, setLayer] = useState<Layer>("Валежи")
@@ -90,12 +115,12 @@ export function MapIllustration({ cities, interactive = false }: { cities: CityW
         {/* Only drawn while visible: a hidden layer must not keep moving. */}
         {interactive && layer === "Вятър" && (
           <g className="map-layer" style={show("Вятър")}>
-            <g className="map-wind-flow" style={{ stroke: "var(--on-sky)" }} strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round">
-              {STREAKS.map((s, i) => (
-                <g key={i}>
-                  <line x1={s.x} y1={s.y} x2={s.x + s.w} y2={s.y - 6} />
-                  <line x1={s.x + 1200} y1={s.y} x2={s.x + 1200 + s.w} y2={s.y - 6} />
-                </g>
+            <g className="map-wind-flow" fill="none" style={{ stroke: "var(--on-sky)" }} strokeLinecap="round" strokeLinejoin="round">
+              {STREAMLINES.map((d, i) => (
+                <path key={`line-${i}`} d={d} strokeOpacity="0.16" strokeWidth="1.25" />
+              ))}
+              {STREAKS.map((d, i) => (
+                <path key={`streak-${i}`} d={d} strokeOpacity="0.6" strokeWidth="2.25" />
               ))}
             </g>
           </g>

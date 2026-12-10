@@ -32,8 +32,27 @@ const POINTS = [
   { label: "З", x: 15, y: 50 },
 ]
 
-export function WindCard({ state, cityKey, onRetry }: { state: ApiState<CurrentWeather>; cityKey: string; onRetry: () => void }) {
+type Props = {
+  state: ApiState<CurrentWeather>
+  cityKey: string
+  onRetry: () => void
+  // "stacked": the compass under the readings, larger, for a tall box
+  // (the landing's bento panel tile). The dashboard uses "side".
+  layout?: "side" | "stacked"
+}
+
+export function WindCard({ state, cityKey, onRetry, layout = "side" }: Props) {
   const loaded = state.status === "loaded" ? state.data : null
+  if (layout === "stacked" && loaded) {
+    return (
+      <DashCard area="wind" title="Вятър">
+        <WindReadings data={loaded} />
+        <div className="mt-4 flex justify-center">
+          <Compass key={cityKey} windDeg={loaded.windDeg} />
+        </div>
+      </DashCard>
+    )
+  }
   // The compass sits in the card's side column (beside the title), so the
   // card is only as tall as the compass (review fix 6).
   const side =

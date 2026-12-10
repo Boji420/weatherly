@@ -34,17 +34,22 @@ const loaded = <T,>(data: T) => ({ status: "loaded" as const, data })
 // A city as the dashboard knows it.
 export type LandingCity = CitySearchResult & { weather: CurrentWeather; forecast: ForecastResponse | null }
 
-function Dash({ width, fitHeight, children }: { width: number; fitHeight?: boolean; children: ReactNode }) {
+// `fill`: scale up or down to fill the whole box, width and height (the
+// panels' tiles, review fix 15). `fitHeight`: shrink to fit the height
+// too (the bento previews).
+type Fit = { width?: number; fitHeight?: boolean; fill?: boolean }
+
+function Dash({ width, fitHeight, fill, children }: { width: number; fitHeight?: boolean; fill?: boolean; children: ReactNode }) {
   return (
-    <FitScale width={width} fitHeight={fitHeight}>
+    <FitScale width={width} fitHeight={fitHeight || fill} grow={fill}>
       <div className="dash-v2 dash-static text-foreground">{children}</div>
     </FitScale>
   )
 }
 
-export function NowDash({ city, width = 400, fitHeight }: { city: LandingCity; width?: number; fitHeight?: boolean }) {
+export function NowDash({ city, width = 400, fitHeight, fill }: { city: LandingCity } & Fit) {
   return (
-    <Dash width={width} fitHeight={fitHeight}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <CurrentCard
         city={city}
         state={loaded(city.weather)}
@@ -57,51 +62,51 @@ export function NowDash({ city, width = 400, fitHeight }: { city: LandingCity; w
   )
 }
 
-export function HourlyDash({ city, width = 460, fitHeight }: { city: LandingCity; width?: number; fitHeight?: boolean }) {
+export function HourlyDash({ city, width = 460, fitHeight, fill }: { city: LandingCity } & Fit) {
   if (!city.forecast) return null
   return (
-    <Dash width={width} fitHeight={fitHeight}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <HourlyCard forecast={loaded(city.forecast)} cityKey={`${city.lat},${city.lon}`} onRetry={noop} />
     </Dash>
   )
 }
 
-export function DailyDash({ city, width = 380, fitHeight }: { city: LandingCity; width?: number; fitHeight?: boolean }) {
+export function DailyDash({ city, width = 380, fitHeight, fill }: { city: LandingCity } & Fit) {
   if (!city.forecast) return null
   return (
-    <Dash width={width} fitHeight={fitHeight}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <DailyCard forecast={loaded(city.forecast)} current={loaded(city.weather)} onRetry={noop} />
     </Dash>
   )
 }
 
-export function DetailsDash({ city, width = 340 }: { city: LandingCity; width?: number }) {
+export function DetailsDash({ city, width = 340, fitHeight, fill }: { city: LandingCity } & Fit) {
   return (
-    <Dash width={width}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <DetailsCard state={loaded(city.weather)} onRetry={noop} />
     </Dash>
   )
 }
 
-export function WindDash({ city, width = 340 }: { city: LandingCity; width?: number }) {
+export function WindDash({ city, width = 340, fitHeight, fill, stacked = false }: { city: LandingCity; stacked?: boolean } & Fit) {
   return (
-    <Dash width={width}>
-      <WindCard state={loaded(city.weather)} cityKey={`${city.lat},${city.lon}`} onRetry={noop} />
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
+      <WindCard state={loaded(city.weather)} cityKey={`${city.lat},${city.lon}`} onRetry={noop} layout={stacked ? "stacked" : "side"} />
     </Dash>
   )
 }
 
-export function SunMoonDash({ city, width = 340 }: { city: LandingCity; width?: number }) {
+export function SunMoonDash({ city, width = 340, fitHeight, fill }: { city: LandingCity } & Fit) {
   return (
-    <Dash width={width}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <SunMoonCard state={loaded(city.weather)} onRetry={noop} />
     </Dash>
   )
 }
 
-export function AirDash({ air, width = 340 }: { air: AirQuality; width?: number }) {
+export function AirDash({ air, width = 340, fitHeight, fill }: { air: AirQuality } & Fit) {
   return (
-    <Dash width={width}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <AirCard air={loaded(air)} onRetry={noop} />
     </Dash>
   )
@@ -109,12 +114,12 @@ export function AirDash({ air, width = 340 }: { air: AirQuality; width?: number 
 
 // The sidebar's "Моите градове" list with the example cities (never a
 // real user's list), and optionally the sidebar's globe under it.
-export function CitiesDash({ cities, globe = false, width = 280, fitHeight }: { cities: LandingCity[]; globe?: boolean; width?: number; fitHeight?: boolean }) {
+export function CitiesDash({ cities, globe = false, width = 280, fitHeight, fill }: { cities: LandingCity[]; globe?: boolean } & Fit) {
   const favorites: SavedFavorite[] = cities.map((city) => ({ id: city.name, city_name: city.name, country: city.country, lat: city.lat, lon: city.lon }))
   const weather: Record<string, FavoriteWeather> = Object.fromEntries(cities.map((city) => [city.name, loaded(city.weather)]))
   const first = cities[0]
   return (
-    <Dash width={width} fitHeight={fitHeight}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <div className="rounded-lg border border-dash-line bg-dash-panel py-4 shadow-dash">
         <MyCities
           favorites={favorites}
@@ -150,9 +155,9 @@ const RESULTS = [
   { name: "Плоцк", state: "Masovian Voivodeship", country: "PL" },
 ]
 
-export function SearchDash({ width = 360, fitHeight }: { width?: number; fitHeight?: boolean }) {
+export function SearchDash({ width = 360, fitHeight, fill }: Fit) {
   return (
-    <Dash width={width} fitHeight={fitHeight}>
+    <Dash width={width} fitHeight={fitHeight} fill={fill}>
       <div className="relative flex h-11 items-center rounded-pill border border-accent bg-dash-card pl-11 text-base shadow-dash">
         <svg viewBox="0 0 16 16" aria-hidden="true" className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
           <circle cx="7" cy="7" r="4.75" />

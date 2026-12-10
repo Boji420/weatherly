@@ -74,7 +74,7 @@ export function BentoSection({ current, forecast, favourites, forecasts, air, is
         heading: "Времето сега, с един поглед.",
         text: "Температура, усещане, влажност, вятър и налягане за всеки град — на фона на небе, което следва истинското време и часа там.",
         checklist: ["Живи данни от OpenWeatherMap", "Небе според времето и часа", "Изречение за следващите часове", "Ново измерване, ако старото е на повече от час"],
-        tiles: [sofia && <NowDash city={sofia} width={460} />, sofia && <DetailsDash city={sofia} />],
+        visual: { tiles: [sofia && <NowDash city={sofia} width={400} fill />, sofia && <DetailsDash city={sofia} width={200} fill />] },
       },
     },
     {
@@ -87,7 +87,7 @@ export function BentoSection({ current, forecast, favourites, forecasts, air, is
         heading: "Намерете всеки град.",
         text: "Започнете да пишете и Weatherly предлага градове още от първите букви — на български, от София до Сидни.",
         checklist: ["Подсказки, докато пишете", "Имена на градовете на български", "Работи с клавиатурата", "Ясно съобщение, ако град не е намерен"],
-        tiles: [<SearchDash key="search" width={420} />, plovdiv && <NowDash city={plovdiv} width={400} />],
+        visual: { tiles: [<SearchDash key="search" width={380} fill />, plovdiv && <NowDash city={plovdiv} width={300} fill />] },
       },
     },
     {
@@ -100,7 +100,7 @@ export function BentoSection({ current, forecast, favourites, forecasts, air, is
         heading: "Следващите 24 часа.",
         text: "Температура, икона и вероятност за валеж на всеки 3 часа, с крива, която показва накъде отива денят.",
         checklist: ["Стъпка от 3 часа", "Вероятност за валеж", "Крива на температурата", "Местно време на града"],
-        tiles: [sofia && <HourlyDash city={sofia} width={520} />, sofia && <WindDash city={sofia} />],
+        visual: { tiles: [sofia && <HourlyDash city={sofia} width={480} fill />, sofia && <WindDash city={sofia} width={230} stacked fill />] },
       },
     },
     {
@@ -113,7 +113,7 @@ export function BentoSection({ current, forecast, favourites, forecasts, air, is
         heading: "Петдневна прогноза.",
         text: "Минимум и максимум за всеки ден, с цветна лента, която показва колко топло или студено ще бъде спрямо цялата седмица.",
         checklist: ["Минимум и максимум", "Цветна лента на температурата", "Вероятност за валеж", "Изгрев, залез и фаза на луната за днес"],
-        tiles: [sofia && <DailyDash city={sofia} width={440} />, sofia && <SunMoonDash city={sofia} />],
+        visual: { tiles: [sofia && <DailyDash city={sofia} width={400} fill />, sofia && <SunMoonDash city={sofia} width={250} fill />] },
       },
     },
     {
@@ -126,7 +126,7 @@ export function BentoSection({ current, forecast, favourites, forecasts, air, is
         heading: "Вашите градове, винаги под ръка.",
         text: "Запазете градовете, които следите. Те Ви чакат при всяко влизане — на телефона и на компютъра.",
         checklist: ["Запазване с една звезда", "Пазят се в профила Ви", "Достъпни от всяко устройство", "Глобус, който се обръща към избрания град"],
-        tiles: [examples.length > 0 && <CitiesDash cities={examples} globe width={280} />, air && <AirDash air={air} />],
+        visual: { tiles: [examples.length > 0 && <CitiesDash cities={examples} globe width={280} fill />, air && <AirDash air={air} width={240} fill />] },
       },
     },
   ]
@@ -135,13 +135,10 @@ export function BentoSection({ current, forecast, favourites, forecasts, air, is
     heading: "Времето върху картата.",
     text: "Температура, валежи и вятър върху жива карта на Ventusky, центрирана върху избрания от Вас град.",
     checklist: ["Три слоя: температура, валежи, вятър", "Центрира се върху избрания град", "Увеличаване и местене", "Карта от Ventusky"],
-    tiles: [
-      <MapIllustration key="map" cities={favourites} interactive />,
-      <p key="credit" className="max-w-[260px] text-center text-[17px] leading-[1.5] font-medium text-on-sky">
-        Истинската карта е в таблото. Карта: Ventusky.
-      </p>,
-    ],
-    mapTiles: true,
+    visual: {
+      map: <MapIllustration cities={favourites} interactive />,
+      caption: "Истинската карта е в таблото. Карта: Ventusky.",
+    },
   }
 
   return (
