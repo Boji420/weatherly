@@ -28,10 +28,15 @@ const skeleton = "rounded-md bg-foreground/10 motion-safe:animate-pulse"
 const HOURLY_COLUMNS = 9
 
 export function HourlySection({ forecast, current, onRetry, className = "" }: SectionProps) {
+  // The row waits for BOTH answers. If it were drawn from the forecast
+  // alone and "Сега" were added in front a moment later, the phone's
+  // sideways snapping would keep the old first hour in place and push
+  // "Сега" out of view.
+  const waiting = forecast.status === "loading" || (forecast.status === "loaded" && current.status === "loading")
   return (
-    <GlassCard label="Следващите 24 часа" icon={<ClockIcon />} busy={forecast.status === "loading"} className={className}>
+    <GlassCard label="Следващите 24 часа" icon={<ClockIcon />} busy={waiting} className={className}>
       {forecast.status === "error" && <SectionError message={forecast.message} onRetry={onRetry} />}
-      {forecast.status === "loading" && (
+      {waiting && (
         <>
           <span className="sr-only">Зареждане…</span>
           <div aria-hidden="true" className="flex justify-between gap-1 overflow-hidden">
@@ -46,7 +51,7 @@ export function HourlySection({ forecast, current, onRetry, className = "" }: Se
           </div>
         </>
       )}
-      {forecast.status === "loaded" && (
+      {forecast.status === "loaded" && !waiting && (
         <HourlyRow
           // "Сега" needs the current reading too. If that one failed, the
           // row starts with the forecast instead of showing a gap.

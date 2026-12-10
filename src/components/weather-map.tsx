@@ -13,6 +13,7 @@
 // the first view and from dragging the Lighthouse score down.
 
 import { useState, useSyncExternalStore } from "react"
+import { GlassCard } from "@/components/weather-ios/glass-card"
 
 // Ventusky's own layer ids, as they appear in its URL (?l=...).
 // Verified on ventusky.com (Day 4) by switching layers and reading the
@@ -43,9 +44,9 @@ function useIsTouch() {
   )
 }
 
-type Props = { lat: number; lon: number }
+type Props = { lat: number; lon: number; className?: string }
 
-export function WeatherMap({ lat, lon }: Props) {
+export function WeatherMap({ lat, lon, className }: Props) {
   const [layer, setLayer] = useState<LayerId>("temperature-2m")
   const [unlocked, setUnlocked] = useState(false)
   const isTouch = useIsTouch()
@@ -55,33 +56,34 @@ export function WeatherMap({ lat, lon }: Props) {
     `https://embed.ventusky.com/?p=${lat.toFixed(2)};${lon.toFixed(2)};${ZOOM}` +
     `&l=${layer}&w=soft`
 
+  // In a glass card (stage 12, spec dashboard item 8). The layer switch
+  // sits in the card's label row; screen readers hear it as a group named
+  // after the card's heading, "Карта".
   return (
-    <section
-      aria-labelledby="map-heading"
-      className="rounded-2xl border border-border p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="map-heading" className="text-lg font-semibold">
-          Карта
-        </h2>
-        <div role="group" aria-labelledby="map-heading" className="flex rounded-full border border-border p-0.5">
+    <GlassCard
+      label="Карта"
+      icon={<MapIcon />}
+      headingId="map-heading"
+      className={className}
+      action={
+        <div role="group" aria-labelledby="map-heading" className="flex rounded-pill bg-foreground/8 p-0.5">
           {LAYERS.map(({ id, label }) => (
             <button
               key={id}
               type="button"
               onClick={() => setLayer(id)}
               aria-pressed={layer === id}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-                layer === id ? "bg-surface-strong text-foreground" : "text-muted hover:text-foreground"
+              className={`rounded-pill px-3 py-1.5 type-small transition-colors motion-ui ${
+                layer === id ? "bg-background text-foreground shadow-chip" : "text-muted hover:text-foreground"
               }`}
             >
               {label}
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="relative mt-4 h-[360px] overflow-hidden rounded-xl bg-surface sm:h-[440px]">
+      }
+    >
+      <div className="relative h-[360px] overflow-hidden rounded-lg bg-foreground/10 sm:h-[440px]">
         <iframe
           src={src}
           title="Интерактивна карта на времето от Ventusky"
@@ -98,9 +100,9 @@ export function WeatherMap({ lat, lon }: Props) {
           <button
             type="button"
             onClick={() => setUnlocked(true)}
-            className="absolute inset-0 flex items-end justify-center bg-background/40 p-4"
+            className="absolute inset-0 flex items-end justify-center p-4"
           >
-            <span className="rounded-full bg-background px-4 py-2 text-sm font-medium shadow">
+            <span className="glass rounded-pill px-4 py-2 type-small text-foreground">
               Докоснете, за да разгледате картата
             </span>
           </button>
@@ -118,6 +120,14 @@ export function WeatherMap({ lat, lon }: Props) {
           Ventusky
         </a>
       </p>
-    </section>
+    </GlassCard>
+  )
+}
+
+function MapIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+      <path d="M1.75 3.75 5.5 2.25l5 1.5 3.75-1.5v10l-3.75 1.5-5-1.5-3.75 1.5v-10ZM5.5 2.25v10M10.5 3.75v10" />
+    </svg>
   )
 }

@@ -133,10 +133,25 @@ export function CitySearch({ onSelect }: Props) {
 
   // --- Render ----------------------------------------------------------------
   return (
-    <div className="relative w-full max-w-md">
-      <label htmlFor={`${listId}-input`} className="mb-1.5 block text-sm font-medium">
+    <div className="relative w-full">
+      {/* Glass search field on the sky (stage 12, spec dashboard item 9).
+          The label is kept for screen readers; sighted visitors read the
+          same words as the placeholder, next to a magnifier. */}
+      <label htmlFor={`${listId}-input`} className="sr-only">
         Търсене на градове
       </label>
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      >
+        <circle cx="7" cy="7" r="4.75" />
+        <path d="m10.5 10.5 3.25 3.25" />
+      </svg>
       <input
         id={`${listId}-input`}
         type="text"
@@ -158,7 +173,8 @@ export function CitySearch({ onSelect }: Props) {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        className="w-full rounded-lg border border-input-border bg-background px-3 py-2.5 text-base focus:border-accent"
+        placeholder="Търсене на градове"
+        className="glass h-12 w-full rounded-xl pr-4 pl-11 text-base text-foreground placeholder:text-muted focus:border-accent"
       />
 
       {showDropdown && (
@@ -169,7 +185,10 @@ export function CitySearch({ onSelect }: Props) {
           // input-border: in dark mode a shadow is invisible, so the edge
           // is what separates the dropdown from the card underneath. Same
           // visible edge as the search input it belongs to.
-          className="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-input-border bg-background shadow-lg"
+          // Solid, not glass: a list of place names must be easy to read
+          // whatever sky or card is behind it. It floats, so it gets the
+          // floating shadow (spec A4).
+          className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-input-border bg-background text-foreground shadow-float"
         >
           {view.status === "results" ? (
             <ul id={listId} role="listbox" aria-label="Търсене на градове">
@@ -180,7 +199,7 @@ export function CitySearch({ onSelect }: Props) {
                   role="option"
                   aria-selected={i === activeIndex}
                   onClick={() => choose(city)}
-                  className={`cursor-pointer px-3 py-2.5 text-sm hover:bg-surface ${
+                  className={`cursor-pointer px-4 py-3 text-sm hover:bg-surface ${
                     i === activeIndex ? "bg-surface-strong" : ""
                   }`}
                 >
@@ -191,7 +210,7 @@ export function CitySearch({ onSelect }: Props) {
           ) : (
             // Searching, no results and errors are each their own visible
             // message, announced to screen readers as it changes.
-            <div id={listId} role="status" className="px-3 py-2.5 text-sm">
+            <div id={listId} role="status" className="px-4 py-3 text-sm">
               {view.status === "searching" && (
                 <span className="text-muted">Зареждане…</span>
               )}

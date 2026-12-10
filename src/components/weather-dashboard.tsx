@@ -136,9 +136,12 @@ export function WeatherDashboard({ favorites }: Props) {
         </div>
 
         <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <div className="dash-reveal order-5 [--reveal-delay:240ms] lg:order-none">
-            <FavoritesList favorites={favorites} selected={city} onSelect={setCity} />
-          </div>
+          <FavoritesList
+            favorites={favorites}
+            selected={city}
+            onSelect={setCity}
+            className="dash-reveal order-5 [--reveal-delay:240ms] lg:order-none"
+          />
           <DailySection
             forecast={forecast.state}
             current={current.state}
@@ -148,7 +151,7 @@ export function WeatherDashboard({ favorites }: Props) {
         </div>
       </div>
 
-      <WeatherMap lat={city.lat} lon={city.lon} />
+      <WeatherMap lat={city.lat} lon={city.lon} className="dash-reveal [--reveal-delay:400ms]" />
     </div>
   )
 }
