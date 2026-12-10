@@ -43,6 +43,11 @@ export function windSpeed(metresPerSecond: number): string {
   return `${oneDecimal.format(metresPerSecond)} м/с`
 }
 
+// Just the number, for layouts that set the unit smaller: 3.2 -> "3,2"
+export function windSpeedNumber(metresPerSecond: number): string {
+  return oneDecimal.format(metresPerSecond)
+}
+
 // 0.27 -> "27%"
 export function percent(fraction: number): string {
   return `${Math.round(fraction * 100)}%`

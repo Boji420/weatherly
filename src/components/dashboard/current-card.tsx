@@ -125,7 +125,9 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
               )}
             </div>
 
-            <dl className="current-strip mt-auto grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)] divide-x divide-on-sky/20 rounded-md">
+            {/* Columns sized by their content (auto), then stretched to fill:
+                "Влажност" is the longest label, the wind the longest value. */}
+            <dl className="current-strip mt-auto grid grid-cols-[auto_auto_auto] divide-x divide-on-sky/20 rounded-md">
               <Reading label="Влажност" value={data ? `${data.humidity}%` : null} />
               <Reading
                 label="Вятър"
@@ -155,9 +157,9 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
 
 function Reading({ label, value }: { label: string; value: ReactNode | null }) {
   return (
-    <div className="min-w-0 px-3 py-3 first:pl-4 sm:px-4 xl:px-3 min-[1440px]:px-4">
+    <div className="min-w-0 px-3 py-3 first:pl-4 sm:px-4 xl:px-2.5 xl:first:pl-3 min-[1440px]:px-4 min-[1440px]:first:pl-4">
       <dt className="text-[12px] leading-4 text-on-sky-muted">{label}</dt>
-      <dd className="mt-1 truncate text-[15px] leading-5 font-medium">
+      <dd className="mt-1 truncate text-[15px] leading-5 font-medium xl:text-[14px] min-[1440px]:text-[15px]">
         {value ?? <span aria-hidden="true" className={`block h-4 w-14 ${skeleton}`} />}
       </dd>
     </div>

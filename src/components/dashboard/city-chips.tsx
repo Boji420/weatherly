@@ -34,7 +34,7 @@ export function CityChips({ favorites, weather, selected, onSelect }: Props) {
                 className="flex h-9 items-center gap-2 rounded-pill border border-dash-line bg-dash-card px-3.5 text-[14px] font-medium whitespace-nowrap transition-colors motion-ui aria-[current]:border-accent aria-[current]:text-accent"
               >
                 {favorite.city_name}
-                {state?.status === "loaded" && <span className="font-mono text-[13px] tabular-nums opacity-80">{degrees(state.data.tempC)}</span>}
+                {state?.status === "loaded" && <span className="font-mono text-[13px] tabular-nums">{degrees(state.data.tempC)}</span>}
               </button>
             </li>
           )

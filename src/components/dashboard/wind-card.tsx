@@ -17,16 +17,18 @@
 import type { CSSProperties } from "react"
 import type { CurrentWeather } from "@/types/weather"
 import type { ApiState } from "@/lib/use-api"
-import { windDirection, windKmh, windSpeed } from "@/lib/format"
+import { windDirection, windKmh, windSpeed, windSpeedNumber } from "@/lib/format"
 import { SectionError } from "@/components/section-error"
 import { DashCard } from "./dash-card"
 
 const skeleton = "rounded-md bg-dash-raised motion-safe:animate-pulse"
+// The four letters sit centred on a circle of radius 35, inside the ticks
+// and outside the needle, so nothing is drawn over them (J12 contrast).
 const POINTS = [
-  { label: "С", x: 50, y: 13 },
-  { label: "И", x: 87, y: 50 },
-  { label: "Ю", x: 50, y: 87 },
-  { label: "З", x: 13, y: 50 },
+  { label: "С", x: 50, y: 15 },
+  { label: "И", x: 85, y: 50 },
+  { label: "Ю", x: 50, y: 85 },
+  { label: "З", x: 15, y: 50 },
 ]
 
 export function WindCard({ state, cityKey, onRetry }: { state: ApiState<CurrentWeather>; cityKey: string; onRetry: () => void }) {
@@ -50,25 +52,27 @@ export function WindCard({ state, cityKey, onRetry }: { state: ApiState<CurrentW
 
 function WindBody({ data }: { data: CurrentWeather }) {
   const direction = data.windDeg === null ? null : windDirection(data.windDeg)
+  // At 1280 the card is at its narrowest (a quarter row), so the compass
+  // shrinks a little there to leave the speed room on one line.
   return (
-    <div className="flex items-center gap-4">
-      <svg viewBox="0 0 100 100" aria-hidden="true" className="size-24 shrink-0">
+    <div className="flex items-center gap-4 xl:gap-3 min-[1440px]:gap-4">
+      <svg viewBox="0 0 100 100" aria-hidden="true" className="size-24 shrink-0 xl:size-20 min-[1440px]:size-24">
         <circle cx="50" cy="50" r="46" fill="none" stroke="var(--dash-line)" strokeWidth="1.5" />
-        {/* 36 ticks, every 10°; the four main ones longer. */}
-        {Array.from({ length: 36 }, (_, i) => (
+        {/* A tick every 10°; none at the four letters. */}
+        {Array.from({ length: 36 }, (_, i) => i % 9 === 0 ? null : (
           <line
             key={i}
             x1="50"
             y1="4"
             x2="50"
-            y2={i % 9 === 0 ? 11 : 8}
+            y2="8"
             stroke="var(--muted)"
-            strokeWidth={i % 9 === 0 ? 1.5 : 0.75}
+            strokeWidth="0.75"
             transform={`rotate(${i * 10} 50 50)`}
           />
         ))}
         {POINTS.map((point) => (
-          <text key={point.label} x={point.x} y={point.y + 9} textAnchor="middle" className="fill-muted text-[9px] font-medium">
+          <text key={point.label} x={point.x} y={point.y} textAnchor="middle" dominantBaseline="central" className="fill-foreground text-[11px] font-semibold">
             {point.label}
           </text>
         ))}
@@ -83,7 +87,12 @@ function WindBody({ data }: { data: CurrentWeather }) {
       </svg>
 
       <div className="min-w-0">
-        <p className="text-[26px] leading-8 font-semibold whitespace-nowrap tabular-nums xl:text-[22px] min-[1440px]:text-[26px]">{windSpeed(data.windMs)}</p>
+        {/* The number large, the unit small: "12,4 м/с" still fits on one
+            line in the narrowest card (1280px). */}
+        <p className="text-[26px] leading-8 font-semibold whitespace-nowrap tabular-nums xl:text-[24px] min-[1440px]:text-[26px]">
+          {windSpeedNumber(data.windMs)}
+          <span className="ml-1 text-[15px] font-medium text-muted">м/с</span>
+        </p>
         <p className="text-[14px] text-muted tabular-nums">{windKmh(data.windMs)}</p>
         {direction && (
           <p className="mt-1 text-[14px]">
