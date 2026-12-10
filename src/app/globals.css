@@ -1341,3 +1341,91 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
 .dash-reveal {
   animation: dash-reveal var(--motion-reveal-duration) var(--motion-reveal-ease) var(--reveal-delay, 0ms) both;
 }
+
+/* --------------------------------------------------------------------------
+   17. Dashboard v2, the "weather console" (spec Part J)
+   -------------------------------------------------------------------------- */
+
+/* J9: in dark mode the dashboard uses the night navy family (the landing
+   globe's colour), not the warm dark of the landing page. Four steps,
+   darkest first. */
+:root {
+  --navy-950: #050a1a; /* page */
+  --navy-900: #081027; /* sidebar */
+  --navy-850: #0b1431; /* cards */
+  --navy-800: #16224c; /* hover, active row, skeletons */
+}
+
+/* The dashboard's own surfaces. Light: a pale page with white cards (1px
+   border + soft shadow). Dark: navy. The general tokens (--foreground,
+   --border...) are re-pointed inside .dash-v2 too, so shared parts like
+   the theme toggle and the logout button follow without changes. */
+.dash-v2 {
+  --dash-page: var(--surface);
+  --dash-panel: var(--background);
+  --dash-card: var(--background);
+  --dash-raised: var(--surface-strong);
+  --dash-line: rgba(4, 4, 6, 0.07);
+  --dash-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.05);
+}
+.dark .dash-v2 {
+  --dash-page: var(--navy-950);
+  --dash-panel: var(--navy-900);
+  --dash-card: var(--navy-850);
+  --dash-raised: var(--navy-800);
+  --dash-line: rgba(226, 232, 245, 0.08);
+  --dash-shadow: none;
+  --background: var(--navy-950);
+  --surface: var(--navy-900);
+  --surface-strong: var(--navy-800);
+  --border: rgba(226, 232, 245, 0.1);
+  --border-strong: rgba(226, 232, 245, 0.18);
+  --foreground: #e8ecf5;
+  --muted: rgba(232, 236, 245, 0.68);
+}
+
+@theme inline {
+  --color-dash-page: var(--dash-page);
+  --color-dash-panel: var(--dash-panel);
+  --color-dash-card: var(--dash-card);
+  --color-dash-raised: var(--dash-raised);
+  --color-dash-line: var(--dash-line);
+  --shadow-dash: var(--dash-shadow);
+}
+
+/* J1: the card grid. Each card names its place (grid-area), and these
+   three layouts say where each place is.
+   - Phones: one column, in the order the spec asks for.
+   - Tablets (640px+): two columns; the current card and the map full
+     width, then pairs.
+   - Desktop (1024px+): three rows of different splits (33/67, 45/32/23,
+     25/45/30). Six column tracks of 25, 8, 12, 25, 7 and 23 parts give
+     every one of those splits: e.g. the current card spans 25 + 8 = 33. */
+.dash-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "current" "hourly" "daily" "map" "air" "wind" "sun" "details";
+}
+@media (min-width: 640px) {
+  .dash-grid {
+    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "current current"
+      "map map"
+      "hourly daily"
+      "air wind"
+      "sun details";
+  }
+}
+@media (min-width: 1024px) {
+  .dash-grid {
+    grid-template-columns: 25fr 8fr 12fr 25fr 7fr 23fr;
+    grid-template-rows: minmax(420px, auto) minmax(230px, auto) minmax(160px, auto);
+    grid-template-areas:
+      "current current map map map map"
+      "hourly hourly hourly daily daily air"
+      "wind sun sun sun details details";
+  }
+}

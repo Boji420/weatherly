@@ -107,3 +107,15 @@ export function visibility(metres: number): string {
   if (metres < 1000) return `${wholeNumber.format(metres)} м`
   return `${oneDecimal.format(metres / 1000)} км`
 }
+
+// "BG" -> "България", from the JavaScript engine's built-in list of
+// country names (Intl), so no list of our own to maintain.
+const countryNames = new Intl.DisplayNames(["bg"], { type: "region" })
+export function countryName(code: string): string {
+  if (!code) return ""
+  try {
+    return countryNames.of(code) ?? code
+  } catch {
+    return code
+  }
+}

@@ -1,27 +1,33 @@
 "use client"
 
-// The interactive part of /dashboard. It runs in the browser because it
-// remembers which city is selected and changes when the visitor picks
-// another one. Holding changing state is something only client components
-// can do; server components render once and are done.
+// The interactive part of /dashboard (dashboard v2, spec Part J). It runs
+// in the browser because it remembers which city is selected and changes
+// when the visitor picks another one.
 //
 // The auth check is NOT here. It stays in the server component
 // (app/dashboard/page.tsx), which only renders this after getUser() has
 // confirmed who the visitor is.
 //
-// Division of work: this component owns the selected city and fetches the
-// data for it. The section components only draw what they are given.
+// Division of work: this component owns the shared state (the selected
+// city, the favourites list as shown, whether the drawer is open) and
+// fetches the data for the selected city. The sidebar, the top bar and
+// the cards only draw what they are given.
 
-import { useState } from "react"
+import { useCallback, useOptimistic, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
 import type { SavedFavorite } from "@/types/database"
+import { removeFavorite } from "@/app/dashboard/actions"
 import { useApi } from "@/lib/use-api"
-import { skyFor } from "@/lib/sky"
+import { useFavoriteWeather } from "@/lib/use-favorite-weather"
+import { countryName } from "@/lib/format"
+import { skyFor, skyGradient } from "@/lib/sky"
 import { CitySearch } from "@/components/city-search"
-import { FavoritesList } from "@/components/favorites-list"
 import { SaveFavoriteButton } from "@/components/save-favorite-button"
 import { WeatherMap } from "@/components/weather-map"
-import { SkyBackground } from "@/components/dashboard/sky-background"
+import { Sidebar } from "@/components/dashboard/sidebar"
+import { TopBar } from "@/components/dashboard/top-bar"
+import { CityChips } from "@/components/dashboard/city-chips"
 import { DashboardHero } from "@/components/dashboard/dashboard-hero"
 import { DailySection, HourlySection } from "@/components/dashboard/forecast-sections"
 import { DetailTilesGrid } from "@/components/dashboard/detail-tiles-grid"
@@ -38,40 +44,37 @@ const DEFAULT_CITY: CitySearchResult = {
 type Props = {
   // Read on the server by app/dashboard/page.tsx. null = could not load.
   favorites: SavedFavorite[] | null
+  email: string
 }
 
-export function WeatherDashboard({ favorites }: Props) {
-  // The one piece of shared state. The search box and the favourites
-  // change it; everything below is derived from it.
+export function WeatherDashboard({ favorites, email }: Props) {
+  const router = useRouter()
+  // The selected city. The search, the sidebar and the chips change it;
+  // everything else is derived from it.
   const [city, setCity] = useState<CitySearchResult>(DEFAULT_CITY)
+  // The sidebar as a drawer (tablet) / sheet (phone).
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
 
   // A new city means new URLs, and new URLs mean new requests. Both start
-  // at once. Two requests, not one: if one fails, only its own sections
-  // show an error.
+  // at once. Two requests, not one: if one fails, only its own cards show
+  // an error.
   const coords = new URLSearchParams({ lat: String(city.lat), lon: String(city.lon) })
   const current = useApi<CurrentWeather>(`/api/weather?${coords}`)
-  // One forecast request feeds two sections: the hourly strip and the
-  // 5-day list are both derived from the same 40 readings.
   const forecast = useApi<ForecastResponse>(`/api/forecast?${coords}`)
 
-  // The last reading that arrived, for any city. It is NOT shown as data
-  // while a new city loads (useApi says "loading" at once); it only keeps
-  // two things steady during the switch: the sky stays the old one until
-  // the new one can fade in, and the big number can roll from the old
-  // value to the new one. (Remembering a value from an earlier render by
-  // updating state during render is React's documented pattern for this.)
+  // The last reading that arrived, for any city: keeps the big number
+  // rolling from the old value to the new one during a switch. (React's
+  // documented pattern for remembering a value from an earlier render.)
   const [lastReading, setLastReading] = useState<CurrentWeather | null>(null)
   if (current.state.status === "loaded" && current.state.data !== lastReading) {
     setLastReading(current.state.data)
   }
-
-  // A failed reading gets the neutral sky, never the previous city's.
   const sky = current.state.status !== "error" && lastReading ? skyFor(lastReading.icon) : null
   const heldTempC = current.state.status === "error" ? null : (lastReading?.tempC ?? null)
 
   // Today's high and low: the forecast for today, widened to include the
-  // current reading (the forecast for "today" only covers hours still to
-  // come, so it can miss this morning's low or this afternoon's high).
+  // current reading.
   const today = forecast.state.status === "loaded" ? forecast.state.data.daily[0] : undefined
   const range =
     current.state.status === "loaded" && today
@@ -81,79 +84,91 @@ export function WeatherDashboard({ favorites }: Props) {
         }
       : null
 
-  // Is the displayed city saved? Same rule as the database's unique
-  // constraint: name + country. The id is what the button needs to remove it.
-  const savedFavorite = favorites?.find(
-    (f) => f.city_name === city.name && (f.country ?? "") === city.country,
+  // Favourites. Removal is optimistic: the row disappears at once; if the
+  // server says no, React puts it back and we show why.
+  const [, startTransition] = useTransition()
+  const [removeMessage, setRemoveMessage] = useState<string | null>(null)
+  const [shownFavorites, hideOptimistically] = useOptimistic(
+    favorites ?? [],
+    (list: SavedFavorite[], removedId: string) => list.filter((f) => f.id !== removedId),
   )
+  function handleRemove(favorite: SavedFavorite) {
+    setRemoveMessage(null)
+    startTransition(async () => {
+      hideOptimistically(favorite.id)
+      const result = await removeFavorite(favorite.id)
+      if (!result.ok) setRemoveMessage(result.error)
+    })
+  }
+  const favoriteWeather = useFavoriteWeather(shownFavorites)
+
+  // Is the displayed city saved? Same rule as the database's unique
+  // constraint: name + country.
+  const savedFavorite = favorites?.find((f) => f.city_name === city.name && (f.country ?? "") === city.country)
 
   return (
-    // .dash: the dashboard's own glass and text strengths (globals.css 16).
-    //
-    // Layout. Phones: one column, in iOS order (search, hero, 24 hours,
-    // 5 days, details, favourites, map). From 1024px: two columns, the
-    // city on the left and a 380px side column with search, favourites
-    // and the 5 days (like the side bar of the Mac weather app).
-    // The trick that lets one set of components do both: the two column
-    // boxes are `contents` on phones (as if they were not there, so their
-    // children line up in one list and `order-*` sorts them), and real
-    // columns from 1024px (lg:flex), where `lg:order-none` cancels the
-    // sorting again.
-    //
-    // dash-reveal: each card fades up on first load, 80ms apart.
-    <div className="dash flex flex-col gap-4 sm:gap-5">
-      <SkyBackground sky={sky} />
+    // .dash-v2: the dashboard's own surfaces and the navy dark theme
+    // (globals.css 17). Desktop: sidebar column + content column.
+    <div className="dash-v2 flex min-h-dvh flex-1 bg-dash-page text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+      <Sidebar
+        open={menuOpen}
+        onClose={closeMenu}
+        favorites={favorites === null ? null : shownFavorites}
+        weather={favoriteWeather}
+        selected={city}
+        onSelect={setCity}
+        onRemove={handleRemove}
+        message={removeMessage}
+        onRetryList={() => router.refresh()}
+        email={email}
+      />
 
-      <div className="flex flex-col gap-4 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-6">
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <DashboardHero
-            city={city}
-            state={current.state}
-            heldTempC={heldTempC}
-            range={range}
-            onRetry={current.retry}
-            className="dash-reveal order-1 [--reveal-delay:80ms] lg:order-none"
-            action={
-              // key: a new city gets a fresh button, so an old message
-              // ("Този град вече е запазен") never sticks to the next city.
-              <SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />
-            }
-          />
-          <HourlySection
-            forecast={forecast.state}
-            current={current.state}
-            onRetry={forecast.retry}
-            className="dash-reveal order-2 [--reveal-delay:240ms] lg:order-none"
-          />
-          <DetailTilesGrid
-            state={current.state}
-            onRetry={current.retry}
-            className="order-4 lg:order-none"
-            revealFromMs={400}
-          />
+      <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col px-4 pb-12 sm:px-5">
+        <TopBar
+          search={<CitySearch onSelect={setCity} />}
+          place={
+            <p className="truncate text-[15px] font-medium">
+              {city.name}
+              {city.country && <span className="text-muted">, {countryName(city.country)}</span>}
+            </p>
+          }
+          menuOpen={menuOpen}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
+
+        <div className="mb-4 empty:hidden sm:mb-0">
+          <CityChips favorites={shownFavorites} weather={favoriteWeather} selected={city} onSelect={setCity} />
         </div>
 
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
-          {/* z-10: its dropdown opens over the cards below it. */}
-          <div className="dash-reveal relative z-10 order-0 lg:order-none">
-            <CitySearch onSelect={setCity} />
+        <main className="dash-grid">
+          {/* Temporary until J5: the stage-12 hero on its sky. */}
+          <div
+            style={{ gridArea: "current", backgroundImage: sky ? skyGradient(sky) : "var(--ios-sky-neutral)" }}
+            className="dash overflow-hidden rounded-lg p-4"
+          >
+            <DashboardHero
+              city={city}
+              state={current.state}
+              heldTempC={heldTempC}
+              range={range}
+              onRetry={current.retry}
+              action={<SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />}
+            />
           </div>
-          <FavoritesList
-            favorites={favorites}
-            selected={city}
-            onSelect={setCity}
-            className="dash-reveal order-5 [--reveal-delay:160ms] lg:order-none"
-          />
-          <DailySection
-            forecast={forecast.state}
-            current={current.state}
-            onRetry={forecast.retry}
-            className="dash-reveal order-3 [--reveal-delay:320ms] lg:order-none"
-          />
-        </div>
+          <div style={{ gridArea: "map" }} className="min-w-0">
+            <WeatherMap lat={city.lat} lon={city.lon} />
+          </div>
+          <div style={{ gridArea: "hourly" }} className="min-w-0">
+            <HourlySection forecast={forecast.state} current={current.state} onRetry={forecast.retry} />
+          </div>
+          <div style={{ gridArea: "daily" }} className="min-w-0">
+            <DailySection forecast={forecast.state} current={current.state} onRetry={forecast.retry} />
+          </div>
+          <div style={{ gridArea: "details" }} className="min-w-0">
+            <DetailTilesGrid state={current.state} onRetry={current.retry} revealFromMs={0} />
+          </div>
+        </main>
       </div>
-
-      <WeatherMap lat={city.lat} lon={city.lon} className="dash-reveal [--reveal-delay:400ms]" />
     </div>
   )
 }
