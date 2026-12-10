@@ -16,7 +16,7 @@
 // other. If Sofia's data is missing, the part that needs it is left out:
 // never a broken number.
 //
-// Stage 5 of the Day 5 build: header, hero, product panel and marquee are real.
+// Stage 6 of the Day 5 build: everything down to the feature chips is real.
 // The sections below are TEMPORARY scaffolding with the ids the header
 // links jump to, replaced in the next stages.
 
@@ -28,6 +28,7 @@ import { SECTION_LINKS } from "@/components/header-shared"
 import { Hero } from "@/components/landing/hero"
 import { ProductPanel } from "@/components/landing/product-panel"
 import { CityMarquee } from "@/components/landing/city-marquee"
+import { StatementSection } from "@/components/landing/statement-section"
 
 export default async function Home() {
   const supabase = await createClient()
@@ -54,6 +55,10 @@ export default async function Home() {
           <ProductPanel current={sofia.data} forecast={sofiaForecast.data} />
         )}
         <CityMarquee cities={marqueeCities} />
+        <StatementSection
+          current={sofia.ok ? sofia.data : null}
+          forecast={sofiaForecast.ok ? sofiaForecast.data : null}
+        />
         {SECTION_LINKS.map((link) => (
           <section
             key={link.href}

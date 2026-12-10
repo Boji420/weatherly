@@ -722,3 +722,42 @@ body {
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   12. The 24-hour curve's entrance (spec B4), when it scrolls into view
+   (temperature-curve.tsx sits inside a .reveal, marked data-revealed).
+   1. The drawing is uncovered left to right, so the line seems to draw
+      itself (draw-chart token, 1200ms). A clip-path is used instead of
+      the dash trick because the line is stretched to the page width.
+      The -8px margins keep the line's rounded ends from being cut.
+   2. The soft fill fades in under it, starting halfway through.
+   3. The "Сега" dot and pill pop in last.
+   Without JS or with reduced motion: everything simply shows.
+   -------------------------------------------------------------------------- */
+
+.curve .curve-draw {
+  clip-path: inset(-8px -8px -8px -8px);
+  transition: clip-path var(--motion-draw-chart-duration) var(--motion-draw-chart-ease);
+}
+.curve .curve-area {
+  transition: opacity var(--motion-reveal-duration) var(--motion-reveal-ease) 600ms;
+}
+.curve .curve-pop {
+  transition-property: opacity, scale;
+  transition-duration: var(--motion-nudge-duration);
+  transition-timing-function: var(--motion-nudge-ease);
+  transition-delay: var(--motion-draw-chart-duration);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .curve:not([data-revealed]) .curve-draw {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  .curve:not([data-revealed]) .curve-area {
+    opacity: 0;
+  }
+  .curve:not([data-revealed]) .curve-pop {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
