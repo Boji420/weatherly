@@ -1,14 +1,15 @@
 // "Една прогноза, която се чете с един поглед." (build spec B4): a
-// two-tone statement, Sofia's real 24-hour curve, and the feature chips.
+// two-tone statement and Sofia's real 24-hour curve. (The feature chip
+// rows that were under the curve are gone: the orbit section's three
+// columns, spec G1, say the same thing.)
 
 import type { CurrentWeather, ForecastResponse } from "@/types/weather"
 import { Reveal } from "@/components/reveal"
 import { TemperatureCurve } from "./temperature-curve"
-import { FeatureRows } from "./feature-rows"
 
 type StatementSectionProps = {
   // Null when Sofia's data could not be fetched: the curve is left out,
-  // the statement and the chips still show.
+  // the statement still shows.
   current: CurrentWeather | null
   forecast: ForecastResponse | null
 }
@@ -29,10 +30,6 @@ export function StatementSection({ current, forecast }: StatementSectionProps) {
           <TemperatureCurve current={current} forecast={forecast} />
         </div>
       )}
-
-      <div className="mt-16 sm:mt-24">
-        <FeatureRows />
-      </div>
     </section>
   )
 }
