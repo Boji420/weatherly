@@ -24,6 +24,7 @@ import { WeatherMap } from "@/components/weather-map"
 import { SkyBackground } from "@/components/dashboard/sky-background"
 import { DashboardHero } from "@/components/dashboard/dashboard-hero"
 import { DailySection, HourlySection } from "@/components/dashboard/forecast-sections"
+import { DetailTilesGrid } from "@/components/dashboard/detail-tiles-grid"
 
 // Shown on first load so the dashboard is never empty.
 const DEFAULT_CITY: CitySearchResult = {
@@ -90,7 +91,7 @@ export function WeatherDashboard({ favorites }: Props) {
     // .dash: the dashboard's own glass and text strengths (globals.css 16).
     //
     // Layout. Phones: one column, in iOS order (hero, 24 hours, 5 days,
-    // favourites, map). From 1024px: two columns, the city on the left and
+    // details, favourites, map). From 1024px: two columns, the city on the left and
     // a 380px side column with favourites and the 5 days.
     // The trick that lets one set of components do both: the two column
     // boxes are `contents` on phones (as if they were not there, so their
@@ -126,10 +127,16 @@ export function WeatherDashboard({ favorites }: Props) {
             onRetry={forecast.retry}
             className="dash-reveal order-2 [--reveal-delay:160ms] lg:order-none"
           />
+          <DetailTilesGrid
+            state={current.state}
+            onRetry={current.retry}
+            className="order-4 lg:order-none"
+            revealFromMs={400}
+          />
         </div>
 
         <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <div className="dash-reveal order-4 [--reveal-delay:240ms] lg:order-none">
+          <div className="dash-reveal order-5 [--reveal-delay:240ms] lg:order-none">
             <FavoritesList favorites={favorites} selected={city} onSelect={setCity} />
           </div>
           <DailySection

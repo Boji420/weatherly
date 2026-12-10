@@ -92,3 +92,18 @@ export function weekdayName(dateKey: string): string {
 export function shortDate(dateKey: string): string {
   return shortDateFormat.format(fromDateKey(dateKey))
 }
+
+// --- Detail tiles (stage 12) -------------------------------------------------
+
+const wholeNumber = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 0 })
+
+// "1015 хПа". (bg-BG does not group four-digit numbers, so no space.)
+export function pressure(hectopascals: number): string {
+  return `${wholeNumber.format(hectopascals)} хПа`
+}
+
+// "10 км", "4,5 км"; under a kilometre in metres: "800 м".
+export function visibility(metres: number): string {
+  if (metres < 1000) return `${wholeNumber.format(metres)} м`
+  return `${oneDecimal.format(metres / 1000)} км`
+}

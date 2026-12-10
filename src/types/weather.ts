@@ -19,6 +19,14 @@ export type CurrentWeather = {
   // Seconds east of UTC, from OpenWeatherMap's `timezone` field. Needed to
   // show a city's local time (build spec Part F, item 6).
   timezoneOffset: number
+  // Day 5 stage 12, for the detail tiles. All four arrive in the SAME
+  // /data/2.5/weather response we already ask for: no extra request.
+  // null when OpenWeatherMap leaves the field out (it can, e.g. no
+  // sunrise in polar night).
+  pressureHpa: number | null // sea-level air pressure, hectopascals
+  visibilityM: number | null // metres; OpenWeatherMap caps it at 10 000
+  sunrise: number | null // Unix time in seconds (UTC)
+  sunset: number | null
 }
 
 // ---------------------------------------------------------------------------
@@ -41,10 +49,14 @@ export type OpenWeatherCurrentResponse = {
     temp: number
     feels_like: number
     humidity: number
+    pressure?: number // hPa
   }
+  visibility?: number // metres
   wind: { speed: number }
   dt: number
-  sys: { country?: string } // absent for some coordinates, e.g. open sea
+  // country is absent for some coordinates (open sea); sunrise/sunset can
+  // be absent too (polar day/night).
+  sys: { country?: string; sunrise?: number; sunset?: number }
   timezone: number // shift from UTC in seconds
   name: string
 }

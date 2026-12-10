@@ -104,7 +104,19 @@ function toCurrentWeather(raw: OpenWeatherCurrentResponse): CurrentWeather {
     windMs: raw.wind.speed,
     observedAt: raw.dt,
     timezoneOffset: raw.timezone,
+    // Optional upstream fields: used only if they really are numbers.
+    pressureHpa: numberOrNull(raw.main.pressure),
+    visibilityM: numberOrNull(raw.visibility),
+    sunrise: numberOrNull(raw.sys.sunrise),
+    sunset: numberOrNull(raw.sys.sunset),
   }
+}
+
+// The response was only checked for the fields we cannot do without.
+// These extra ones are checked here, one by one: anything that is not a
+// real number becomes null and the tile shows "—" instead of breaking.
+function numberOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null
 }
 
 // The one place that talks to OpenWeatherMap. It adds the key, units and
