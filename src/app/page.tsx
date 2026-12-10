@@ -16,7 +16,7 @@
 // other. If Sofia's data is missing, the part that needs it is left out:
 // never a broken number.
 //
-// Stage 8 of the Day 5 build: everything down to "Как работи" is real.
+// Stage 9 of the Day 5 build: everything down to the night stats is real.
 
 import { createClient } from "@/lib/supabase/server"
 import { fetchCurrentWeather, fetchForecast } from "@/lib/openweather"
@@ -29,6 +29,7 @@ import { StatementSection } from "@/components/landing/statement-section"
 import { BentoSection } from "@/components/landing/bento-section"
 import { HowItWorks } from "@/components/landing/how-it-works"
 import { SmoothScroll } from "@/components/landing/smooth-scroll"
+import { NightStats } from "@/components/landing/night-stats"
 
 // The bento's example favourites (Part F, item 9): fixed cities, live
 // weather, taken from the marquee data so they cost no extra requests.
@@ -71,6 +72,7 @@ export default async function Home() {
           isLoggedIn={user !== null}
         />
         <HowItWorks />
+        <NightStats />
       </main>
     </>
   )

@@ -876,3 +876,55 @@ body {
   );
   background-size: 22px 22px;
 }
+
+/* The night stats' sky (spec B7). Each star fades between dim and bright
+   on its own 3–6s loop (opacity only). */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.star {
+  opacity: 0.5;
+  animation: twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite;
+}
+
+/* One shooting star every 10s: a short fading streak that slides
+   diagonally across in the first 8% of the loop (0.8s), then waits
+   invisible for the rest. Transform and opacity only. */
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(0);
+  }
+  1% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-360px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(-360px);
+  }
+}
+.shooting-star {
+  width: 110px;
+  height: 1px;
+  opacity: 0;
+  background-image: linear-gradient(90deg, var(--on-sky), transparent);
+  animation: shooting-star 10s linear 3s infinite;
+}
+
+/* Reduced motion: still stars, no shooting star. */
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .shooting-star {
+    animation: none;
+  }
+}
