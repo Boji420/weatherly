@@ -674,8 +674,7 @@ body {
    -------------------------------------------------------------------------- */
 
 /* A 1px line that is strongest in the middle and fades out at both ends
-   (Stripe). The colour can be changed per place with --hairline-color:
-   the night stats use white at 50%. */
+   (Stripe). The colour can be changed per place with --hairline-color. */
 .hairline {
   height: 1px;
   background-image: linear-gradient(
@@ -872,7 +871,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   14. Dark bands: "Как работи" and the night stats (spec B6, B7)
+   14. Dark bands: "Как работи" and the globe (spec B6, H1)
    -------------------------------------------------------------------------- */
 
 /* A faint grid of dots: one tiny dot in the text colour every 22px. */
@@ -884,7 +883,8 @@ body {
   background-size: 22px 22px;
 }
 
-/* The night stats' sky (spec B7). Each star fades between dim and bright
+/* The night sky behind the globe (star-field.tsx; first built for the
+   night stats, B7). Each star fades between dim and bright
    on its own 3–6s loop (opacity only). */
 @keyframes twinkle {
   0%,

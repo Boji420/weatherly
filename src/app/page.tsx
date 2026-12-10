@@ -19,7 +19,7 @@
 //
 // The page, top to bottom (build spec Part B):
 // header · hero · product panel · city marquee · orbit · statement + 24h curve ·
-// bento "Функции" · "Как работи" · night stats · sky wall · final CTA ·
+// bento "Функции" · "Как работи" · globe · sky wall · final CTA ·
 // footer. Lenis smooth scrolling (SmoothScroll) runs on this page only.
 
 import { createClient } from "@/lib/supabase/server"
@@ -35,7 +35,6 @@ import { BentoSection } from "@/components/landing/bento-section"
 import { HowItWorks } from "@/components/landing/how-it-works"
 import { SmoothScroll } from "@/components/landing/smooth-scroll"
 import { GlobeSection } from "@/components/landing/globe-section"
-import { NightStats } from "@/components/landing/night-stats"
 import { SkyWall } from "@/components/landing/sky-wall"
 import { FinalCta } from "@/components/landing/final-cta"
 import { SiteFooter } from "@/components/site-footer"
@@ -85,7 +84,6 @@ export default async function Home() {
         />
         <HowItWorks />
         <GlobeSection cities={marqueeCities} />
-        <NightStats />
         <SkyWall cities={marqueeCities} forecasts={cityForecasts} isLoggedIn={user !== null} />
         <FinalCta sofia={sofia.ok ? sofia.data : null} isLoggedIn={user !== null} />
       </main>

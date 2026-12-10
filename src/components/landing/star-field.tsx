@@ -1,5 +1,5 @@
-// The twinkling night sky behind the dark bands (build spec B7, moved
-// into the globe section H1 when the night stats were retired).
+// The twinkling night sky behind the globe (build spec H1). It was the
+// night stats' sky (B7) until the globe section replaced that band.
 
 import type { CSSProperties } from "react"
 import { seededRandom } from "@/lib/seeded-random"
