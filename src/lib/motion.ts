@@ -46,6 +46,9 @@ export const motion = {
   // A sky-wall card lifting out of the stack on hover (Webflow, spec G2):
   // 400ms on the ui-slow curve.
   wallHover: { duration: 400, ease: [0.25, 1, 0.5, 1] },
+  // The orbit card's table rows and bubbles arriving when the city
+  // switches (Notion, spec G1): a short fade and 8px slide.
+  swap: { duration: 300, ease: [0.25, 1, 0.5, 1] },
   // Day sky <-> night sky in the hero panel when the theme changes
   // (build spec Part D). A plain smooth in-and-out.
   crossfade: { duration: 600, ease: [0.4, 0, 0.2, 1] },
@@ -68,6 +71,10 @@ export const loops = {
   // range so the layers never line up into a visible repeat.
   skyMinMs: 20_000,
   skyMaxMs: 40_000,
+  // The orbiting icons (spec G1, Notion's measured values): one lap in
+  // 64 s, and the card switches city every twelfth of a lap.
+  orbitLapMs: 64_000,
+  orbitScenarioMs: 5_333,
 } as const
 
 // Lenis smooth scrolling on the landing page. Each frame the page moves
@@ -100,7 +107,8 @@ export function seconds(ms: number): number {
 // The CSS variables layout.tsx puts on <html>. globals.css reads them.
 // Names: --motion-<token>-duration and --motion-<token>-ease.
 // The loops too: --motion-marquee-duration, --motion-sky-min-duration,
-// --motion-sky-max-duration (CSS keyframe animations use these).
+// --motion-sky-max-duration, --motion-orbit-duration (CSS keyframe
+// animations use these).
 export const motionCssVariables: Record<string, string> = {
   ...Object.fromEntries(
     (Object.keys(motion) as MotionName[]).flatMap((name) => [
@@ -111,6 +119,7 @@ export const motionCssVariables: Record<string, string> = {
   "--motion-marquee-duration": `${loops.marqueeMs}ms`,
   "--motion-sky-min-duration": `${loops.skyMinMs}ms`,
   "--motion-sky-max-duration": `${loops.skyMaxMs}ms`,
+  "--motion-orbit-duration": `${loops.orbitLapMs}ms`,
 }
 
 function kebab(name: string): string {

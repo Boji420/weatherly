@@ -972,6 +972,152 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+   15c. Weather orbit (spec G1, Notion's measured section)
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Notion's barely-there card shadow. */
+  --shadow-notion: 0 0.7px 1.5px rgba(0, 0, 0, 0.016), 0 3px 9px rgba(0, 0, 0, 0.03);
+  /* The icon circles' soft shadow: four layers, none above 3%. */
+  --shadow-orbit: 0 1px 2px rgba(0, 0, 0, 0.03), 0 3px 6px rgba(0, 0, 0, 0.03),
+    0 8px 16px rgba(0, 0, 0, 0.03), 0 16px 32px rgba(0, 0, 0, 0.03);
+
+  /* Condition pills, Notion's soft tag colours: background / text. */
+  --tag-sun-bg: #fdecc8;
+  --tag-sun-fg: #5c3d00;
+  --tag-cloud-bg: #e9e8e6;
+  --tag-cloud-fg: #37352f;
+  --tag-rain-bg: #d3e5ef;
+  --tag-rain-fg: #183347;
+  --tag-snow-bg: #e8f3fc;
+  --tag-snow-fg: #1f3b57;
+  --tag-storm-bg: #e8deee;
+  --tag-storm-fg: #412454;
+  --tag-fog-bg: #efefed;
+  --tag-fog-fg: #4a4945;
+}
+.dark {
+  --tag-sun-bg: rgba(255, 196, 61, 0.18);
+  --tag-sun-fg: #f5d999;
+  --tag-cloud-bg: rgba(237, 236, 236, 0.12);
+  --tag-cloud-fg: #dcdbd9;
+  --tag-rain-bg: rgba(96, 165, 250, 0.2);
+  --tag-rain-fg: #bdd9fb;
+  --tag-snow-bg: rgba(224, 242, 254, 0.16);
+  --tag-snow-fg: #e0f2fe;
+  --tag-storm-bg: rgba(167, 139, 250, 0.22);
+  --tag-storm-fg: #dacffc;
+  --tag-fog-bg: rgba(237, 236, 236, 0.08);
+  --tag-fog-fg: #c9c8c6;
+}
+
+.orbit-card,
+.orbit-bubble {
+  box-shadow: var(--shadow-notion);
+}
+.dark .orbit-card,
+.dark .orbit-bubble {
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+.orbit-bubble {
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 10px 24px 10px 18px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+@media (max-width: 639px) {
+  .orbit-bubble {
+    padding: 8px 16px 8px 14px;
+    font-size: 14px;
+  }
+}
+
+.orbit-tag {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 0 6px;
+  line-height: 20px;
+  font-size: 13px;
+}
+.orbit-tag[data-tone="sun"] { background: var(--tag-sun-bg); color: var(--tag-sun-fg); }
+.orbit-tag[data-tone="cloud"] { background: var(--tag-cloud-bg); color: var(--tag-cloud-fg); }
+.orbit-tag[data-tone="rain"] { background: var(--tag-rain-bg); color: var(--tag-rain-fg); }
+.orbit-tag[data-tone="snow"] { background: var(--tag-snow-bg); color: var(--tag-snow-fg); }
+.orbit-tag[data-tone="storm"] { background: var(--tag-storm-bg); color: var(--tag-storm-fg); }
+.orbit-tag[data-tone="fog"] { background: var(--tag-fog-bg); color: var(--tag-fog-fg); }
+
+/* The ring. Stretched 1.1x sideways into a slight oval (Notion); radius
+   160px on phones, 208px (Notion's 208.1) from 640px. */
+.weather-orbit {
+  --orbit-r: 160px;
+  transform: scaleX(1.1);
+}
+@media (min-width: 640px) {
+  .weather-orbit {
+    --orbit-r: 208px;
+  }
+}
+
+/* One icon. --a is its starting angle (set per icon). Notion's keyframes:
+   swing round the circle (first rotate) while the last rotate undoes the
+   spin, so the icon stays upright. The resting transform equals the
+   start, so with reduced motion each icon simply stays at its place. */
+.weather-orbit-item {
+  --a: var(--a-sm);
+  position: absolute;
+  top: -29px;
+  left: -29px;
+  width: 58px;
+  height: 58px;
+  transform: rotate(var(--a)) translateX(var(--orbit-r)) rotate(calc(-1 * var(--a)));
+  animation: weather-orbit var(--motion-orbit-duration) linear infinite;
+}
+@media (min-width: 640px) {
+  .weather-orbit-item {
+    --a: var(--a-lg);
+  }
+}
+@keyframes weather-orbit {
+  from {
+    transform: rotate(var(--a)) translateX(var(--orbit-r)) rotate(calc(-1 * var(--a)));
+  }
+  to {
+    transform: rotate(calc(var(--a) - 360deg)) translateX(var(--orbit-r)) rotate(calc(360deg - var(--a)));
+  }
+}
+[data-paused] .weather-orbit-item {
+  animation-play-state: paused;
+}
+
+/* The white circle: squeezed back by 1/1.1 so the oval ring doesn't
+   stretch it, then its own small tilt. Dark mode: a dark tile with a
+   hairline instead of a white circle with a shadow. */
+.weather-orbit-bubble {
+  transform: scaleX(0.9091) rotate(var(--tilt));
+  background: var(--background);
+  box-shadow: var(--shadow-orbit);
+}
+.dark .weather-orbit-bubble {
+  background: var(--surface-strong);
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+
+/* Rows and bubbles arriving after a city switch: fade + 8px up. */
+@keyframes orbit-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.orbit-swap-in {
+  animation: orbit-swap-in var(--motion-swap-duration) var(--motion-swap-ease) var(--swap-delay, 0ms) both;
+}
+
+/* --------------------------------------------------------------------------
    16. The dashboard (stage 12; spec DESIGN DIRECTION "Dashboard" + Part C)
    -------------------------------------------------------------------------- */
 

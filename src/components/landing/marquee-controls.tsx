@@ -57,7 +57,8 @@ export function MarqueeControls({ captionId, caption, children }: MarqueeControl
   )
 }
 
-function PauseIcon() {
+// Also used by the orbit section's pause button (orbit-stage.tsx).
+export function PauseIcon() {
   return (
     <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
       <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
@@ -66,7 +67,7 @@ function PauseIcon() {
   )
 }
 
-function PlayIcon() {
+export function PlayIcon() {
   return (
     <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
       <path d="M4.5 2.9v10.2a1 1 0 0 0 1.5.86l8.4-5.1a1 1 0 0 0 0-1.72L6 2.04a1 1 0 0 0-1.5.86Z" />

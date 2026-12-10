@@ -18,7 +18,7 @@
 // part that needs it is left out: never a broken number.
 //
 // The page, top to bottom (build spec Part B):
-// header · hero · product panel · city marquee · statement + 24h curve ·
+// header · hero · product panel · city marquee · orbit · statement + 24h curve ·
 // bento "Функции" · "Как работи" · night stats · sky wall · final CTA ·
 // footer. Lenis smooth scrolling (SmoothScroll) runs on this page only.
 
@@ -29,6 +29,7 @@ import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/landing/hero"
 import { ProductPanel } from "@/components/landing/product-panel"
 import { CityMarquee } from "@/components/landing/city-marquee"
+import { OrbitSection } from "@/components/landing/orbit-section"
 import { StatementSection } from "@/components/landing/statement-section"
 import { BentoSection } from "@/components/landing/bento-section"
 import { HowItWorks } from "@/components/landing/how-it-works"
@@ -70,6 +71,7 @@ export default async function Home() {
           <ProductPanel current={sofia.data} forecast={sofiaForecast.data} />
         )}
         <CityMarquee cities={marqueeCities} />
+        <OrbitSection cities={marqueeCities} forecasts={cityForecasts} />
         <StatementSection
           current={sofia.ok ? sofia.data : null}
           forecast={sofiaForecast.ok ? sofiaForecast.data : null}
