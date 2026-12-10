@@ -21,14 +21,13 @@ import { removeFavorite } from "@/app/dashboard/actions"
 import { useApi } from "@/lib/use-api"
 import { useFavoriteWeather } from "@/lib/use-favorite-weather"
 import { countryName } from "@/lib/format"
-import { skyFor, skyGradient } from "@/lib/sky"
 import { CitySearch } from "@/components/city-search"
 import { SaveFavoriteButton } from "@/components/save-favorite-button"
 import { WeatherMap } from "@/components/weather-map"
 import { Sidebar } from "@/components/dashboard/sidebar"
 import { TopBar } from "@/components/dashboard/top-bar"
 import { CityChips } from "@/components/dashboard/city-chips"
-import { DashboardHero } from "@/components/dashboard/dashboard-hero"
+import { CurrentCard } from "@/components/dashboard/current-card"
 import { DailySection, HourlySection } from "@/components/dashboard/forecast-sections"
 import { DetailTilesGrid } from "@/components/dashboard/detail-tiles-grid"
 
@@ -70,19 +69,7 @@ export function WeatherDashboard({ favorites, email }: Props) {
   if (current.state.status === "loaded" && current.state.data !== lastReading) {
     setLastReading(current.state.data)
   }
-  const sky = current.state.status !== "error" && lastReading ? skyFor(lastReading.icon) : null
   const heldTempC = current.state.status === "error" ? null : (lastReading?.tempC ?? null)
-
-  // Today's high and low: the forecast for today, widened to include the
-  // current reading.
-  const today = forecast.state.status === "loaded" ? forecast.state.data.daily[0] : undefined
-  const range =
-    current.state.status === "loaded" && today
-      ? {
-          highC: Math.max(current.state.data.tempC, today.maxC),
-          lowC: Math.min(current.state.data.tempC, today.minC),
-        }
-      : null
 
   // Favourites. Removal is optimistic: the row disappears at once; if the
   // server says no, React puts it back and we show why.
@@ -141,20 +128,18 @@ export function WeatherDashboard({ favorites, email }: Props) {
         </div>
 
         <main className="dash-grid">
-          {/* Temporary until J5: the stage-12 hero on its sky. */}
-          <div
-            style={{ gridArea: "current", backgroundImage: sky ? skyGradient(sky) : "var(--ios-sky-neutral)" }}
-            className="dash overflow-hidden rounded-lg p-4"
-          >
-            <DashboardHero
-              city={city}
-              state={current.state}
-              heldTempC={heldTempC}
-              range={range}
-              onRetry={current.retry}
-              action={<SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />}
-            />
-          </div>
+          <CurrentCard
+            city={city}
+            state={current.state}
+            forecast={forecast.state}
+            heldTempC={heldTempC}
+            onRetry={current.retry}
+            saveButton={
+              // key: a new city gets a fresh button, so an old message never
+              // sticks to the next city.
+              <SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />
+            }
+          />
           <div style={{ gridArea: "map" }} className="min-w-0">
             <WeatherMap lat={city.lat} lon={city.lon} />
           </div>

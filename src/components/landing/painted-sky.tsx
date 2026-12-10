@@ -8,8 +8,8 @@
 // sideways or up/down. Straight edges become wobbly, brush-like edges. A
 // faint grain on top adds canvas texture.
 //
-// Colours: one palette per weather family (clear, cloudy, rain, snow,
-// fog), chosen from Sofia's REAL current condition. Light mode shows the
+// Colours: one palette per weather family (clear, cloudy, rain, storm,
+// snow, fog), chosen from Sofia's REAL current condition. Light mode shows the
 // day palette, dark mode the night palette; both are drawn, stacked, and
 // the theme crossfades between them (600ms, `crossfade` token). The
 // palette values live in globals.css section 10.
@@ -24,11 +24,19 @@
 import { useId } from "react"
 import type { PaintFamily } from "@/lib/sky"
 
-export function PaintedSky({ paint }: { paint: PaintFamily }) {
+// `time` (dashboard, spec J5): paint the CITY's day or night whatever the
+// theme. Left out (landing hero): light mode shows day, dark mode night.
+export function PaintedSky({ paint, time }: { paint: PaintFamily; time?: "day" | "night" }) {
   return (
     <div data-paint={paint} aria-hidden="true" className="absolute inset-0">
-      <Scene time="day" className="paint-day opacity-100 dark:opacity-0" />
-      <Scene time="night" className="paint-night opacity-0 dark:opacity-100" />
+      {time ? (
+        <Scene time={time} className={`paint-${time}`} />
+      ) : (
+        <>
+          <Scene time="day" className="paint-day opacity-100 dark:opacity-0" />
+          <Scene time="night" className="paint-night opacity-0 dark:opacity-100" />
+        </>
+      )}
       <Grain />
     </div>
   )

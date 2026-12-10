@@ -10,9 +10,9 @@
 
 export type SkyFamily = "clear" | "partly" | "cloudy" | "rain" | "storm" | "snow" | "fog"
 
-// The painted hero panel has fewer palettes: partly cloudy is painted as
-// clear (with its clouds), a storm as rain.
-export type PaintFamily = "clear" | "cloudy" | "rain" | "snow" | "fog"
+// The painted skies have fewer palettes: partly cloudy is painted as
+// clear (with its clouds).
+export type PaintFamily = "clear" | "cloudy" | "rain" | "storm" | "snow" | "fog"
 
 export type Sky = {
   family: SkyFamily
@@ -37,7 +37,7 @@ const PAINT_BY_FAMILY: Record<SkyFamily, PaintFamily> = {
   partly: "clear",
   cloudy: "cloudy",
   rain: "rain",
-  storm: "rain",
+  storm: "storm",
   snow: "snow",
   fog: "fog",
 }

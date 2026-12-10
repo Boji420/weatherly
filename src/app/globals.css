@@ -616,6 +616,16 @@ body {
   --p-cloud: #343d4d; --p-cloud-opacity: 0.7; --p-stars: 0;
   --p-far: #222b39; --p-mid: #19212d; --p-near: #10161f;
 }
+[data-paint="storm"] .paint-day {
+  --p-top: #3e4656; --p-bottom: #8a93a0; --p-glow: #c9cfd8;
+  --p-cloud: #59616e; --p-cloud-opacity: 0.9; --p-stars: 0;
+  --p-far: #555e66; --p-mid: #3f4a4a; --p-near: #2a3434;
+}
+[data-paint="storm"] .paint-night {
+  --p-top: #07090f; --p-bottom: #1d2330; --p-glow: #6b7488;
+  --p-cloud: #262c38; --p-cloud-opacity: 0.85; --p-stars: 0;
+  --p-far: #171c26; --p-mid: #11151d; --p-near: #0a0d13;
+}
 [data-paint="snow"] .paint-day {
   --p-top: #a9bdd3; --p-bottom: #f2f5f8; --p-glow: #ffffff;
   --p-cloud: #ffffff; --p-cloud-opacity: 0.8; --p-stars: 0;
@@ -1398,9 +1408,12 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
    - Phones: one column, in the order the spec asks for.
    - Tablets (640px+): two columns; the current card and the map full
      width, then pairs.
-   - Desktop (1024px+): three rows of different splits (33/67, 45/32/23,
+   - Desktop (1280px+): three rows of different splits (33/67, 45/32/23,
      25/45/30). Six column tracks of 25, 8, 12, 25, 7 and 23 parts give
-     every one of those splits: e.g. the current card spans 25 + 8 = 33. */
+     every one of those splits: e.g. the current card spans 25 + 8 = 33.
+     From 1024 to 1279px the sidebar is already there but the cards keep
+     the two-column layout: measured at 1024, a 33% current card is only
+     ~233px wide and cuts off the city and the readings. */
 .dash-grid {
   display: grid;
   gap: 16px;
@@ -1419,7 +1432,7 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
       "sun details";
   }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .dash-grid {
     grid-template-columns: 25fr 8fr 12fr 25fr 7fr 23fr;
     grid-template-rows: minmax(420px, auto) minmax(230px, auto) minmax(160px, auto);
@@ -1427,5 +1440,92 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
       "current current map map map map"
       "hourly hourly hourly daily daily air"
       "wind sun sun sun details details";
+  }
+}
+
+/* J5: weather particles on the current-weather card (weather-particles.tsx).
+   The layer is a size container, so `cqh` (1% of ITS height) lets each
+   particle fall exactly from above the card to below it, whatever the
+   card's height. Transform only. */
+.weather-particles {
+  container-type: size;
+}
+@keyframes particle-rain {
+  from {
+    translate: 0 -20cqh;
+  }
+  to {
+    translate: -14cqh 110cqh;
+  }
+}
+.particle-rain {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 16px;
+  rotate: 8deg;
+  background: linear-gradient(to bottom, transparent, var(--on-sky));
+  animation: particle-rain 0.8s linear infinite;
+}
+@keyframes particle-snow {
+  from {
+    translate: 0 -10cqh;
+  }
+  50% {
+    translate: 12px 50cqh;
+  }
+  to {
+    translate: -6px 110cqh;
+  }
+}
+.particle-snow {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--on-sky);
+  animation: particle-snow 9s linear infinite;
+}
+.weather-particles[data-paused] > span {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather-particles {
+    display: none;
+  }
+}
+
+/* J5: readability over the painted sky. A navy wash, deeper at the top
+   (city, temperature) and bottom (the readings) than in the middle, so
+   white text stays readable on the palest skies (snow and fog by day).
+   The readings also sit on their own frosted strip. */
+.current-wash {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--night) 52%, transparent),
+    color-mix(in srgb, var(--night) 22%, transparent) 50%,
+    color-mix(in srgb, var(--night) 48%, transparent)
+  );
+}
+.current-strip {
+  background: color-mix(in srgb, var(--night) 38%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* City switch: the card's text fades and rises 6px into place (the card
+   remounts it, keyed by city). The temperature rolls on its own. */
+@keyframes current-swap {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.current-swap {
+  animation: current-swap var(--motion-ui-slow-duration) var(--motion-ui-slow-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .current-swap {
+    animation: none;
   }
 }

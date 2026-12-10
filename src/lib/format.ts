@@ -119,3 +119,22 @@ export function countryName(code: string): string {
     return code
   }
 }
+
+// Wind direction (OpenWeatherMap gives where the wind blows FROM, in
+// degrees, 0 = north) as one of eight Bulgarian compass points: a short
+// form to show and the full name for screen readers. Each point covers
+// 45°, centred on it (north = 337.5° to 22.5°).
+const WIND_POINTS = [
+  { short: "С", long: "северен" },
+  { short: "СИ", long: "североизточен" },
+  { short: "И", long: "източен" },
+  { short: "ЮИ", long: "югоизточен" },
+  { short: "Ю", long: "южен" },
+  { short: "ЮЗ", long: "югозападен" },
+  { short: "З", long: "западен" },
+  { short: "СЗ", long: "северозападен" },
+] as const
+export function windDirection(degreesFromNorth: number): (typeof WIND_POINTS)[number] {
+  const index = Math.round((((degreesFromNorth % 360) + 360) % 360) / 45) % 8
+  return WIND_POINTS[index]!
+}
