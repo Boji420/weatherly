@@ -14,6 +14,10 @@
 //   each way, one full sway every 40 s. The sway follows a sine curve,
 //   so it slows down smoothly at each end and never jerks. Sofia never
 //   turns more than 60° away, so the labels never all disappear.
+//   In a narrow window (phones, tablets) the sway is made smaller, so no
+//   label is ever cut off by the window's edge: fitSway() below works
+//   out how far the globe may turn from the window's width and each
+//   label's real size, and is run again whenever the size changes.
 // - Off screen: the frame loop stops (IntersectionObserver), so a globe
 //   nobody can see costs nothing.
 // - Paused with the button (bottom right, same as the orbit's): the loop
@@ -65,9 +69,17 @@ const THETA = 0.3
 function phiFacing(longitude: number): number {
   return -Math.PI / 2 - (longitude * Math.PI) / 180
 }
-const START_PHI = phiFacing(23.32) // Sofia
-// How far the sway goes each way from Sofia: 60°.
-const SWAY_RADIANS = (60 * Math.PI) / 180
+const SOFIA_LON = 23.32
+// The sway at most: 60° each way from Sofia.
+const MAX_SWAY_DEG = 60
+// cobe draws the sphere with a radius of 0,4 × the canvas width (checked
+// against the labels' measured positions).
+const RADIUS_PER_WIDTH = 0.4
+// How close a label may come to the window's edge, in px.
+const EDGE_MARGIN = 16
+// The label's icon is centred on the dot (globals.css: translate -20px),
+// so a label reaches 20px left of its dot and the rest to the right.
+const LABEL_LEFT_OF_DOT = 20
 // 30 redraws a second (a frame comes every ~16.7ms at 60Hz; the 1ms
 // margin stops a slightly early frame from being skipped).
 const GLOBE_FRAME_MS = 1000 / 30 - 1
@@ -89,7 +101,9 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
     if (!stage || !canvas) return
 
     const reduced = prefersReducedMotion()
-    let phi = START_PHI
+    const labelElements = [...stage.querySelectorAll<HTMLElement>(".globe-label")]
+    let sway = fitSway()
+    let phi = phiFacing(sway.centre)
     // Time spent swaying so far. It only grows while the globe is on
     // screen, so it picks up where it stopped.
     let swayMs = 0
@@ -105,6 +119,19 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
       return { width: width * ratio, height: width * ratio, devicePixelRatio: ratio }
     }
 
+    // Measure the window and the labels that are showing, then ask
+    // fitSway() how far the globe may turn.
+    function fitSway() {
+      return swayThatFits(
+        labels
+          .map((label, index) => ({ label, width: labelElements[index]?.offsetWidth ?? 0 }))
+          .filter(({ width }) => width > 0) // hidden labels (phones) measure 0
+          .map(({ label, width }) => ({ lat: label.lat, lon: label.lon, left: LABEL_LEFT_OF_DOT, right: width - LABEL_LEFT_OF_DOT })),
+        canvas!.offsetWidth * RADIUS_PER_WIDTH,
+        stage!.offsetWidth / 2,
+      )
+    }
+
     function tick(time: number) {
       frame = requestAnimationFrame(tick)
       // Redraw at most 30 times a second: still smooth at this slow speed,
@@ -112,7 +139,7 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
       if (lastTime && time - lastTime < GLOBE_FRAME_MS) return
       if (lastTime) swayMs += time - lastTime
       lastTime = time
-      phi = START_PHI + SWAY_RADIANS * Math.sin((swayMs / loops.globeSwayMs) * Math.PI * 2)
+      phi = phiFacing(sway.centre + sway.range * Math.sin((swayMs / loops.globeSwayMs) * Math.PI * 2))
       globeRef.current?.update({ phi })
     }
     function play() {
@@ -168,7 +195,10 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
     })
     observer.observe(stage)
 
-    const resizer = new ResizeObserver(() => globeRef.current?.update({ ...size(), phi }))
+    const resizer = new ResizeObserver(() => {
+      sway = fitSway()
+      globeRef.current?.update({ ...size(), phi })
+    })
     resizer.observe(canvas)
 
     return () => {
@@ -253,6 +283,36 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
       </button>
     </div>
   )
+}
+
+// How far the globe may sway so every label stays inside the window.
+//
+// Seen from the front, a city's distance from the middle of the globe is
+// radius × cos(latitude) × sin(its longitude − the longitude facing us).
+// For each label that distance must keep the whole label inside the
+// window, which gives a range of "facing" longitudes; the sway uses the
+// range all labels agree on, never more than 60° either side of Sofia.
+// Returns the middle of that range and how far to go each way (degrees).
+export function swayThatFits(
+  labels: { lat: number; lon: number; left: number; right: number }[],
+  radius: number,
+  halfWindow: number,
+): { centre: number; range: number } {
+  const toDeg = 180 / Math.PI
+  let from = SOFIA_LON - MAX_SWAY_DEG
+  let to = SOFIA_LON + MAX_SWAY_DEG
+  for (const label of labels) {
+    const reach = radius * Math.cos((label.lat * Math.PI) / 180)
+    const clamp = (value: number) => Math.min(Math.max(value, -1), 1)
+    const lowest = clamp((-halfWindow + label.left + EDGE_MARGIN) / reach)
+    const highest = clamp((halfWindow - label.right - EDGE_MARGIN) / reach)
+    from = Math.max(from, label.lon - Math.asin(highest) * toDeg)
+    to = Math.min(to, label.lon - Math.asin(lowest) * toDeg)
+  }
+  // Too narrow for any sway (shouldn't happen at 375px and up): stand still
+  // at the best middle point.
+  if (from > to) return { centre: (from + to) / 2, range: 0 }
+  return { centre: (from + to) / 2, range: (to - from) / 2 }
 }
 
 type Rgb = [number, number, number]
