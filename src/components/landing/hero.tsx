@@ -9,19 +9,16 @@
 // If Sofia's weather could not be fetched, `sofia` is null and the live
 // line is simply left out (Part F, item 4): never a broken number.
 
-import Link from "next/link"
-import { primaryButtonClass, secondaryButtonClass } from "@/components/button-styles"
 import { degreesOneDecimal } from "@/lib/format"
 import type { CurrentWeather } from "@/types/weather"
 import { SkyRibbon } from "./sky-ribbon"
 import { SofiaClock } from "./sofia-clock"
+import { CtaButtons } from "./cta-buttons"
 
 type HeroProps = {
   sofia: CurrentWeather | null
   isLoggedIn: boolean
 }
-
-const heroButton = "h-11 w-full px-5 text-[16px] sm:w-auto"
 
 export function Hero({ sofia, isLoggedIn }: HeroProps) {
   return (
@@ -61,26 +58,11 @@ export function Hero({ sofia, isLoggedIn }: HeroProps) {
             градове, запазени в акаунта Ви.
           </p>
 
-          {isLoggedIn ? (
-            <div className="mt-10 flex w-full justify-center">
-              <Link href="/dashboard" className={`${primaryButtonClass} ${heroButton}`}>
-                Към таблото
-              </Link>
-            </div>
-          ) : (
-            <>
-              <div className="mt-10 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
-                <Link href="/signup" className={`${primaryButtonClass} ${heroButton}`}>
-                  Създайте безплатен акаунт
-                </Link>
-                <Link href="/login" className={`${secondaryButtonClass} ${heroButton}`}>
-                  Вход
-                </Link>
-              </div>
-              {/* The action and its cost in the same frame. */}
-              <p className="mt-4 type-small text-muted">Безплатно, без карта</p>
-            </>
-          )}
+          <div className="mt-10 w-full">
+            <CtaButtons isLoggedIn={isLoggedIn} />
+          </div>
+          {/* The action and its cost in the same frame. */}
+          {!isLoggedIn && <p className="mt-4 type-small text-muted">Безплатно, без карта</p>}
         </div>
       </div>
     </section>

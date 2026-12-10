@@ -43,11 +43,11 @@ export function FeatureRows() {
       {ROWS.map((row) => (
         <div
           key={row.label}
-          className="flex flex-col gap-5 border-t border-border pt-[30px] pb-8 md:flex-row md:items-center md:justify-between"
+          className="flex flex-col gap-5 border-t border-border pt-[30px] pb-8 lg:flex-row lg:items-center lg:justify-between"
         >
           <dt className="text-[20px] leading-[1.3] font-medium tracking-[-0.02em] text-foreground">{row.label}</dt>
           <dd>
-            <ul className="flex flex-wrap gap-2.5 md:justify-end">
+            <ul className="flex flex-wrap gap-2.5 lg:justify-end">
               {row.chips.map((chip, index) => (
                 <li key={chip.text}>
                   <Reveal delayMs={index * revealStaggerMs} y="12px">

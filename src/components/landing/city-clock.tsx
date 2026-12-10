@@ -12,6 +12,7 @@
 // `timezone`, Part F item 6), not from the visitor's own clock.
 
 import { useSyncExternalStore } from "react"
+import { currentMinute, serverMinute, subscribeToMinutes } from "@/lib/minute-clock"
 
 const clockFormat = new Intl.DateTimeFormat("bg-BG", {
   hour: "2-digit",
@@ -20,21 +21,8 @@ const clockFormat = new Intl.DateTimeFormat("bg-BG", {
   timeZone: "UTC",
 })
 
-// Ticks exactly at the start of each minute.
-function subscribe(onTick: () => void) {
-  let timer: ReturnType<typeof setTimeout>
-  const tick = () => {
-    onTick()
-    timer = setTimeout(tick, 60_000 - (Date.now() % 60_000))
-  }
-  timer = setTimeout(tick, 60_000 - (Date.now() % 60_000))
-  return () => clearTimeout(timer)
-}
-const currentMinute = () => Math.floor(Date.now() / 60_000)
-const noTimeOnServer = () => null
-
 export function CityClock({ timezoneOffset }: { timezoneOffset: number }) {
-  const minute = useSyncExternalStore(subscribe, currentMinute, noTimeOnServer)
+  const minute = useSyncExternalStore(subscribeToMinutes, currentMinute, serverMinute)
   if (minute === null) return <span className="inline-block w-[5ch]" />
 
   // Shift UTC by the city's offset, then print it as UTC: that is the

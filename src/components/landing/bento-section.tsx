@@ -47,7 +47,7 @@ export function BentoSection({ current, forecast, favourites, isLoggedIn }: Bent
       title: "Времето сега",
       sky: "var(--bento-sunny)",
       span: "md:col-span-2",
-      height: "h-[440px] lg:h-[640px]",
+      height: "h-[440px] md:h-[560px] lg:h-[640px]",
       preview: sofia && <NowPreview current={sofia.current} highC={highC} lowC={lowC} />,
     },
     {

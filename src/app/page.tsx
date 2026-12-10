@@ -8,16 +8,18 @@
 //   flash of the wrong buttons;
 // - Sofia's current weather and forecast, for the hero's live line and
 //   the product panel;
-// - the marquee cities' and the three city cards' current weather
+// - the current weather of the 12 marquee cities and the 3 city cards
 //   (lib/landing-data.ts).
 // The weather requests are cached for 10 minutes and shared by every
-// visitor, so the landing page costs the free quota almost
-//   nothing however many people open it.
-// All of it is fetched at the same time (Promise.all), not one after the
-// other. If Sofia's data is missing, the part that needs it is left out:
-// never a broken number.
+// visitor: at most ~15 OpenWeatherMap calls per 10 minutes in total,
+// however many people open the page. All of it is fetched at the same
+// time (Promise.all), not one after the other. If a piece is missing, the
+// part that needs it is left out: never a broken number.
 //
-// Stage 10 of the Day 5 build: everything down to the city cards is real.
+// The page, top to bottom (build spec Part B):
+// header · hero · product panel · city marquee · statement + 24h curve ·
+// bento "Функции" · "Как работи" · night stats · city cards · final CTA ·
+// footer. Lenis smooth scrolling (SmoothScroll) runs on this page only.
 
 import { createClient } from "@/lib/supabase/server"
 import { fetchCurrentWeather, fetchForecast } from "@/lib/openweather"
@@ -32,6 +34,8 @@ import { HowItWorks } from "@/components/landing/how-it-works"
 import { SmoothScroll } from "@/components/landing/smooth-scroll"
 import { NightStats } from "@/components/landing/night-stats"
 import { CityCards } from "@/components/landing/city-cards"
+import { FinalCta } from "@/components/landing/final-cta"
+import { SiteFooter } from "@/components/site-footer"
 
 // The bento's example favourites (Part F, item 9): fixed cities, live
 // weather, taken from the marquee data so they cost no extra requests.
@@ -78,7 +82,9 @@ export default async function Home() {
         <HowItWorks />
         <NightStats />
         <CityCards cities={cardCities} />
+        <FinalCta sofia={sofia.ok ? sofia.data : null} isLoggedIn={user !== null} />
       </main>
+      <SiteFooter />
     </>
   )
 }

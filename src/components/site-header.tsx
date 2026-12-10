@@ -101,7 +101,7 @@ function AppActions({ email }: { email: string }) {
 }
 
 // "Weatherly" in Inter 600 18px, with a small sun-behind-a-cloud mark.
-function Wordmark({ href }: { href: string }) {
+export function Wordmark({ href }: { href: string }) {
   return (
     <Link
       href={href}
