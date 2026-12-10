@@ -668,3 +668,57 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   11. Landing sections: hairlines and the city marquee (spec B3)
+   -------------------------------------------------------------------------- */
+
+/* A 1px line that is strongest in the middle and fades out at both ends
+   (Stripe). The colour can be changed per place with --hairline-color:
+   the night stats use white at 50%. */
+.hairline {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--hairline-color, var(--border-strong)) 50%,
+    transparent
+  );
+}
+
+/* The strip's edges fade out: the mask keeps the middle 60% fully
+   visible and lets the outer 20% on each side fade to nothing. */
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 20%, black 80%, transparent);
+}
+
+/* The track holds the city list twice. Sliding it by -50% moves it by
+   exactly one copy, then the loop restarts invisibly (marquee token:
+   60s, linear, endless). */
+@keyframes marquee-slide {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -50% 0;
+  }
+}
+.marquee-track {
+  animation: marquee-slide var(--motion-marquee-duration) linear infinite;
+}
+
+/* Pause on hover, only on devices that really hover (a mouse), so a tap
+   on a phone never freezes it. */
+@media (hover: hover) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Reduced motion: no movement at all. (The general rule above would end
+   the animation instantly anyway; this makes the intent explicit.) */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
