@@ -1118,6 +1118,69 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+   15d. The globe (spec H1, Cloudflare's "Region: Earth")
+   The WebGL library (cobe) takes colours as numbers, so globe.tsx reads
+   these variables in the browser and hands them over. Light mode: the
+   section is navy (--night); dark mode: the warm dark surface.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --globe-dots: #60a5fa; /* land dots: the dark-theme accent blue */
+  --globe-base: #16224a; /* the ball itself: a navy just lighter than --night */
+  --globe-glow: #2a3d7a;
+  --globe-warm: var(--sky-peach); /* markers for 15° and above */
+  --globe-cool: var(--sky-blue); /* markers below 15° */
+  --globe-line: #60a5fa; /* callout frames */
+}
+.dark {
+  --globe-dots: #edecec;
+  --globe-base: #26241e;
+  --globe-glow: #3a372f;
+}
+
+/* A label pinned to a city's dot. cobe creates an invisible 1px "anchor"
+   at each dot and keeps it in place as the globe turns; the browser's CSS
+   anchor positioning puts the label right above it. cobe also sets
+   --cobe-visible-<id> while the dot faces us, so the label fades out
+   when its city turns to the back of the globe. */
+.globe-label {
+  position: absolute;
+  bottom: anchor(top);
+  left: anchor(center);
+  translate: -20px -6px;
+  opacity: var(--globe-visible, 0);
+  transition: opacity var(--motion-ui-slow-duration) var(--motion-ui-slow-ease);
+}
+/* Browsers without anchor positioning: no labels rather than labels in
+   the wrong place. */
+@supports not (anchor-name: --a) {
+  .globe-label {
+    display: none;
+  }
+}
+
+/* The overlay entrance, once the globe has loaded (globe-canvas.tsx sets
+   data-ready on .globe-stage): the labels fade in, the callouts follow
+   150ms later, fading and rising 12px. The labels only fade: moving
+   their box would detach them from their anchors. */
+.globe-labels,
+.globe-overlay {
+  transition-property: opacity, translate;
+  transition-duration: var(--motion-overlay-duration);
+  transition-timing-function: var(--motion-overlay-ease);
+  transition-delay: var(--overlay-delay, 0ms);
+}
+.globe-stage:not([data-ready]) .globe-labels {
+  opacity: 0;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .globe-stage:not([data-ready]) ~ .globe-overlay {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* --------------------------------------------------------------------------
    16. The dashboard (stage 12; spec DESIGN DIRECTION "Dashboard" + Part C)
    -------------------------------------------------------------------------- */
 

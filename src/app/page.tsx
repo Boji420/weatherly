@@ -34,6 +34,7 @@ import { StatementSection } from "@/components/landing/statement-section"
 import { BentoSection } from "@/components/landing/bento-section"
 import { HowItWorks } from "@/components/landing/how-it-works"
 import { SmoothScroll } from "@/components/landing/smooth-scroll"
+import { GlobeSection } from "@/components/landing/globe-section"
 import { NightStats } from "@/components/landing/night-stats"
 import { SkyWall } from "@/components/landing/sky-wall"
 import { FinalCta } from "@/components/landing/final-cta"
@@ -83,6 +84,7 @@ export default async function Home() {
           isLoggedIn={user !== null}
         />
         <HowItWorks />
+        <GlobeSection cities={marqueeCities} />
         <NightStats />
         <SkyWall cities={marqueeCities} forecasts={cityForecasts} isLoggedIn={user !== null} />
         <FinalCta sofia={sofia.ok ? sofia.data : null} isLoggedIn={user !== null} />

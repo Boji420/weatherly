@@ -49,6 +49,9 @@ export const motion = {
   // The orbit card's table rows and bubbles arriving when the city
   // switches (Notion, spec G1): a short fade and 8px slide.
   swap: { duration: 300, ease: [0.25, 1, 0.5, 1] },
+  // The globe's labels and callouts arriving (Cloudflare's measured
+  // overlay entrance, spec H1): opacity + 12px, 900ms.
+  overlay: { duration: 900, ease: [0.22, 1, 0.36, 1] },
   // Day sky <-> night sky in the hero panel when the theme changes
   // (build spec Part D). A plain smooth in-and-out.
   crossfade: { duration: 600, ease: [0.4, 0, 0.2, 1] },
@@ -75,6 +78,8 @@ export const loops = {
   // 64 s, and the card switches city every twelfth of a lap.
   orbitLapMs: 64_000,
   orbitScenarioMs: 5_333,
+  // The globe (spec H1): one full turn a minute.
+  globeTurnMs: 60_000,
 } as const
 
 // Lenis smooth scrolling on the landing page. Each frame the page moves
