@@ -14,7 +14,7 @@
 // OpenWeatherMap's lang=bg would return.
 
 import "server-only"
-import { fetchCurrentWeather, fetchForecast, type Coordinates } from "@/lib/openweather"
+import { fetchCurrentWeather, fetchForecast, type Coordinates, type Result } from "@/lib/openweather"
 import { cityToday } from "@/lib/format"
 import type { CurrentWeather, ForecastResponse } from "@/types/weather"
 
@@ -41,32 +41,66 @@ export const MARQUEE_CITIES: NamedCity[] = [
   { name: "Сао Пауло", lat: -23.5505, lon: -46.6333 },
 ]
 
-// All cities at the same time. A city whose request fails is simply left
-// out (Part F, item 4): the strip shows fewer cities, never a broken one.
-export async function fetchCitiesWeather(cities: NamedCity[]): Promise<CityWeather[]> {
-  const results = await Promise.all(
-    cities.map((city) => fetchCurrentWeather({ lat: city.lat, lon: city.lon })),
-  )
-  return results.flatMap((result, index) => {
-    const city = cities[index]
-    return result.ok && city ? [{ name: city.name, weather: result.data }] : []
+// How long one city may take. A city that hasn't answered by then is
+// left out, so one slow city can never hold up the whole page.
+const CITY_TIMEOUT_MS = 4_000
+
+// One city's request, or null if it took longer than CITY_TIMEOUT_MS.
+// (The request itself carries on in the background and fills the cache
+// for the next visitor; we just stop waiting for it.)
+async function withinTimeLimit<T>(work: Promise<T>, label: string): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      console.warn(`[landing] ${label} took over ${CITY_TIMEOUT_MS} ms, left out`)
+      resolve(null)
+    }, CITY_TIMEOUT_MS)
   })
+  try {
+    return await Promise.race([work, timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// Runs one request per city, all at the same time, and keeps only the
+// ones that worked. Promise.allSettled (not Promise.all) waits for every
+// city and never throws: a city whose request fails, throws or times out
+// is simply left out (Part F, item 4). Its marquee entry, wall card,
+// globe marker or orbit tab disappears; the page itself still renders.
+async function forEachCity<T>(
+  cities: NamedCity[],
+  kind: string,
+  request: (city: NamedCity) => Promise<Result<T>>,
+): Promise<{ city: NamedCity; data: T }[]> {
+  const settled = await Promise.allSettled(
+    cities.map((city) => withinTimeLimit(request(city), `${city.name} ${kind}`)),
+  )
+  return settled.flatMap((outcome, index) => {
+    const city = cities[index]
+    if (!city) return []
+    if (outcome.status === "rejected") {
+      console.warn(`[landing] ${city.name} ${kind} failed, left out`)
+      return []
+    }
+    return outcome.value?.ok ? [{ city, data: outcome.value.data }] : []
+  })
+}
+
+// The current weather of every city.
+export async function fetchCitiesWeather(cities: NamedCity[]): Promise<CityWeather[]> {
+  const found = await forEachCity(cities, "weather", (city) =>
+    fetchCurrentWeather({ lat: city.lat, lon: city.lon }),
+  )
+  return found.map(({ city, data }) => ({ name: city.name, weather: data }))
 }
 
 // The forecasts for the same 12 cities: today's high/low on the sky wall
 // (G2) and the 3-day table in the orbit card (G1, four of these cities).
 // Same cache rules as above; Sofia's is the same request as the hero's.
-// A city whose forecast fails is simply missing from the result.
 export async function fetchCitiesForecast(cities: NamedCity[]): Promise<Record<string, ForecastResponse>> {
-  const results = await Promise.all(
-    cities.map((city) => fetchForecast({ lat: city.lat, lon: city.lon })),
-  )
-  const byName: Record<string, ForecastResponse> = {}
-  results.forEach((result, index) => {
-    const city = cities[index]
-    if (result.ok && city) byName[city.name] = result.data
-  })
-  return byName
+  const found = await forEachCity(cities, "forecast", (city) => fetchForecast({ lat: city.lat, lon: city.lon }))
+  return Object.fromEntries(found.map(({ city, data }) => [city.name, data]))
 }
 
 // Today's high and low in the city's own calendar, widened by the
