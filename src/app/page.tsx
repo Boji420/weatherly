@@ -84,7 +84,7 @@ export default async function Home() {
         />
         <HowItWorks />
         <GlobeSection cities={marqueeCities} />
-        <SkyWall cities={marqueeCities} forecasts={cityForecasts} isLoggedIn={user !== null} />
+        <SkyWall cities={marqueeCities} forecasts={cityForecasts} />
         <FinalCta sofia={sofia.ok ? sofia.data : null} isLoggedIn={user !== null} />
       </main>
       <SiteFooter />

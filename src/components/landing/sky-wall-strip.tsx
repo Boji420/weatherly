@@ -17,16 +17,20 @@
 // 3. Hover (mouse only): the card under the pointer lifts out of the
 //    stack (+26px right, -10px up, on top of its neighbours), the two
 //    neighbours rise 7px, and its temperature rolls again from 0.
+//    The cards are inert (see below), so they get no mouse events of
+//    their own: the strip's wrapper watches the pointer and works out
+//    which slanted card is under it (cardUnder, at the bottom).
 //
 // Phones (<640px): no scroll tie-in; the strip is a row you swipe
 // sideways, snapping card by card. Reduced motion: the strip stays still
 // in the centre; hover still lifts, but instantly.
 //
-// Each card is a link (to sign up, or to the dashboard when logged in),
-// named for screen readers "София, 2°, облачно". The slant is visual only.
+// Decorative (build spec Part F, item 9, like the hero window and the
+// bento previews): the strip is aria-hidden and inert, so screen readers
+// skip it and Tab never stops on a card. One visually hidden sentence in
+// sky-wall.tsx says what the section shows.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react"
-import Link from "next/link"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { degrees } from "@/lib/format"
@@ -47,7 +51,7 @@ export type SkyWallCard = {
 // Webflow's measured ratio: the strip moves 0.38px per scrolled px.
 const SLIDE_PER_SCROLL_PX = 0.38
 
-export function SkyWallStrip({ cards, href }: { cards: SkyWallCard[]; href: string }) {
+export function SkyWallStrip({ cards }: { cards: SkyWallCard[] }) {
   const stripRef = useRef<HTMLUListElement>(null)
   const [lifted, setLifted] = useState<number | null>(null)
   // How many times each card has been hovered. Used as the number's React
@@ -115,11 +119,21 @@ export function SkyWallStrip({ cards, href }: { cards: SkyWallCard[]; href: stri
   }
 
   return (
-    <div className="mt-12 max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:scroll-px-4 sm:mt-16">
+    <div
+      className="mt-12 max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:scroll-px-4 sm:mt-16"
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse" || !stripRef.current) return
+        const index = cardUnder(stripRef.current, event.clientX, event.clientY, lifted)
+        if (index === null) setLifted(null)
+        else if (index !== lifted) lift(index)
+      }}
+      onPointerLeave={() => setLifted(null)}
+    >
       <ul
         ref={stripRef}
+        aria-hidden="true"
+        inert
         className="sky-wall flex w-max py-16 max-sm:px-4 sm:relative sm:left-1/2 sm:-translate-x-1/2 sm:py-24"
-        onPointerLeave={() => setLifted(null)}
       >
         {cards.map((card, index) => {
           const sky = skyFor(card.icon)
@@ -133,16 +147,9 @@ export function SkyWallStrip({ cards, href }: { cards: SkyWallCard[]; href: stri
 
           return (
             <li key={card.name} className="sky-wall-card shrink-0 max-sm:snap-start" style={style}>
-              <Link
-                href={href}
-                aria-label={`${card.name}, ${degrees(card.tempC)}, ${card.description}`}
-                className="relative isolate flex size-full flex-col overflow-hidden rounded-md p-4 text-on-sky focus-visible:outline-offset-4 sm:p-5"
+              <div
+                className="relative isolate flex size-full flex-col overflow-hidden rounded-md p-4 text-on-sky sm:p-5"
                 style={{ backgroundImage: skyGradient(sky) }}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") lift(index)
-                }}
-                onFocus={() => setLifted(index)}
-                onBlur={() => setLifted(null)}
               >
                 {/* The dashboard's readability shade: deeper on pale skies. */}
                 <span
@@ -168,11 +175,35 @@ export function SkyWallStrip({ cards, href }: { cards: SkyWallCard[]; href: stri
                     Макс. {degrees(card.range.highC)}&nbsp; Мин. {degrees(card.range.lowC)}
                   </span>
                 )}
-              </Link>
+              </div>
             </li>
           )
         })}
       </ul>
     </div>
   )
+}
+
+// tan(29.5°): how far down a card's top edge slopes per pixel across.
+const SLANT = Math.tan((29.5 * Math.PI) / 180)
+
+// Which card is under the pointer, or null. A skewed card is a slanted
+// box: x between its left and right edge, and y between its top edge
+// (which slopes down to the right) and that edge plus the card's height.
+// Later cards are drawn on top, so they are checked first, and a lifted
+// card (drawn above everything) before all of them.
+function cardUnder(strip: HTMLElement, x: number, y: number, lifted: number | null): number | null {
+  const items = Array.from(strip.children) as HTMLElement[]
+  const order = items.map((_, index) => index).reverse()
+  if (lifted !== null) order.unshift(lifted)
+  for (const index of order) {
+    const item = items[index]
+    if (!item) continue
+    const box = item.getBoundingClientRect()
+    if (x < box.left || x > box.right) continue
+    const height = box.height - box.width * SLANT
+    const top = box.top + (x - box.left) * SLANT
+    if (y >= top && y <= top + height) return index
+  }
+  return null
 }

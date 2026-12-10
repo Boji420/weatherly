@@ -19,10 +19,9 @@ import { SkyWallStrip, type SkyWallCard } from "./sky-wall-strip"
 type SkyWallProps = {
   cities: CityWeather[]
   forecasts: Record<string, ForecastResponse>
-  isLoggedIn: boolean
 }
 
-export function SkyWall({ cities, forecasts, isLoggedIn }: SkyWallProps) {
+export function SkyWall({ cities, forecasts }: SkyWallProps) {
   if (cities.length === 0) return null
 
   const cards: SkyWallCard[] = cities.map(({ name, weather }) => ({
@@ -42,7 +41,10 @@ export function SkyWall({ cities, forecasts, isLoggedIn }: SkyWallProps) {
           <p className="mt-4 type-small text-muted">Всяка карта е живо време в този момент.</p>
         </Reveal>
       </div>
-      <SkyWallStrip cards={cards} href={isLoggedIn ? "/dashboard" : "/signup"} />
+      {/* The strip is decorative (aria-hidden + inert): this sentence is
+          what a screen reader hears instead. */}
+      <p className="sr-only">Карти с времето в момента в градове по света.</p>
+      <SkyWallStrip cards={cards} />
     </section>
   )
 }
