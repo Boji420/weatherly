@@ -15,7 +15,7 @@
 
 import "server-only"
 import { cache } from "react"
-import { fetchCurrentWeather, fetchForecast, type Coordinates, type Result } from "@/lib/openweather"
+import { fetchAirQuality, fetchCurrentWeather, fetchForecast, type Coordinates, type Result } from "@/lib/openweather"
 import { cityToday } from "@/lib/format"
 import type { CurrentWeather, ForecastResponse } from "@/types/weather"
 
@@ -135,6 +135,18 @@ export const loadSofia = cache(async () => {
   return {
     current: current.status === "fulfilled" && current.value?.ok ? current.value.data : null,
     forecast: forecast.status === "fulfilled" && forecast.value?.ok ? forecast.value.data : null,
+  }
+})
+
+// Sofia's air quality, for the "Любими" panel (spec K). Same 4 s limit
+// and cache as everything else; null = failed or too slow, and the panel
+// then simply leaves that tile's card out.
+export const loadSofiaAir = cache(async () => {
+  try {
+    const result = await withinTimeLimit(fetchAirQuality(SOFIA), "София air")
+    return result?.ok ? result.data : null
+  } catch {
+    return null
   }
 })
 

@@ -18,7 +18,7 @@
 // service is unavailable (panel, curve): never a made-up number.
 
 import { Suspense } from "react"
-import { loadCities, loadSofia } from "@/lib/landing-data"
+import { loadCities, loadSofia, loadSofiaAir } from "@/lib/landing-data"
 import { HeroLiveLine } from "./hero"
 import { CtaLiveLine } from "./final-cta"
 import { ProductPanel, ProductPanelPlaceholder } from "./product-panel"
@@ -107,12 +107,14 @@ export function CurveStream() {
 // --- Sofia + the 12 cities ------------------------------------------------------
 
 async function Bento({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const [{ current, forecast }, { cities }] = await Promise.all([loadSofia(), loadCities()])
+  const [{ current, forecast }, { cities, forecasts }, air] = await Promise.all([loadSofia(), loadCities(), loadSofiaAir()])
   return (
     <BentoSection
       current={current}
       forecast={forecast}
       favourites={cities.filter((city) => EXAMPLE_FAVOURITES.includes(city.name))}
+      forecasts={forecasts}
+      air={air}
       isLoggedIn={isLoggedIn}
     />
   )
@@ -122,7 +124,7 @@ export function BentoStream({ isLoggedIn }: { isLoggedIn: boolean }) {
     // The cards have fixed heights, so the bento without data (empty
     // previews) is exactly the same size.
     <Suspense
-      fallback={<BentoSection current={null} forecast={null} favourites={[]} isLoggedIn={isLoggedIn} />}
+      fallback={<BentoSection current={null} forecast={null} favourites={[]} forecasts={{}} air={null} isLoggedIn={isLoggedIn} />}
     >
       <Bento isLoggedIn={isLoggedIn} />
     </Suspense>

@@ -15,7 +15,7 @@
 // - City switch: the text fades in again (keyed by city) while the
 //   temperature rolls from the old number to the new one.
 
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
 import type { ApiState } from "@/lib/use-api"
 import { skyFor } from "@/lib/sky"
@@ -41,6 +41,7 @@ type Props = {
 const skeleton = "rounded-md bg-on-sky/20 motion-safe:animate-pulse"
 
 export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveButton }: Props) {
+  const headingId = useId()
   const data = state.status === "loaded" ? state.data : null
   const sky = data ? skyFor(data.icon) : null
   const group = data?.icon.slice(0, 2) ?? ""
@@ -52,7 +53,7 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
 
   return (
     <section
-      aria-labelledby="current-city"
+      aria-labelledby={headingId}
       aria-busy={state.status === "loading"}
       style={cardPlacement("current")}
       className="dash-rise relative isolate flex min-h-[400px] flex-col overflow-hidden rounded-lg text-on-sky xl:min-h-0"
@@ -70,7 +71,7 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
       <div key={`${city.lat},${city.lon}`} className="current-swap relative flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 id="current-city" className="flex items-center gap-1.5 text-[22px] leading-7 font-semibold">
+            <h1 id={headingId} className="flex items-center gap-1.5 text-[22px] leading-7 font-semibold">
               <PinIcon />
               <span className="truncate">{city.name}</span>
             </h1>

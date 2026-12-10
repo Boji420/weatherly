@@ -13,7 +13,7 @@
 // Top to bottom: logo, "Моите градове", the globe (passed in as
 // `globe`), theme toggle, who is logged in + logout.
 
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useId, useRef, type ReactNode } from "react"
 import type { SavedFavorite } from "@/types/database"
 import type { CitySearchResult } from "@/types/weather"
 import type { FavoriteWeather } from "@/lib/use-favorite-weather"
@@ -124,10 +124,15 @@ export function Sidebar(props: Props) {
   )
 }
 
-function MyCities({ favorites, weather, selected, onSelect, onRemove, message, onRetryList, onClose }: Props) {
+// Exported for the landing's "Любими" panel (spec K), which shows the
+// same list with example cities.
+export type MyCitiesProps = Pick<Props, "favorites" | "weather" | "selected" | "onSelect" | "onRemove" | "message" | "onRetryList" | "onClose">
+
+export function MyCities({ favorites, weather, selected, onSelect, onRemove, message, onRetryList, onClose }: MyCitiesProps) {
+  const headingId = useId()
   return (
-    <section aria-labelledby="my-cities" className="px-3">
-      <h2 id="my-cities" className="px-2 pb-2 text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">
+    <section aria-labelledby={headingId} className="px-3">
+      <h2 id={headingId} className="px-2 pb-2 text-[12px] font-semibold tracking-[0.06em] text-muted uppercase">
         Моите градове
       </h2>
 

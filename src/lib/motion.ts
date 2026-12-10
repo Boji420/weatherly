@@ -67,6 +67,14 @@ export const motion = {
   // Login/signup button colour and shadow (spec I4), measured from the
   // reference: very quick start, long soft finish.
   press: { duration: 150, ease: [0, 0.09, 0.4, 1] },
+  // Landing bento (spec K, measured on Stripe): the "+" icon turning on
+  // hover, and the detail panel rising when a card opens.
+  entry: { duration: 800, ease: [0.165, 0.84, 0.44, 1] },
+  panelIn: { duration: 800, ease: [0.22, 1, 0.36, 1] },
+  // The panel's backdrop fading in, and everything leaving on close:
+  // the plain CSS "ease" curve.
+  overlayIn: { duration: 250, ease: [0.25, 0.1, 0.25, 1] },
+  overlayOut: { duration: 300, ease: [0.25, 0.1, 0.25, 1] },
 } as const satisfies Record<string, MotionToken>
 
 // The gap between items that arrive one after another (lists, stats).

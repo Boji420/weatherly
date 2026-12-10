@@ -817,12 +817,17 @@ body {
   inset: 1px;
   border-radius: 15px;
 }
-.bento-title,
-.bento-expand {
+.bento {
   transition: translate var(--motion-grow-duration) var(--motion-grow-ease);
 }
-.bento-arrow {
-  transition: translate var(--motion-nudge-duration) var(--motion-nudge-ease);
+.bento-title,
+.bento-entry {
+  transition: translate var(--motion-grow-duration) var(--motion-grow-ease);
+}
+.bento-entry svg {
+  transition:
+    rotate var(--motion-entry-duration) var(--motion-entry-ease),
+    scale var(--motion-entry-duration) var(--motion-entry-ease);
 }
 
 /* The light that follows the cursor: a soft sky-coloured circle moved
@@ -857,23 +862,25 @@ body {
   .bento-inner {
     clip-path: inset(4px 4.8px round 16px);
   }
-  .bento:hover .bento-frame,
-  .bento:hover .bento-inner,
-  .bento:focus-visible .bento-frame,
-  .bento:focus-visible .bento-inner {
+  /* The card is a div; its button (.bento-hit) lies over it, so keyboard
+     focus is read with :has(). Spec K1: the card also lifts 2px, and the
+     "+" turns 90° and grows 1.08 (entry token, 0.8s). */
+  .bento:is(:hover, :has(.bento-hit:focus-visible)) .bento-frame,
+  .bento:is(:hover, :has(.bento-hit:focus-visible)) .bento-inner {
     clip-path: inset(0 round 16px);
   }
-  .bento:is(:hover, :focus-visible) .bento-title {
+  .bento:is(:hover, :has(.bento-hit:focus-visible)) {
+    translate: 0 -2px;
+  }
+  .bento:is(:hover, :has(.bento-hit:focus-visible)) .bento-title {
     translate: -4.8px -4px;
   }
-  .bento:is(:hover, :focus-visible) .bento-expand {
+  .bento:is(:hover, :has(.bento-hit:focus-visible)) .bento-entry {
     translate: 4.8px -4px;
   }
-  .bento:is(:hover, :focus-visible) .bento-arrow-out {
-    translate: 2px -2px;
-  }
-  .bento:is(:hover, :focus-visible) .bento-arrow-in {
-    translate: -2px 2px;
+  .bento:is(:hover, :has(.bento-hit:focus-visible)) .bento-entry svg {
+    rotate: 90deg;
+    scale: 1.08;
   }
   .bento:hover .bento-glow {
     opacity: 1;
@@ -1638,5 +1645,172 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
   .spotlight,
   .auth-button {
     transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   19. Bento detail panels (spec K, measured on Stripe)
+   -------------------------------------------------------------------------- */
+
+/* The previews and panel tiles show real dashboard cards: no first-load
+   rise there (that animation is the dashboard's). */
+.dash-static .dash-rise {
+  animation: none;
+}
+
+/* The browser's modal <dialog>, stretched over the whole window and
+   transparent: our own backdrop and panel sit inside it, and the dialog
+   itself scrolls when the panel is taller than the screen. */
+.bento-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bento-dialog::backdrop {
+  background: transparent;
+}
+.bento-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(229 237 245 / 0.9);
+}
+.dark .bento-dialog-backdrop {
+  background: rgb(20 18 11 / 0.85);
+}
+
+/* The panel: as wide as the bento grid (max 1040px), 16px corners. On
+   phones it is a full-height sheet coming up from the bottom. */
+.bento-panel {
+  position: relative;
+  width: 100%;
+  min-height: calc(100dvh - 24px);
+  margin-top: 24px;
+  padding: 24px 20px 40px;
+  border-radius: 16px 16px 0 0;
+  background: var(--surface);
+}
+@media (min-width: 640px) {
+  .bento-panel {
+    width: min(1040px, calc(100% - 48px));
+    min-height: 0;
+    margin: 64px auto;
+    padding: 72px 72px 112px;
+    border-radius: 16px;
+  }
+}
+.dark .bento-panel {
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* Close: 40px, 8px corners, accent at ~12%, top right. */
+.bento-panel-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--foreground);
+}
+.bento-panel-close:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+@media (min-width: 640px) {
+  .bento-panel-close {
+    top: 24px;
+    right: 24px;
+  }
+}
+
+/* Open: backdrop fades in (250ms ease), panel rises 200px (800ms, panelIn
+   curve), the card's sky fades in inside it (800ms). Close: backdrop out
+   (300ms ease), panel drops 100px and fades (300ms ease); bento-card.tsx
+   really closes the dialog when the panel's animation ends. */
+@keyframes bento-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bento-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes bento-panel-in {
+  from {
+    translate: 0 200px;
+  }
+}
+@keyframes bento-panel-out {
+  to {
+    translate: 0 100px;
+    opacity: 0;
+  }
+}
+.bento-dialog[data-phase="open"] .bento-dialog-backdrop {
+  animation: bento-fade-in var(--motion-overlay-in-duration) var(--motion-overlay-in-ease) both;
+}
+.bento-dialog[data-phase="open"] .bento-panel {
+  animation: bento-panel-in var(--motion-panel-in-duration) var(--motion-panel-in-ease) both;
+}
+.bento-dialog[data-phase="open"] .bento-panel-sky {
+  animation: bento-fade-in var(--motion-panel-in-duration) var(--motion-overlay-in-ease) both;
+}
+.bento-dialog[data-phase="closing"] .bento-dialog-backdrop {
+  animation: bento-fade-out var(--motion-overlay-out-duration) var(--motion-overlay-out-ease) both;
+}
+.bento-dialog[data-phase="closing"] .bento-panel {
+  animation: bento-panel-out var(--motion-overlay-out-duration) var(--motion-overlay-out-ease) both;
+}
+
+/* Reduced motion: nothing moves; everything fades in or out in 150ms. */
+@media (prefers-reduced-motion: reduce) {
+  .bento-dialog[data-phase] :is(.bento-dialog-backdrop, .bento-panel, .bento-panel-sky) {
+    animation: bento-fade-in 150ms ease both;
+  }
+  .bento-dialog[data-phase="closing"] :is(.bento-dialog-backdrop, .bento-panel, .bento-panel-sky) {
+    animation: bento-fade-out 150ms ease both;
+  }
+  /* The site-wide rule above makes every animation instant; the panel
+     keeps its short fade (spec K2), so this one is allowed through. */
+  .bento-dialog[data-phase] :is(.bento-dialog-backdrop, .bento-panel, .bento-panel-sky) {
+    animation-duration: 150ms !important;
+  }
+  .bento,
+  .bento-entry svg {
+    transition: none;
+  }
+}
+
+/* The map illustration's layers cross-fade; the wind streaks drift east,
+   one full loop (1200 units) every 24s, transform only. */
+.map-layer {
+  transition: opacity var(--motion-ui-slow-duration) var(--motion-ui-slow-ease);
+}
+@keyframes map-wind-flow {
+  to {
+    translate: -1200px 0;
+  }
+}
+.map-wind-flow {
+  animation: map-wind-flow 24s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-wind-flow {
+    animation: none;
   }
 }

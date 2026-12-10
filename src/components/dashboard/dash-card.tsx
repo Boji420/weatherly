@@ -4,7 +4,7 @@
 // globals.css). The title is a real heading, so screen-reader users can
 // jump card to card.
 
-import type { CSSProperties, ReactNode } from "react"
+import { useId, type CSSProperties, type ReactNode } from "react"
 
 export type CardArea = "current" | "map" | "hourly" | "daily" | "air" | "wind" | "sun" | "details"
 
@@ -29,7 +29,9 @@ type Props = {
 }
 
 export function DashCard({ area, title, aside, className = "", children }: Props) {
-  const headingId = `card-${area}`
+  // useId: unique even when the same card appears twice on one page
+  // (the landing's bento previews and their panels, spec K).
+  const headingId = `card-${area}-${useId()}`
   return (
     <section
       aria-labelledby={title ? headingId : undefined}

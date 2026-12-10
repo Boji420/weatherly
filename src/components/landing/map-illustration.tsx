@@ -1,0 +1,144 @@
+"use client"
+
+// The drawn weather map on the landing (Part F item 9, spec K). NOT the
+// Ventusky map, which is far too heavy for the landing page: a picture
+// of the idea, with the three example cities and their live temperatures
+// placed roughly where they are on a real map.
+//
+// Three layers, like the dashboard's map:
+// - Температура: a warm-to-cool colour field (south warm, north cool);
+// - Валежи: soft rain areas with ragged, radar-like edges;
+// - Вятър: rows of short streaks drifting east. They move with a
+//   transform only (CSS, .map-wind-flow), and stop under reduced motion.
+// In the bento card it is a still picture on "Валежи" (no tabs: the card
+// itself is a button). In the map panel the tabs work (aria-pressed),
+// and the layers cross-fade (opacity).
+
+import { useId, useState } from "react"
+import type { CityWeather } from "@/lib/landing-data"
+import { degrees } from "@/lib/format"
+
+const LAYERS = ["Температура", "Валежи", "Вятър"] as const
+type Layer = (typeof LAYERS)[number]
+
+// "slice" crops it like a photo on narrow screens instead of squashing
+// it. The cluster stays inside the middle ~420 units, still visible on a
+// phone after the crop.
+const MAP_CITIES = [
+  { name: "София", x: 440, y: 250 },
+  { name: "Пловдив", x: 515, y: 302 },
+  { name: "Варна", x: 680, y: 214 },
+]
+
+// Wind streaks: rows of short lines, drawn twice side by side (0-1200 and
+// 1200-2400) so sliding the group left by 1200 loops without a seam.
+const STREAKS = Array.from({ length: 9 }, (_, row) =>
+  Array.from({ length: 14 }, (_, col) => ({ x: col * 180 + (row % 2) * 90, y: 30 + row * 48, w: 50 + ((row * 7 + col * 13) % 4) * 14 })),
+).flat()
+
+export function MapIllustration({ cities, interactive = false }: { cities: CityWeather[]; interactive?: boolean }) {
+  const [layer, setLayer] = useState<Layer>("Валежи")
+  // The card and its panel both draw this map: unique ids for the SVG
+  // patterns and filters, so neither borrows the other's.
+  const uid = useId().replace(/[^a-zA-Z0-9-]/g, "")
+  const show = (name: Layer) => ({ opacity: layer === name ? 1 : 0 })
+
+  return (
+    <div className="absolute inset-0">
+      <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="size-full">
+        <defs>
+          <pattern id={`map-dots-${uid}`} width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="11" cy="11" r="1.2" style={{ fill: "var(--on-sky)" }} opacity="0.12" />
+          </pattern>
+          <radialGradient id={`map-rain-${uid}`}>
+            <stop offset="0%" style={{ stopColor: "var(--sky-blue)" }} stopOpacity="0.55" />
+            <stop offset="60%" style={{ stopColor: "var(--sky-violet)" }} stopOpacity="0.28" />
+            <stop offset="100%" style={{ stopColor: "var(--sky-violet)" }} stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id={`map-heat-${uid}`} x1="0" y1="1" x2="0.35" y2="0">
+            <stop offset="0%" style={{ stopColor: "var(--sky-peach)" }} stopOpacity="0.7" />
+            <stop offset="45%" style={{ stopColor: "var(--sky-pink)" }} stopOpacity="0.45" />
+            <stop offset="100%" style={{ stopColor: "var(--sky-blue)" }} stopOpacity="0.55" />
+          </linearGradient>
+          {/* Ragged edges for the rain areas, like a radar picture. */}
+          <filter id={`map-ragged-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="4" />
+            <feDisplacementMap in="SourceGraphic" scale="40" />
+          </filter>
+        </defs>
+
+        <rect width="1200" height="440" fill={`url(#map-dots-${uid})`} />
+
+        <g className="map-layer" style={show("Температура")}>
+          <rect width="1200" height="440" fill={`url(#map-heat-${uid})`} />
+        </g>
+
+        <g className="map-layer" style={show("Валежи")}>
+          <g fill="none" style={{ stroke: "var(--on-sky)" }} strokeOpacity="0.14" strokeWidth="1.5">
+            <path d="M-20 120 C 200 60, 380 160, 600 110 S 980 40, 1220 100" />
+            <path d="M-20 200 C 180 150, 420 250, 640 190 S 1000 130, 1220 180" />
+            <path d="M-20 300 C 240 250, 440 360, 700 300 S 1020 240, 1220 290" />
+            <path d="M-20 390 C 260 350, 520 430, 760 380 S 1060 340, 1220 370" />
+          </g>
+          <g filter={`url(#map-ragged-${uid})`}>
+            <ellipse cx="330" cy="170" rx="170" ry="95" fill={`url(#map-rain-${uid})`} />
+            <ellipse cx="640" cy="120" rx="130" ry="70" fill={`url(#map-rain-${uid})`} />
+            <ellipse cx="930" cy="330" rx="190" ry="90" fill={`url(#map-rain-${uid})`} />
+          </g>
+        </g>
+
+        {/* Only drawn while visible: a hidden layer must not keep moving. */}
+        {interactive && layer === "Вятър" && (
+          <g className="map-layer" style={show("Вятър")}>
+            <g className="map-wind-flow" style={{ stroke: "var(--on-sky)" }} strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round">
+              {STREAKS.map((s, i) => (
+                <g key={i}>
+                  <line x1={s.x} y1={s.y} x2={s.x + s.w} y2={s.y - 6} />
+                  <line x1={s.x + 1200} y1={s.y} x2={s.x + 1200 + s.w} y2={s.y - 6} />
+                </g>
+              ))}
+            </g>
+          </g>
+        )}
+
+        {MAP_CITIES.map((spot) => {
+          const city = cities.find((entry) => entry.name === spot.name)
+          if (!city) return null
+          const label = `${spot.name} ${degrees(city.weather.tempC)}`
+          const width = label.length * 8.6 + 24
+          return (
+            <g key={spot.name}>
+              <circle cx={spot.x} cy={spot.y} r="5" style={{ fill: "var(--on-sky)" }} />
+              <circle cx={spot.x} cy={spot.y} r="11" fill="none" style={{ stroke: "var(--on-sky)" }} strokeOpacity="0.4" />
+              <rect x={spot.x + 16} y={spot.y - 15} width={width} height="30" rx="15" style={{ fill: "var(--on-sky)" }} fillOpacity="0.16" />
+              <text x={spot.x + 28} y={spot.y + 5} fontSize="15" fontWeight="600" style={{ fill: "var(--on-sky)" }}>
+                {label}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+
+      {interactive && (
+        <>
+          <div role="group" aria-label="Илюстрация" className="absolute top-4 left-4 flex gap-1 rounded-pill bg-night/55 p-1 backdrop-blur-sm sm:top-5 sm:left-5">
+            {LAYERS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={layer === name}
+                onClick={() => setLayer(name)}
+                className="rounded-pill px-3.5 py-1.5 text-[13px] font-semibold text-on-sky transition-colors motion-ui aria-pressed:bg-on-sky aria-pressed:text-night"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <p className="absolute bottom-4 left-4 rounded-pill bg-night/55 px-3 py-1 text-[12px] font-medium text-on-sky sm:bottom-5 sm:left-5">
+            Илюстрация
+          </p>
+        </>
+      )}
+    </div>
+  )
+}

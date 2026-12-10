@@ -25,6 +25,7 @@ import "lenis/dist/lenis.css"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { prefersReducedMotion, smoothScroll } from "@/lib/motion"
+import { registerLenis } from "@/lib/scroll-lock"
 
 export function SmoothScroll() {
   useEffect(() => {
@@ -32,6 +33,8 @@ export function SmoothScroll() {
 
     gsap.registerPlugin(ScrollTrigger)
     const lenis = new Lenis({ lerp: smoothScroll.lerp })
+    // So an open bento panel can pause it (lib/scroll-lock.ts).
+    registerLenis(lenis)
 
     lenis.on("scroll", ScrollTrigger.update)
     // GSAP's clock counts in seconds, Lenis in milliseconds.
@@ -63,6 +66,7 @@ export function SmoothScroll() {
     return () => {
       document.removeEventListener("click", onClick)
       gsap.ticker.remove(onTick)
+      registerLenis(null)
       lenis.destroy()
     }
   }, [])
