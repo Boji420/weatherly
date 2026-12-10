@@ -74,10 +74,11 @@ export const loops = {
   // range so the layers never line up into a visible repeat.
   skyMinMs: 20_000,
   skyMaxMs: 40_000,
-  // The orbiting icons (spec G1, Notion's measured values): one lap in
-  // 64 s, and the card switches city every twelfth of a lap.
+  // The orbiting icons (spec G1, Notion's measured value): one lap in 64 s.
   orbitLapMs: 64_000,
-  orbitScenarioMs: 5_333,
+  // The orbit card switches city every 8 s (Notion uses 5.3 s; slowed
+  // down in review so there is time to read the answer).
+  orbitScenarioMs: 8_000,
   // The globe (spec H1, changed in review): one full sway, Sofia -> 60°
   // one way -> back -> 60° the other way -> back, takes 40 s.
   globeSwayMs: 40_000,

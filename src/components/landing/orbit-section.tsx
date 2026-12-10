@@ -1,6 +1,6 @@
 // "Weatherly знае какво прави времето." (build spec G1, from Notion's
 // orbiting app icons). A calm, readable card in the middle, the motion all
-// around it: 12 weather icons circling slowly, and every 5,3 seconds the
+// around it: 12 weather icons circling slowly, and every 8 seconds the
 // card switches city (София · Лондон · Токио · Дубай).
 //
 // Everything in the card is real, from data the page already fetched:

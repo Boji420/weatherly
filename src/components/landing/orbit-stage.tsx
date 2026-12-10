@@ -11,8 +11,9 @@
 // squeezed back so it stays round. The icons sit BEHIND the card, so the
 // card stays readable and they glide out from behind its sides.
 //
-// The switching is a timer here: every 5,333 ms (one twelfth of a lap,
-// so it lines up with the icons) the next city tab becomes active. Then:
+// The switching is a timer here: every 8 s the next city tab becomes
+// active. It holds while the mouse is over the card or keyboard focus is
+// inside it, so nothing changes under someone who is reading. Then:
 // the cover sky crossfades (600 ms), the 3 table rows fade and slide up
 // 8px one after another (300 ms, 60 ms apart), then the bubbles swap.
 // Those are CSS animations that run when React puts in the new rows.
@@ -77,6 +78,9 @@ export function OrbitStage({ scenarios }: { scenarios: OrbitScenario[] }) {
   // stays underneath while the new one fades in on top).
   const [view, setView] = useState<{ active: number; previous: number | null }>({ active: 0, previous: null })
   const [paused, setPaused] = useState(false)
+  // Mouse over the card / keyboard focus inside it: hold the switching.
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
   const reduced = useSyncExternalStore(
     subscribeReduced,
     () => window.matchMedia(REDUCED_QUERY).matches,
@@ -88,12 +92,12 @@ export function OrbitStage({ scenarios }: { scenarios: OrbitScenario[] }) {
   }
 
   useEffect(() => {
-    if (paused || reduced || scenarios.length < 2) return
+    if (paused || hovered || focused || reduced || scenarios.length < 2) return
     const timer = window.setInterval(() => {
       setView((current) => ({ active: (current.active + 1) % scenarios.length, previous: current.active }))
     }, loops.orbitScenarioMs)
     return () => window.clearInterval(timer)
-  }, [paused, reduced, scenarios.length])
+  }, [paused, hovered, focused, reduced, scenarios.length])
 
   const scenario = scenarios[view.active] ?? scenarios[0]
   if (!scenario) return null
@@ -127,7 +131,17 @@ export function OrbitStage({ scenarios }: { scenarios: OrbitScenario[] }) {
       </div>
 
       {/* The card: the one readable thing on the stage. */}
-      <article className="orbit-card absolute top-0 left-1/2 z-10 flex h-full w-[300px] -translate-x-1/2 flex-col overflow-hidden rounded-lg bg-surface sm:w-[391px]">
+      <article
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setHovered(true)
+        }}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => {
+          // Still inside the card (Tab to the next tab button): keep holding.
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+        }}
+        className="orbit-card absolute top-0 left-1/2 z-10 flex h-full w-[300px] -translate-x-1/2 flex-col overflow-hidden rounded-lg bg-surface sm:w-[391px]">
         <div aria-hidden="true" className="relative h-[120px] shrink-0 overflow-hidden sm:h-36">
           {previous && previous !== scenario && (
             <div key={`cover-${view.previous}`} className="absolute inset-0">
