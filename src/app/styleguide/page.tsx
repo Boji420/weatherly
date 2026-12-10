@@ -16,6 +16,7 @@
 
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
+import { notFound } from "next/navigation"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { loops, revealDistancePx, revealStaggerMs } from "@/lib/motion"
 import { MotionDemo } from "./motion-demo"
@@ -70,6 +71,11 @@ const SHADOWS = [
 ] as const
 
 export default function StyleguidePage() {
+  // Not on the live site: in any `next build` (Vercel included) NODE_ENV is
+  // "production", so the page answers 404. Only `next dev` shows it, same
+  // as /styleguide/dashboard.
+  if (process.env.NODE_ENV === "production") notFound()
+
   return (
     <main className="flex-1">
       <header className="border-b border-border">
