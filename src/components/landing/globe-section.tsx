@@ -25,10 +25,9 @@ import { GlobeCanvas, type GlobeLabel, type GlobeMarker } from "./globe-canvas"
 import { GlobeOverlay } from "./globe-overlay"
 
 // The three cities that get a label (spec H1): Sofia plus two others on
-// the side facing you at the start. ASCII ids: they become CSS anchor
-// names. While Europe is round the back of the globe (half of each
-// minute) no label shows, only the coloured markers. On phones only the
-// first (Sofia) is labelled.
+// the side facing you. ASCII ids: they become CSS anchor names. The globe
+// only sways 60° each way around Sofia, so Sofia's label is always shown.
+// On phones only the first (Sofia) is labelled.
 const LABELLED: Record<string, string> = {
   София: "sofia",
   Лондон: "london",

@@ -78,8 +78,9 @@ export const loops = {
   // 64 s, and the card switches city every twelfth of a lap.
   orbitLapMs: 64_000,
   orbitScenarioMs: 5_333,
-  // The globe (spec H1): one full turn a minute.
-  globeTurnMs: 60_000,
+  // The globe (spec H1, changed in review): one full sway, Sofia -> 60°
+  // one way -> back -> 60° the other way -> back, takes 40 s.
+  globeSwayMs: 40_000,
 } as const
 
 // Lenis smooth scrolling on the landing page. Each frame the page moves

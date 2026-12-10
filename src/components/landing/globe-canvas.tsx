@@ -10,8 +10,10 @@
 // - Nothing at first. The library is only downloaded (dynamic import)
 //   when the section comes within 400px of the screen, so the rest of
 //   the page never waits for it.
-// - While the section is on screen: one full turn a minute, starting
-//   with Europe (Sofia) facing you.
+// - While the section is on screen: a slow sway around Sofia, up to 60°
+//   each way, one full sway every 40 s. The sway follows a sine curve,
+//   so it slows down smoothly at each end and never jerks. Sofia never
+//   turns more than 60° away, so the labels never all disappear.
 // - Off screen: the frame loop stops (IntersectionObserver), so a globe
 //   nobody can see costs nothing.
 // - Reduced motion: drawn once, standing still.
@@ -60,6 +62,8 @@ function phiFacing(longitude: number): number {
   return -Math.PI / 2 - (longitude * Math.PI) / 180
 }
 const START_PHI = phiFacing(23.32) // Sofia
+// How far the sway goes each way from Sofia: 60°.
+const SWAY_RADIANS = (60 * Math.PI) / 180
 // 30 redraws a second (a frame comes every ~16.7ms at 60Hz; the 1ms
 // margin stops a slightly early frame from being skipped).
 const GLOBE_FRAME_MS = 1000 / 30 - 1
@@ -77,6 +81,9 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
 
     const reduced = prefersReducedMotion()
     let phi = START_PHI
+    // Time spent swaying so far. It only grows while the globe is on
+    // screen, so it picks up where it stopped.
+    let swayMs = 0
     let frame = 0
     let lastTime = 0
     let onScreen = false
@@ -91,12 +98,12 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
 
     function tick(time: number) {
       frame = requestAnimationFrame(tick)
-      // Redraw at most 30 times a second: at one turn a minute that is a
-      // 0.2° step, still smooth, for half the work of every frame.
+      // Redraw at most 30 times a second: still smooth at this slow speed,
+      // for half the work of every frame.
       if (lastTime && time - lastTime < GLOBE_FRAME_MS) return
-      // Decreasing phi turns the globe west to east, like the real Earth.
-      if (lastTime) phi -= ((time - lastTime) / loops.globeTurnMs) * Math.PI * 2
+      if (lastTime) swayMs += time - lastTime
       lastTime = time
+      phi = START_PHI + SWAY_RADIANS * Math.sin((swayMs / loops.globeSwayMs) * Math.PI * 2)
       globeRef.current?.update({ phi })
     }
     function play() {
