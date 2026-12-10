@@ -34,7 +34,7 @@ export function WindCard({ state, cityKey, onRetry }: { state: ApiState<CurrentW
     <DashCard area="wind" title="Вятър">
       {state.status === "error" && <SectionError message={state.message} onRetry={onRetry} />}
       {state.status === "loading" && (
-        <div className="flex items-center gap-4">
+        <div className="flex h-[102px] items-center gap-4">
           <span className="sr-only">Зареждане…</span>
           <span aria-hidden="true" className={`size-24 shrink-0 rounded-full ${skeleton}`} />
           <span aria-hidden="true" className="flex flex-col gap-2">

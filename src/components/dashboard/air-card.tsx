@@ -36,7 +36,7 @@ export function AirCard({ air, onRetry }: { air: ApiState<AirQuality>; onRetry: 
       {air.status === "loading" && (
         <>
           <span className="sr-only">Зареждане…</span>
-          <div aria-hidden="true" className="flex flex-col gap-3">
+          <div aria-hidden="true" className="flex h-[144px] flex-col gap-3">
             <span className={`h-7 w-32 ${skeleton}`} />
             <span className={`h-11 w-full ${skeleton}`} />
             <span className={`h-4 w-40 ${skeleton}`} />

@@ -40,7 +40,9 @@ export function HourlyCard({ forecast, cityKey, onRetry }: { forecast: ApiState<
 
 function HourlyStrip({ forecast }: { forecast: ForecastResponse }) {
   const slots = forecast.hourly.slice(0, SLOTS)
-  if (slots.length < 2) return null
+  // A curve needs two points. OpenWeatherMap always sends 40 slots, so
+  // this should never show, but if it does, say so instead of a blank card.
+  if (slots.length < 2) return <p className="text-sm text-muted">Услугата за времето е недостъпна в момента</p>
   const temps = slots.map((slot) => slot.tempC)
   const min = Math.min(...temps)
   const max = Math.max(...temps)
@@ -97,7 +99,7 @@ function HourlySkeleton() {
   return (
     <>
       <span className="sr-only">Зареждане…</span>
-      <div aria-hidden="true">
+      <div aria-hidden="true" className="h-[174px]">
         <div className={`h-14 w-full ${skeleton}`} />
         <div className="mt-2 grid grid-cols-8 gap-2">
           {Array.from({ length: SLOTS }, (_, i) => (

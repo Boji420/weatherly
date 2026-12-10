@@ -51,10 +51,14 @@ export function SunMoonCard({
       )}
       {(state.status === "loading" || minute === null) &&
         state.status !== "error" && (
-          <div aria-hidden="true" className="flex gap-6">
+          // Same height as the loaded card: stacked on a narrow card,
+          // side by side from @sm (the container query SunMoon uses).
+          <div className="@container">
             <span className="sr-only">Зареждане…</span>
-            <span className={`h-24 flex-1 ${skeleton}`} />
-            <span className={`size-20 rounded-full ${skeleton}`} />
+            <div aria-hidden="true" className="flex h-[291px] flex-col gap-6 @sm:h-[188px] @sm:flex-row">
+              <span className={`flex-1 ${skeleton}`} />
+              <span className={`size-20 shrink-0 self-center rounded-full ${skeleton}`} />
+            </div>
           </div>
         )}
       {state.status === "loaded" && minute !== null && (

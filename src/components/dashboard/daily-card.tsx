@@ -27,7 +27,7 @@ export function DailyCard({ forecast, current, onRetry }: Props) {
       {forecast.status === "loading" && (
         <>
           <span className="sr-only">Зареждане…</span>
-          <div aria-hidden="true" className="flex flex-col gap-3">
+          <div aria-hidden="true" className="flex h-[220px] flex-col justify-between">
             {Array.from({ length: DAYS }, (_, i) => (
               <span key={i} className={`h-7 w-full ${skeleton}`} />
             ))}
