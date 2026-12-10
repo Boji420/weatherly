@@ -5,6 +5,7 @@
 // a show/hide button, the submit button and the error banner.
 
 import { useId, useState } from "react"
+import { SpotlightBorder } from "@/components/spotlight-border"
 
 type FieldProps = {
   label: string
@@ -17,33 +18,36 @@ type FieldProps = {
   disabled: boolean
 }
 
-// border-input-border: the input-edge token, kept at >= 3:1 contrast so
-// the field is visible in both themes (see globals.css).
+// Spec I3: 44px tall, 8px corners, 16px text (16px stops iOS zooming in
+// on focus). No border of its own: the SpotlightBorder around it draws
+// the 1px edge in the input-border token (>= 3:1 in both themes), turns
+// it accent on focus and foreground on error (.spotlight in globals.css).
 const inputClass =
-  "w-full rounded-lg border border-input-border bg-background px-3 py-2.5 text-base " +
-  "focus:border-accent disabled:opacity-60 " +
-  "aria-[invalid=true]:border-foreground"
+  "relative block h-11 w-full rounded-[8px] bg-background px-3 py-2.5 text-base outline-none disabled:opacity-60"
+const labelClass = "text-[14px] font-medium text-foreground/80"
 
 export function TextField(props: FieldProps) {
   const id = useId()
   const errorId = `${id}-error`
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className={labelClass}>
         {props.label}
       </label>
-      <input
-        id={id}
-        name={props.name}
-        type={props.type}
-        autoComplete={props.autoComplete}
-        value={props.value}
-        onChange={(e) => props.onChange(e.target.value)}
-        disabled={props.disabled}
-        aria-invalid={props.error ? true : undefined}
-        aria-describedby={props.error ? errorId : undefined}
-        className={inputClass}
-      />
+      <SpotlightBorder>
+        <input
+          id={id}
+          name={props.name}
+          type={props.type}
+          autoComplete={props.autoComplete}
+          value={props.value}
+          onChange={(e) => props.onChange(e.target.value)}
+          disabled={props.disabled}
+          aria-invalid={props.error ? true : undefined}
+          aria-describedby={props.error ? errorId : undefined}
+          className={inputClass}
+        />
+      </SpotlightBorder>
       <FieldError id={errorId} message={props.error} />
     </div>
   )
@@ -54,34 +58,39 @@ export function PasswordField(props: Omit<FieldProps, "type">) {
   const id = useId()
   const errorId = `${id}-error`
   const [visible, setVisible] = useState(false)
+  // The show/hide button sits on the label's row (spec I3), but comes
+  // AFTER the input in the page's order, so Tab goes password -> button
+  // (spec I7). The grid puts it back up on the label's row visually.
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-medium">
-          {props.label}
-        </label>
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-controls={id}
-          className="text-sm text-muted underline-offset-4 hover:underline"
-        >
-          {visible ? "Скрий паролата" : "Покажи паролата"}
-        </button>
+    <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-2">
+      <label htmlFor={id} className={labelClass}>
+        {props.label}
+      </label>
+      <SpotlightBorder className="col-span-2 row-start-2">
+        <input
+          id={id}
+          name={props.name}
+          type={visible ? "text" : "password"}
+          autoComplete={props.autoComplete}
+          value={props.value}
+          onChange={(e) => props.onChange(e.target.value)}
+          disabled={props.disabled}
+          aria-invalid={props.error ? true : undefined}
+          aria-describedby={props.error ? errorId : undefined}
+          className={inputClass}
+        />
+      </SpotlightBorder>
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-controls={id}
+        className="col-start-2 row-start-1 rounded-sm text-[14px] font-medium text-accent underline-offset-4 hover:underline"
+      >
+        {visible ? "Скрий паролата" : "Покажи паролата"}
+      </button>
+      <div className="col-span-2">
+        <FieldError id={errorId} message={props.error} />
       </div>
-      <input
-        id={id}
-        name={props.name}
-        type={visible ? "text" : "password"}
-        autoComplete={props.autoComplete}
-        value={props.value}
-        onChange={(e) => props.onChange(e.target.value)}
-        disabled={props.disabled}
-        aria-invalid={props.error ? true : undefined}
-        aria-describedby={props.error ? errorId : undefined}
-        className={inputClass}
-      />
-      <FieldError id={errorId} message={props.error} />
     </div>
   )
 }
@@ -97,16 +106,20 @@ function FieldError({ id, message }: { id: string; message: string | null }) {
 
 // While the request is in flight the button is disabled (so a double click
 // cannot send two signups) and its text changes to "please wait".
+// Spec I4: full width, 44px, accent; .auth-button (globals.css) darkens it
+// on hover and presses it down 1px. It gets the spotlight border too.
 export function SubmitButton({ label, pending }: { label: string; pending: boolean }) {
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      aria-busy={pending}
-      className="w-full rounded-lg bg-foreground px-4 py-2.5 font-medium text-background disabled:opacity-60"
-    >
-      {pending ? "Моля, изчакайте…" : label}
-    </button>
+    <SpotlightBorder className="mt-1">
+      <button
+        type="submit"
+        disabled={pending}
+        aria-busy={pending}
+        className="auth-button relative block h-11 w-full rounded-[8px] px-4 text-base font-medium text-background disabled:opacity-60"
+      >
+        {pending ? "Моля, изчакайте…" : label}
+      </button>
+    </SpotlightBorder>
   )
 }
 

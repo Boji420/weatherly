@@ -1539,3 +1539,104 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
     display: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   18. Login and signup (spec Part I)
+   -------------------------------------------------------------------------- */
+
+/* I1: the sky block fades into the page on its left edge (and softly at
+   the bottom), so it reads as a ribbon coming in from the corner. */
+.auth-sky-block {
+  mask-image: linear-gradient(to right, transparent 0%, black 35%), linear-gradient(to bottom, black 60%, transparent 100%);
+  mask-composite: intersect;
+}
+.auth-sky-band {
+  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+}
+
+/* I2: the card. Light: the two-layer shadow measured from the reference.
+   Dark: no drop shadow (it would not show on a dark page); a 1px ring and
+   a faint highlight along the top edge instead. */
+.auth-card {
+  box-shadow:
+    0 5px 15px rgb(0 0 0 / 0.12),
+    0 15px 35px rgb(48 49 61 / 0.08);
+}
+.dark .auth-card {
+  box-shadow:
+    0 0 0 1px var(--border),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+/* I3 + I5: the 1px border every field and the button wear. The wrapper's
+   own background is the border colour (1px of it shows around the field);
+   the glow slides behind the field and lights up that 1px ring. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1px;
+  border-radius: 9px; /* the field's 8px + the 1px */
+  background: var(--input-border);
+  transition: box-shadow var(--motion-field-duration) var(--motion-field-ease);
+}
+.spotlight > :not(.spotlight-glow) {
+  position: relative;
+  z-index: 1;
+}
+.spotlight-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 200px;
+  height: 140px;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 66%);
+  opacity: 0;
+  transition: opacity var(--motion-field-duration) var(--motion-field-ease);
+  will-change: transform;
+}
+[data-spotlight="on"] .spotlight-glow {
+  opacity: 0.75;
+}
+/* Touch screens and reduced motion: no glow at all. */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .spotlight-glow {
+    display: none;
+  }
+}
+/* Focus: the ring turns accent and a soft 4px halo appears around it.
+   Error: the ring is the foreground colour (the forms' existing error
+   colour), same halo when focused. */
+.spotlight:has(:focus-visible) {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.spotlight:has([aria-invalid="true"]) {
+  background: var(--foreground);
+}
+.spotlight:has([aria-invalid="true"]:focus-visible) {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+
+/* I4: the primary button. */
+.auth-button {
+  background: var(--accent);
+  transition:
+    background-color var(--motion-press-duration) var(--motion-press-ease),
+    box-shadow var(--motion-press-duration) var(--motion-press-ease),
+    translate var(--motion-press-duration) var(--motion-press-ease);
+}
+.auth-button:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 88%, black);
+}
+.auth-button:enabled:active {
+  translate: 0 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight,
+  .auth-button {
+    transition: none;
+  }
+}

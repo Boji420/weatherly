@@ -62,6 +62,11 @@ export const motion = {
   // J10). The curve's second value is above 1, so the needle swings a
   // little past its target and settles back, like a real compass.
   spring: { duration: 900, ease: [0.34, 1.56, 0.64, 1] },
+  // Login/signup field focus ring and halo (spec I3): the CSS "ease" curve.
+  field: { duration: 240, ease: [0.25, 0.1, 0.25, 1] },
+  // Login/signup button colour and shadow (spec I4), measured from the
+  // reference: very quick start, long soft finish.
+  press: { duration: 150, ease: [0, 0.09, 0.4, 1] },
 } as const satisfies Record<string, MotionToken>
 
 // The gap between items that arrive one after another (lists, stats).

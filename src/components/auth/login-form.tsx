@@ -3,12 +3,14 @@
 // The login form. Same pattern as the signup form: check the fields,
 // ask Supabase, show a Bulgarian message on failure.
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { AUTH_MESSAGES, authErrorMessage, validateEmail } from "@/lib/auth-errors"
+import { useSpotlight } from "@/components/spotlight-border"
 import { FormError, PasswordField, SubmitButton, TextField } from "./auth-fields"
+import { AuthCard } from "./auth-shell"
 
 // `notice` is a message handed in by the page, e.g. "your confirmation
 // link expired". It shows in the error box until the next attempt.
@@ -20,6 +22,8 @@ export function LoginForm({ notice }: { notice: string | null }) {
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(notice)
   const [pending, setPending] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  useSpotlight(formRef)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -55,13 +59,19 @@ export function LoginForm({ notice }: { notice: string | null }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Добре дошли отново</h1>
-        <p className="text-muted">Влезте, за да видите любимите си градове.</p>
-      </div>
-
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+    <AuthCard
+      title="Добре дошли отново"
+      subtitle="Влезте, за да видите любимите си градове."
+      footer={
+        <p>
+          Нови сте в Weatherly?{" "}
+          <Link href="/signup" className="rounded-sm font-medium text-accent underline-offset-4 hover:underline">
+            Създайте акаунт
+          </Link>
+        </p>
+      }
+    >
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         <TextField
           label="Имейл"
           name="email"
@@ -84,13 +94,6 @@ export function LoginForm({ notice }: { notice: string | null }) {
         <FormError message={formError} />
         <SubmitButton label="Вход" pending={pending} />
       </form>
-
-      <p className="text-sm text-muted">
-        Нямате акаунт?{" "}
-        <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">
-          Регистрирайте се
-        </Link>
-      </p>
-    </div>
+    </AuthCard>
   )
 }

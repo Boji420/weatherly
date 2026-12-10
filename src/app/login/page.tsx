@@ -6,6 +6,7 @@
 // URL is ignored.
 
 import type { Metadata } from "next"
+import { AuthShell } from "@/components/auth/auth-shell"
 import { LoginForm } from "@/components/auth/login-form"
 import { AUTH_MESSAGES } from "@/lib/auth-errors"
 
@@ -17,10 +18,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const notice = error === "link" ? AUTH_MESSAGES.invalidLink : null
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
-      <div className="w-full max-w-sm">
-        <LoginForm notice={notice} />
-      </div>
-    </main>
+    <AuthShell>
+      <LoginForm notice={notice} />
+    </AuthShell>
   )
 }

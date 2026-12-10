@@ -3,7 +3,7 @@
 // The registration form. Runs in the browser because it reacts to typing
 // and clicks, and talks to Supabase with the BROWSER client.
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
 import {
@@ -12,7 +12,9 @@ import {
   validateEmail,
   validatePassword,
 } from "@/lib/auth-errors"
+import { useSpotlight } from "@/components/spotlight-border"
 import { FormError, PasswordField, SubmitButton, TextField } from "./auth-fields"
+import { AuthCard } from "./auth-shell"
 
 type FieldErrors = {
   email: string | null
@@ -29,6 +31,8 @@ export function SignupForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>(NO_ERRORS)
   const [formError, setFormError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  useSpotlight(formRef)
   // Once set, we swap the whole form for the "check your email" screen.
   const [sentTo, setSentTo] = useState<string | null>(null)
 
@@ -87,29 +91,37 @@ export function SignupForm() {
 
   if (sentTo) {
     return (
-      <div className="flex flex-col gap-3" role="status">
-        <h1 className="text-2xl font-semibold tracking-tight">Проверете имейла си</h1>
-        <p className="text-muted">
-          Изпратихме линк за потвърждение на{" "}
-          <span className="font-medium text-foreground">{sentTo}</span>. Отворете го, за да
-          активирате акаунта си.
-        </p>
+      <div role="status">
+        <AuthCard
+          title="Проверете имейла си"
+          subtitle={
+            <p>
+              Изпратихме линк за потвърждение на{" "}
+              <span className="font-medium text-foreground">{sentTo}</span>. Отворете го, за да
+              активирате акаунта си.
+            </p>
+          }
+        />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Създайте акаунт</h1>
-        <p className="text-muted">
-          Запазвайте любимите си градове и ги намирайте при всяко влизане.
+    <AuthCard
+      title="Създайте акаунт"
+      subtitle="Запазвайте любимите си градове и ги намирайте при всяко влизане."
+      footer={
+        <p>
+          Вече имате акаунт?{" "}
+          <Link href="/login" className="rounded-sm font-medium text-accent underline-offset-4 hover:underline">
+            Влезте
+          </Link>
         </p>
-      </div>
-
+      }
+    >
       {/* noValidate: turn off the browser's own English pop-ups so our
           Bulgarian messages are the only ones shown. */}
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         <TextField
           label="Имейл"
           name="email"
@@ -141,13 +153,6 @@ export function SignupForm() {
         <FormError message={formError} />
         <SubmitButton label="Създайте акаунт" pending={pending} />
       </form>
-
-      <p className="text-sm text-muted">
-        Вече имате акаунт?{" "}
-        <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
-          Влезте
-        </Link>
-      </p>
-    </div>
+    </AuthCard>
   )
 }
