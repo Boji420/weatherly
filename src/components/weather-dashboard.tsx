@@ -18,13 +18,12 @@ import type { SavedFavorite } from "@/types/database"
 import { useApi } from "@/lib/use-api"
 import { skyFor } from "@/lib/sky"
 import { CitySearch } from "@/components/city-search"
-import { HourlyStrip } from "@/components/hourly-strip"
-import { DailyForecast } from "@/components/daily-forecast"
 import { FavoritesList } from "@/components/favorites-list"
 import { SaveFavoriteButton } from "@/components/save-favorite-button"
 import { WeatherMap } from "@/components/weather-map"
 import { SkyBackground } from "@/components/dashboard/sky-background"
 import { DashboardHero } from "@/components/dashboard/dashboard-hero"
+import { DailySection, HourlySection } from "@/components/dashboard/forecast-sections"
 
 // Shown on first load so the dashboard is never empty.
 const DEFAULT_CITY: CitySearchResult = {
@@ -89,24 +88,59 @@ export function WeatherDashboard({ favorites }: Props) {
 
   return (
     // .dash: the dashboard's own glass and text strengths (globals.css 16).
+    //
+    // Layout. Phones: one column, in iOS order (hero, 24 hours, 5 days,
+    // favourites, map). From 1024px: two columns, the city on the left and
+    // a 380px side column with favourites and the 5 days.
+    // The trick that lets one set of components do both: the two column
+    // boxes are `contents` on phones (as if they were not there, so their
+    // children line up in one list and `order-*` sorts them), and real
+    // columns from 1024px (lg:flex), where `lg:order-none` cancels the
+    // sorting again.
+    //
+    // dash-reveal: each card fades up on first load, 80ms apart.
     <div className="dash flex flex-col gap-4 sm:gap-5">
       <SkyBackground sky={sky} />
-      <CitySearch onSelect={setCity} />
-      <DashboardHero
-        city={city}
-        state={current.state}
-        heldTempC={heldTempC}
-        range={range}
-        onRetry={current.retry}
-        action={
-          // key: a new city gets a fresh button, so an old message
-          // ("Този град вече е запазен") never sticks to the next city.
-          <SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />
-        }
-      />
-      <FavoritesList favorites={favorites} selected={city} onSelect={setCity} />
-      <HourlyStrip state={forecast.state} onRetry={forecast.retry} />
-      <DailyForecast state={forecast.state} onRetry={forecast.retry} />
+      <div className="dash-reveal relative z-10 w-full max-w-md self-center lg:self-start">
+        <CitySearch onSelect={setCity} />
+      </div>
+
+      <div className="flex flex-col gap-4 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-6">
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <DashboardHero
+            city={city}
+            state={current.state}
+            heldTempC={heldTempC}
+            range={range}
+            onRetry={current.retry}
+            className="dash-reveal order-1 [--reveal-delay:80ms] lg:order-none"
+            action={
+              // key: a new city gets a fresh button, so an old message
+              // ("Този град вече е запазен") never sticks to the next city.
+              <SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />
+            }
+          />
+          <HourlySection
+            forecast={forecast.state}
+            current={current.state}
+            onRetry={forecast.retry}
+            className="dash-reveal order-2 [--reveal-delay:160ms] lg:order-none"
+          />
+        </div>
+
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="dash-reveal order-4 [--reveal-delay:240ms] lg:order-none">
+            <FavoritesList favorites={favorites} selected={city} onSelect={setCity} />
+          </div>
+          <DailySection
+            forecast={forecast.state}
+            current={current.state}
+            onRetry={forecast.retry}
+            className="dash-reveal order-3 [--reveal-delay:320ms] lg:order-none"
+          />
+        </div>
+      </div>
+
       <WeatherMap lat={city.lat} lon={city.lon} />
     </div>
   )

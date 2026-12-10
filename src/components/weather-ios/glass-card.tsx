@@ -13,6 +13,10 @@ type GlassCardProps = {
   children: ReactNode
   size?: "lg" | "sm"
   className?: string
+  // Dashboard extras (stage 12). The landing previews use none of them.
+  headingId?: string // so other elements can point at the heading
+  action?: ReactNode // e.g. the map's layer buttons, right of the label
+  busy?: boolean // true while loading: aria-busy for screen readers
 }
 
 // "sm" is the phone preview: tighter padding and a smaller label, so the
@@ -22,14 +26,28 @@ const CARD_SIZES = {
   sm: { card: "radius-16 p-3", label: "fs-11 tracking-[0.04em]" },
 } as const
 
-export function GlassCard({ label, icon, children, size = "lg", className = "" }: GlassCardProps) {
+export function GlassCard({ label, icon, children, size = "lg", className = "", headingId, action, busy }: GlassCardProps) {
   const s = CARD_SIZES[size]
+  const heading = (
+    <h2 id={headingId} className={`flex items-center gap-1.5 whitespace-nowrap ${s.label} font-semibold text-muted uppercase`}>
+      {icon}
+      {label}
+    </h2>
+  )
   return (
-    <section className={`glass ${s.card} text-foreground ${className}`}>
-      <h2 className={`flex items-center gap-1.5 whitespace-nowrap ${s.label} font-semibold text-muted uppercase`}>
-        {icon}
-        {label}
-      </h2>
+    <section
+      aria-labelledby={headingId}
+      aria-busy={busy || undefined}
+      className={`glass ${s.card} text-foreground ${className}`}
+    >
+      {action ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          {heading}
+          {action}
+        </div>
+      ) : (
+        heading
+      )}
       <div className="mt-3">{children}</div>
     </section>
   )
