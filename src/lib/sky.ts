@@ -82,3 +82,25 @@ const ICON_BY_CODE: Record<string, string> = {
 export function meteoconName(icon: string): string {
   return ICON_BY_CODE[icon] ?? "cloudy"
 }
+
+// --- Readability shade (light mode) ------------------------------------------
+// White text sits straight on the sky (the city, the temperature, the
+// favourites' mini skies), so a navy shade is laid over the sky behind it
+// (globals.css: --dash-sky-shade, .mini-sky-shade). Pale day skies need a
+// deeper shade than dark ones to keep small white text at 4.5:1 (WCAG AA).
+// These multipliers were calculated from the gradient colours in
+// globals.css: the smallest factor that gives >= 4.6:1 for the 17px
+// "Макс./Мин." line and the favourites' condition line. Dark mode has its
+// own, deeper shade and does not use them.
+const SHADE_BY_SKY: Partial<Record<`${SkyFamily}-${"day" | "night"}`, number>> = {
+  "snow-day": 2.3,
+  "fog-day": 1.95,
+  "partly-day": 1.7,
+  "clear-day": 1.55,
+  "cloudy-day": 1.25,
+}
+
+export function skyShade(sky: Sky | null): number {
+  if (!sky) return 1
+  return SHADE_BY_SKY[`${sky.family}-${sky.isNight ? "night" : "day"}`] ?? 1
+}

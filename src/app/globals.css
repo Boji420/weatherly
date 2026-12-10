@@ -987,24 +987,48 @@ body {
   /* The sky before the first reading arrives (or after an error): a calm
      blue-grey that belongs to no particular weather. */
   --ios-sky-neutral: linear-gradient(180deg, #4f6684, #93a6bd);
-  /* A soft navy shade over the TOP of the sky, where the white city name
-     and temperature sit, so they stay readable on pale skies (snow, fog,
-     a bright clear day). It fades out further down. */
-  --dash-sky-shade: linear-gradient(
+}
+/* A soft navy shade over the TOP of the sky, where the white city name
+   and temperature sit, so they stay readable on pale skies (snow, fog, a
+   bright clear day). It fades out further down. --shade-k makes it
+   deeper on pale skies (set per sky from skyShade() in src/lib/sky.ts;
+   1 = as written here). Written on the shade element itself, not as a
+   :root variable: a variable is worked out where it is defined, so a
+   :root one would never see the sky's own --shade-k. */
+.dash-sky-shade {
+  background-image: linear-gradient(
     180deg,
-    rgba(13, 23, 56, 0.3) 0%,
-    rgba(13, 23, 56, 0.16) 45%,
-    rgba(13, 23, 56, 0.04) 100%
+    rgb(13 23 56 / calc(0.3 * var(--shade-k, 1))) 0%,
+    rgb(13 23 56 / calc(0.16 * var(--shade-k, 1))) 45%,
+    rgb(13 23 56 / calc(0.04 * var(--shade-k, 1))) 100%
   );
 }
-.dark {
-  /* Dark mode: the same sky, deeper all over (spec: "deeper sky
-     gradients"). The page colour at 35% on top of it. */
-  --dash-sky-shade: linear-gradient(
-    180deg,
-    rgba(20, 18, 11, 0.45),
-    rgba(20, 18, 11, 0.3)
+/* Dark mode: the same sky, deeper all over (spec: "deeper sky
+   gradients"): the page colour at 45% -> 30% on top of it. */
+.dark .dash-sky-shade {
+  background-image: linear-gradient(180deg, rgba(20, 18, 11, 0.45), rgba(20, 18, 11, 0.3));
+}
+
+/* The same idea on a favourite's mini sky, also scaled by --shade-k.
+   Full strength on the left, where the small text is (city, condition),
+   easing smoothly to 55% on the right (several stops, so no visible
+   seam), where the temperature is large text and
+   needs less contrast: more of the card's own sky shows through. */
+.mini-sky-shade {
+  background-image: linear-gradient(
+    90deg,
+    rgb(13 23 56 / calc(0.35 * var(--shade-k, 1))) 0%,
+    rgb(13 23 56 / calc(0.35 * var(--shade-k, 1))) 55%,
+    rgb(13 23 56 / calc(0.3395 * var(--shade-k, 1))) 62%,
+    rgb(13 23 56 / calc(0.315 * var(--shade-k, 1))) 70%,
+    rgb(13 23 56 / calc(0.273 * var(--shade-k, 1))) 80%,
+    rgb(13 23 56 / calc(0.231 * var(--shade-k, 1))) 90%,
+    rgb(13 23 56 / calc(0.1925 * var(--shade-k, 1))) 100%
   );
+}
+.dark .mini-sky-shade {
+  background-image: none;
+  background-color: rgb(20 18 11 / 0.4);
 }
 
 /* A new sky fades in over the old one when the city changes. */

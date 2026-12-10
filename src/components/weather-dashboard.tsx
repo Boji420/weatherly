@@ -90,9 +90,10 @@ export function WeatherDashboard({ favorites }: Props) {
   return (
     // .dash: the dashboard's own glass and text strengths (globals.css 16).
     //
-    // Layout. Phones: one column, in iOS order (hero, 24 hours, 5 days,
-    // details, favourites, map). From 1024px: two columns, the city on the left and
-    // a 380px side column with favourites and the 5 days.
+    // Layout. Phones: one column, in iOS order (search, hero, 24 hours,
+    // 5 days, details, favourites, map). From 1024px: two columns, the
+    // city on the left and a 380px side column with search, favourites
+    // and the 5 days (like the side bar of the Mac weather app).
     // The trick that lets one set of components do both: the two column
     // boxes are `contents` on phones (as if they were not there, so their
     // children line up in one list and `order-*` sorts them), and real
@@ -102,9 +103,6 @@ export function WeatherDashboard({ favorites }: Props) {
     // dash-reveal: each card fades up on first load, 80ms apart.
     <div className="dash flex flex-col gap-4 sm:gap-5">
       <SkyBackground sky={sky} />
-      <div className="dash-reveal relative z-10 w-full max-w-md self-center lg:self-start">
-        <CitySearch onSelect={setCity} />
-      </div>
 
       <div className="flex flex-col gap-4 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-6">
         <div className="contents lg:flex lg:flex-col lg:gap-5">
@@ -125,7 +123,7 @@ export function WeatherDashboard({ favorites }: Props) {
             forecast={forecast.state}
             current={current.state}
             onRetry={forecast.retry}
-            className="dash-reveal order-2 [--reveal-delay:160ms] lg:order-none"
+            className="dash-reveal order-2 [--reveal-delay:240ms] lg:order-none"
           />
           <DetailTilesGrid
             state={current.state}
@@ -136,11 +134,15 @@ export function WeatherDashboard({ favorites }: Props) {
         </div>
 
         <div className="contents lg:flex lg:flex-col lg:gap-5">
+          {/* z-10: its dropdown opens over the cards below it. */}
+          <div className="dash-reveal relative z-10 order-0 lg:order-none">
+            <CitySearch onSelect={setCity} />
+          </div>
           <FavoritesList
             favorites={favorites}
             selected={city}
             onSelect={setCity}
-            className="dash-reveal order-5 [--reveal-delay:240ms] lg:order-none"
+            className="dash-reveal order-5 [--reveal-delay:160ms] lg:order-none"
           />
           <DailySection
             forecast={forecast.state}

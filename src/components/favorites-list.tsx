@@ -15,14 +15,14 @@
 // SAME cache the big weather block uses: clicking a favourite whose
 // weather is already shown costs OpenWeatherMap nothing extra.
 
-import { useOptimistic, useState, useTransition } from "react"
+import { useOptimistic, useState, useTransition, type CSSProperties } from "react"
 import { useRouter } from "next/navigation"
 import { removeFavorite } from "@/app/dashboard/actions"
 import type { SavedFavorite } from "@/types/database"
 import type { CitySearchResult, CurrentWeather } from "@/types/weather"
 import { useApi } from "@/lib/use-api"
 import { degrees } from "@/lib/format"
-import { skyFor, skyGradient } from "@/lib/sky"
+import { skyFor, skyGradient, skyShade } from "@/lib/sky"
 import { SectionError } from "@/components/section-error"
 import { GENERIC_ERROR_MESSAGE } from "@/lib/errors"
 import { GlassCard } from "@/components/weather-ios/glass-card"
@@ -99,16 +99,17 @@ function FavoriteItem({ favorite, isSelected, onSelect, onRemove }: ItemProps) {
   const { state, retry } = useApi<CurrentWeather>(`/api/weather?${coords}`)
   const country = favorite.country ?? ""
   // Its own sky once its weather is known; the neutral sky before that.
-  const background = state.status === "loaded" ? skyGradient(skyFor(state.data.icon)) : "var(--ios-sky-neutral)"
+  const sky = state.status === "loaded" ? skyFor(state.data.icon) : null
+  const background = sky ? skyGradient(sky) : "var(--ios-sky-neutral)"
 
   return (
     <li
       className="relative isolate flex min-h-18 items-stretch overflow-hidden rounded-lg text-on-sky"
-      style={{ backgroundImage: background }}
+      style={{ backgroundImage: background, "--shade-k": skyShade(sky) } as CSSProperties}
     >
-      {/* Shade over the mini sky so the white text stays readable on a
-          pale one (snow, fog); deeper in dark mode, like the big sky. */}
-      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-night/25 dark:bg-background/40" />
+      {/* Shade over the mini sky so the white text stays readable, deeper
+          on pale skies (snow, fog) via --shade-k; see lib/sky.ts. */}
+      <span aria-hidden="true" className="mini-sky-shade absolute inset-0 -z-10" />
       {/* The chosen city: a white ring, drawn as its own top layer so the
           shade can never cover it. */}
       {isSelected && (

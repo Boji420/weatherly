@@ -17,7 +17,7 @@
 // old layer is removed. So there are at most two skies at any moment.
 
 import { useState, type AnimationEvent, type CSSProperties } from "react"
-import { skyGradient, type Sky, type SkyFamily } from "@/lib/sky"
+import { skyGradient, skyShade, type Sky, type SkyFamily } from "@/lib/sky"
 import { seededRandom } from "@/lib/seeded-random"
 
 type SkyBackgroundProps = {
@@ -57,12 +57,17 @@ export function SkyBackground({ sky }: SkyBackgroundProps) {
         <div
           key={layer.key}
           className={`absolute inset-0 ${index > 0 ? "sky-fade-in" : ""}`}
-          style={{ backgroundImage: layer.sky ? skyGradient(layer.sky) : "var(--ios-sky-neutral)" }}
+          style={
+            {
+              backgroundImage: layer.sky ? skyGradient(layer.sky) : "var(--ios-sky-neutral)",
+              "--shade-k": skyShade(layer.sky), // deeper shade on pale skies
+            } as CSSProperties
+          }
           onAnimationEnd={(event) => handleFadeEnd(event, layer.key)}
         >
           {layer.sky && <WeatherLayer family={layer.sky.family} isNight={layer.sky.isNight} />}
           {/* Keeps the white text at the top readable (globals.css). */}
-          <div className="absolute inset-0 bg-(image:--dash-sky-shade)" />
+          <div className="dash-sky-shade absolute inset-0" />
         </div>
       ))}
     </div>
