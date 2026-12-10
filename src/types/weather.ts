@@ -27,6 +27,10 @@ export type CurrentWeather = {
   visibilityM: number | null // metres; OpenWeatherMap caps it at 10 000
   sunrise: number | null // Unix time in seconds (UTC)
   sunset: number | null
+  // Dashboard v2 (Part J), same response again, no extra request.
+  windDeg: number | null // where the wind blows FROM, degrees (0 = north)
+  windGustMs: number | null // OpenWeatherMap only sends gusts sometimes
+  cloudsPct: number | null // cloud cover, percent
 }
 
 // ---------------------------------------------------------------------------
@@ -52,7 +56,8 @@ export type OpenWeatherCurrentResponse = {
     pressure?: number // hPa
   }
   visibility?: number // metres
-  wind: { speed: number }
+  wind: { speed: number; deg?: number; gust?: number }
+  clouds?: { all?: number } // percent
   dt: number
   // country is absent for some coordinates (open sea); sunrise/sunset can
   // be absent too (polar day/night).
@@ -154,4 +159,34 @@ export type OpenMeteoGeocodeItem = {
 // "results" is left out entirely when nothing matches.
 export type OpenMeteoGeocodeResponse = {
   results?: OpenMeteoGeocodeItem[]
+}
+
+// ---------------------------------------------------------------------------
+// Air quality (Part J0): what /api/air returns to the browser.
+// From OpenWeatherMap's free /data/2.5/air_pollution (now) and
+// /data/2.5/air_pollution/forecast (hourly, about 4 days).
+// ---------------------------------------------------------------------------
+
+// OpenWeatherMap's own index: 1 good, 2 fair, 3 moderate, 4 poor, 5 very poor.
+export type AqiLevel = 1 | 2 | 3 | 4 | 5
+
+export type AirQuality = {
+  aqi: AqiLevel
+  // Concentrations in micrograms per cubic metre (µg/m³).
+  pm2_5: number
+  pm10: number
+  o3: number
+  no2: number
+  observedAt: number // Unix time in seconds (UTC)
+  forecast: { time: number; aqi: AqiLevel }[] // one per hour
+}
+
+export type OpenWeatherAirItem = {
+  dt: number
+  main: { aqi: number }
+  components: { pm2_5: number; pm10: number; o3: number; no2: number }
+}
+
+export type OpenWeatherAirResponse = {
+  list: OpenWeatherAirItem[]
 }

@@ -1,5 +1,5 @@
-// OpenWeatherMap, for SERVER code only: current weather and the 5-day
-// forecast.
+// OpenWeatherMap, for SERVER code only: current weather, the 5-day
+// forecast and air quality (now + hourly forecast).
 //
 // Two places need them:
 // - the /api/weather and /api/forecast routes (the dashboard asks them
@@ -17,7 +17,11 @@ import "server-only"
 import type { ApiErrorCode } from "@/lib/errors"
 import { toDaily, toHourly } from "@/lib/forecast"
 import type {
+  AirQuality,
+  AqiLevel,
   CurrentWeather,
+  OpenWeatherAirItem,
+  OpenWeatherAirResponse,
   ForecastResponse,
   OpenWeatherCurrentResponse,
   OpenWeatherForecastResponse,
@@ -27,6 +31,9 @@ import type {
 // the brief forbids.
 const CURRENT_URL = "https://api.openweathermap.org/data/2.5/weather"
 const FORECAST_URL = "https://api.openweathermap.org/data/2.5/forecast"
+// Air quality, also free (checked on Day 5 with our key: both return 200).
+const AIR_URL = "https://api.openweathermap.org/data/2.5/air_pollution"
+const AIR_FORECAST_URL = "https://api.openweathermap.org/data/2.5/air_pollution/forecast"
 const CACHE_SECONDS = 600 // 10 minutes: protects the free quota
 
 export type WeatherLocation = { city: string } | { lat: number; lon: number }
@@ -40,6 +47,7 @@ export type Result<T> = { ok: true; data: T } | Failure
 
 export type CurrentWeatherResult = Result<CurrentWeather>
 export type ForecastResult = Result<ForecastResponse>
+export type AirQualityResult = Result<AirQuality>
 
 function fail(status: number, code: ApiErrorCode, message: string): Failure {
   return { ok: false, status, code, message }
@@ -109,7 +117,37 @@ function toCurrentWeather(raw: OpenWeatherCurrentResponse): CurrentWeather {
     visibilityM: numberOrNull(raw.visibility),
     sunrise: numberOrNull(raw.sys.sunrise),
     sunset: numberOrNull(raw.sys.sunset),
+    windDeg: numberOrNull(raw.wind.deg),
+    windGustMs: numberOrNull(raw.wind.gust),
+    cloudsPct: numberOrNull(raw.clouds?.all),
   }
+}
+
+// Air quality: every reading needs an index of 1-5 and the four
+// pollutants we show.
+function isAqiLevel(value: unknown): value is AqiLevel {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5
+}
+
+function isAirItem(raw: unknown): raw is OpenWeatherAirItem {
+  if (typeof raw !== "object" || raw === null) return false
+  const item = raw as Record<string, unknown>
+  const main = item.main as Record<string, unknown> | undefined
+  const parts = item.components as Record<string, unknown> | undefined
+  return (
+    typeof item.dt === "number" &&
+    isAqiLevel(main?.aqi) &&
+    typeof parts?.pm2_5 === "number" &&
+    typeof parts?.pm10 === "number" &&
+    typeof parts?.o3 === "number" &&
+    typeof parts?.no2 === "number"
+  )
+}
+
+function isAirResponse(data: unknown): data is OpenWeatherAirResponse {
+  if (typeof data !== "object" || data === null) return false
+  const list = (data as Record<string, unknown>).list
+  return Array.isArray(list) && list.length > 0 && list.every(isAirItem)
 }
 
 // The response was only checked for the fields we cannot do without.
@@ -144,6 +182,17 @@ function isFreshCurrent(raw: OpenWeatherCurrentResponse): boolean {
 }
 
 function isFreshForecast(raw: OpenWeatherForecastResponse): boolean {
+  const first = raw.list[0]
+  return first !== undefined && nowSeconds() - first.dt <= MAX_FORECAST_LAG_S
+}
+
+// Air quality follows the same two rules: the current reading within 60
+// minutes, the forecast's first hour at most 3 hours ago.
+function isFreshAir(raw: OpenWeatherAirResponse): boolean {
+  const first = raw.list[0]
+  return first !== undefined && nowSeconds() - first.dt <= MAX_READING_AGE_S
+}
+function isFreshAirForecast(raw: OpenWeatherAirResponse): boolean {
   const first = raw.list[0]
   return first !== undefined && nowSeconds() - first.dt <= MAX_FORECAST_LAG_S
 }
@@ -256,6 +305,34 @@ export async function fetchForecast(coords: Coordinates): Promise<ForecastResult
       timezoneOffset: offset,
       hourly: toHourly(result.data.list),
       daily: toDaily(result.data.list, offset),
+    },
+  }
+}
+
+// Air quality now plus the hourly forecast (about 4 days), asked for at
+// the same time. If either fails, the whole answer fails: the card shows
+// its own error and the rest of the dashboard carries on.
+export async function fetchAirQuality(coords: Coordinates): Promise<AirQualityResult> {
+  const params = { lat: String(coords.lat), lon: String(coords.lon) }
+  const [now, ahead] = await Promise.all([
+    callOpenWeather(AIR_URL, params, isAirResponse, isFreshAir),
+    callOpenWeather(AIR_FORECAST_URL, params, isAirResponse, isFreshAirForecast),
+  ])
+  if (!now.ok) return now
+  if (!ahead.ok) return ahead
+
+  // isAirResponse checked the list is not empty.
+  const reading = now.data.list[0]!
+  return {
+    ok: true,
+    data: {
+      aqi: reading.main.aqi as AqiLevel,
+      pm2_5: reading.components.pm2_5,
+      pm10: reading.components.pm10,
+      o3: reading.components.o3,
+      no2: reading.components.no2,
+      observedAt: reading.dt,
+      forecast: ahead.data.list.map((item) => ({ time: item.dt, aqi: item.main.aqi as AqiLevel })),
     },
   }
 }
