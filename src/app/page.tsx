@@ -8,7 +8,8 @@
 //   flash of the wrong buttons;
 // - Sofia's current weather and forecast, for the hero's live line and
 //   the product panel;
-// - the marquee cities' current weather (lib/landing-data.ts).
+// - the marquee cities' and the three city cards' current weather
+//   (lib/landing-data.ts).
 // The weather requests are cached for 10 minutes and shared by every
 // visitor, so the landing page costs the free quota almost
 //   nothing however many people open it.
@@ -16,11 +17,11 @@
 // other. If Sofia's data is missing, the part that needs it is left out:
 // never a broken number.
 //
-// Stage 9 of the Day 5 build: everything down to the night stats is real.
+// Stage 10 of the Day 5 build: everything down to the city cards is real.
 
 import { createClient } from "@/lib/supabase/server"
 import { fetchCurrentWeather, fetchForecast } from "@/lib/openweather"
-import { fetchCitiesWeather, MARQUEE_CITIES, SOFIA } from "@/lib/landing-data"
+import { CARD_CITIES, fetchCitiesWeather, MARQUEE_CITIES, SOFIA } from "@/lib/landing-data"
 import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/landing/hero"
 import { ProductPanel } from "@/components/landing/product-panel"
@@ -30,6 +31,7 @@ import { BentoSection } from "@/components/landing/bento-section"
 import { HowItWorks } from "@/components/landing/how-it-works"
 import { SmoothScroll } from "@/components/landing/smooth-scroll"
 import { NightStats } from "@/components/landing/night-stats"
+import { CityCards } from "@/components/landing/city-cards"
 
 // The bento's example favourites (Part F, item 9): fixed cities, live
 // weather, taken from the marquee data so they cost no extra requests.
@@ -44,11 +46,13 @@ export default async function Home() {
     sofia,
     sofiaForecast,
     marqueeCities,
+    cardCities,
   ] = await Promise.all([
     supabase.auth.getUser(),
     fetchCurrentWeather(SOFIA),
     fetchForecast(SOFIA),
     fetchCitiesWeather(MARQUEE_CITIES),
+    fetchCitiesWeather(CARD_CITIES),
   ])
 
   return (
@@ -73,6 +77,7 @@ export default async function Home() {
         />
         <HowItWorks />
         <NightStats />
+        <CityCards cities={cardCities} />
       </main>
     </>
   )

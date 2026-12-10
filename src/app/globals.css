@@ -928,3 +928,32 @@ body {
     animation: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   15. Lift on hover (spec B8): the city cards rise 4px and gain the
+   floating shadow. Only transform and opacity move: the shadow is drawn
+   once on a layer behind the card and only its opacity changes, which
+   is far cheaper than animating box-shadow itself. Mouse devices only.
+   -------------------------------------------------------------------------- */
+
+.lift {
+  transition: translate var(--motion-ui-slow-duration) var(--motion-ui-slow-ease);
+}
+.lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transition: opacity var(--motion-ui-slow-duration) var(--motion-ui-slow-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    translate: 0 -4px;
+  }
+  .lift:hover::after {
+    opacity: 1;
+  }
+}

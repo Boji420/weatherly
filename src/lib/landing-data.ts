@@ -50,3 +50,12 @@ export async function fetchCitiesWeather(cities: NamedCity[]): Promise<CityWeath
     return result.ok && city ? [{ name: city.name, weather: result.data }] : []
   })
 }
+
+// The three live city cards (spec B8): one warm, one far east, one cold
+// north, so the three skies differ. Tokyo's coordinates match the
+// marquee's, so it is the same cached request.
+export const CARD_CITIES: NamedCity[] = [
+  { name: "Атина", lat: 37.9838, lon: 23.7275 },
+  { name: "Токио", lat: 35.6762, lon: 139.6503 },
+  { name: "Осло", lat: 59.9139, lon: 10.7522 },
+]
