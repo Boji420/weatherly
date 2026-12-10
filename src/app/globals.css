@@ -1483,3 +1483,49 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
     animation: none;
   }
 }
+
+/* J3: the sidebar globe. In the dashboard's navy dark mode it keeps the
+   landing's light-mode globe colours (blue dots on navy), which belong
+   to the navy family, instead of the landing's warm dark ones. */
+.dark .dash-v2 {
+  --globe-dots: #60a5fa;
+  --globe-glow: #2a3d7a;
+}
+/* The ring pulsing round the city on screen: pinned to the city's dot
+   (cobe's anchor, like the landing labels), growing and fading every
+   2 s. Hidden when the city is round the back, and without anchor
+   positioning support. Still (no pulse) under reduced motion. */
+.sidebar-globe-pulse {
+  position: absolute;
+  top: anchor(center);
+  left: anchor(center);
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 1.5px solid var(--accent);
+  border-radius: 9999px;
+  opacity: var(--globe-visible, 0);
+  pointer-events: none;
+}
+.sidebar-globe:not([data-ready]) .sidebar-globe-pulse {
+  display: none;
+}
+@keyframes sidebar-globe-pulse {
+  from {
+    scale: 0.6;
+  }
+  to {
+    scale: 1.8;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-globe-pulse {
+    animation: sidebar-globe-pulse 2s var(--motion-ui-slow-ease) infinite;
+  }
+}
+@supports not (anchor-name: --a) {
+  .sidebar-globe-pulse {
+    display: none;
+  }
+}

@@ -27,6 +27,7 @@ import { WeatherMap } from "@/components/weather-map"
 import { Sidebar } from "@/components/dashboard/sidebar"
 import { TopBar } from "@/components/dashboard/top-bar"
 import { CityChips } from "@/components/dashboard/city-chips"
+import { SidebarGlobe } from "@/components/dashboard/sidebar-globe"
 import { CurrentCard } from "@/components/dashboard/current-card"
 import { HourlyCard } from "@/components/dashboard/hourly-card"
 import { DailyCard } from "@/components/dashboard/daily-card"
@@ -115,6 +116,15 @@ export function WeatherDashboard({ favorites, email }: Props) {
         message={removeMessage}
         onRetryList={() => router.refresh()}
         email={email}
+        globe={
+          <SidebarGlobe
+            markers={shownFavorites.map((f) => {
+              const w = favoriteWeather[f.id]
+              return { key: f.id, lat: f.lat, lon: f.lon, tempC: w?.status === "loaded" ? w.data.tempC : null }
+            })}
+            active={{ lat: city.lat, lon: city.lon, tempC: current.state.status === "loaded" ? current.state.data.tempC : null }}
+          />
+        }
       />
 
       <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col px-4 pb-12 sm:px-5">

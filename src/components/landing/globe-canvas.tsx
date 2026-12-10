@@ -37,6 +37,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import type createGlobe from "cobe"
 import { loops, prefersReducedMotion } from "@/lib/motion"
+import { phiFacing, readGlobePalette as readPalette, type GlobePalette as Palette } from "@/lib/globe"
 import { WeatherIcon } from "@/components/weather-ios/weather-icon"
 import { PauseIcon, PlayIcon } from "./marquee-controls"
 
@@ -64,11 +65,6 @@ const WARM_FROM_C = 15
 // marquee cities are, faces us (radians).
 const THETA = 0.3
 
-// cobe's rotation for "this longitude faces the viewer" (checked in the
-// browser: Sofia's anchor sits at 50% across, on the front, at the start).
-function phiFacing(longitude: number): number {
-  return -Math.PI / 2 - (longitude * Math.PI) / 180
-}
 const SOFIA_LON = 23.32
 // The sway at most: 60° each way from Sofia.
 const MAX_SWAY_DEG = 60
@@ -315,16 +311,6 @@ export function swayThatFits(
   return { centre: (from + to) / 2, range: (to - from) / 2 }
 }
 
-type Rgb = [number, number, number]
-type Palette = { dots: Rgb; glow: Rgb; warm: Rgb; cool: Rgb }
-
-// The globe's colours for the current theme, from globals.css.
-function readPalette(element: HTMLElement): Palette {
-  const style = getComputedStyle(element)
-  const read = (name: string) => hexToRgb(style.getPropertyValue(name))
-  return { dots: read("--globe-dots"), glow: read("--globe-glow"), warm: read("--globe-warm"), cool: read("--globe-cool") }
-}
-
 // One marker per city, warm or cool by its temperature and slightly
 // bigger the warmer it is (0.012 at -10° or below, 0.024 at 30° and up).
 // Plus one invisible marker (size 0) per label, which only exists to
@@ -342,13 +328,4 @@ function allMarkers(markers: GlobeMarker[], labels: GlobeLabel[], palette: Palet
       id: label.id,
     })),
   ]
-}
-
-// "#60a5fa" -> [0.376, 0.647, 0.98]: cobe wants colours as 0-1 numbers.
-function hexToRgb(value: string): Rgb {
-  const hex = value.trim().replace("#", "")
-  const full = hex.length === 3 ? hex.split("").map((c) => c + c).join("") : hex
-  const number = Number.parseInt(full, 16)
-  if (Number.isNaN(number)) return [1, 1, 1]
-  return [((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255]
 }
