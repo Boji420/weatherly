@@ -87,7 +87,7 @@ export function BentoSection({ current, forecast, favourites, isLoggedIn }: Bent
           Всичко за времето. <span className="text-tone-2">На едно място, на всяко устройство.</span>
         </h2>
       </Reveal>
-      <p className="sr-only">Примери от таблото на Weatherly с живи данни за София.</p>
+      <p className="sr-only">Примери от таблото на Weatherly.</p>
 
       <div className="mt-12 grid grid-cols-1 gap-4 sm:mt-16 md:grid-cols-2 lg:grid-cols-3">
         {cards.map((card, index) => (

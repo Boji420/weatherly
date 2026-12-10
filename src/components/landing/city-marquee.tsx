@@ -10,8 +10,9 @@
 //   the first one began, so the jump back is invisible.
 // - The edges fade out (a mask), so cities appear and disappear softly.
 // The second copy is hidden from screen readers so the cities are read
-// once. Hovering pauses the strip (mouse devices only); with reduced
-// motion it does not move at all.
+// once. A pause/play button next to the caption stops it for everyone
+// (mouse, keyboard, touch — see marquee-controls.tsx); hovering also
+// pauses it on mouse devices. With reduced motion it does not move at all.
 //
 // A server component: the temperatures arrive as props, already fetched
 // on the server.
@@ -19,6 +20,7 @@
 import type { CityWeather } from "@/lib/landing-data"
 import { degrees } from "@/lib/format"
 import { WeatherIcon } from "@/components/weather-ios/weather-icon"
+import { MarqueeControls } from "@/components/landing/marquee-controls"
 
 type CityMarqueeProps = {
   cities: CityWeather[]
@@ -31,10 +33,7 @@ export function CityMarquee({ cities }: CityMarqueeProps) {
 
   return (
     <section aria-labelledby="marquee-caption" className="page-container pb-8">
-      <p id="marquee-caption" className="text-center type-small text-muted">
-        Времето сега по света
-      </p>
-      <div className="marquee mx-auto mt-6 max-w-[1200px]">
+      <MarqueeControls captionId="marquee-caption" caption="Времето сега по света">
         <div className="hairline" />
         <div className="marquee-mask overflow-hidden py-5">
           <div className="marquee-track flex w-max">
@@ -43,7 +42,7 @@ export function CityMarquee({ cities }: CityMarqueeProps) {
           </div>
         </div>
         <div className="hairline" />
-      </div>
+      </MarqueeControls>
     </section>
   )
 }

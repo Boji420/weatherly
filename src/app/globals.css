@@ -715,6 +715,13 @@ body {
   }
 }
 
+/* The pause/play button (marquee-controls.tsx) sets data-paused on the
+   strip; this freezes the track where it is, for mouse, keyboard and
+   touch users alike (WCAG 2.2.2). Pressing play continues from there. */
+.marquee[data-paused] .marquee-track {
+  animation-play-state: paused;
+}
+
 /* Reduced motion: no movement at all. (The general rule above would end
    the animation instantly anyway; this makes the intent explicit.) */
 @media (prefers-reduced-motion: reduce) {
