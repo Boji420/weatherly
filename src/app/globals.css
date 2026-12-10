@@ -1196,22 +1196,11 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
 }
 
 /* --------------------------------------------------------------------------
-   16. The dashboard (stage 12; spec DESIGN DIRECTION "Dashboard" + Part C)
+   16. Sky helpers from the stage-12 dashboard, still used: the neutral
+       sky, the readability shade (landing sky wall), the sky crossfade
+       (landing orbit) and the card entrance (dashboard v2, J10)
    -------------------------------------------------------------------------- */
 
-/* On the dashboard every card sits on a coloured sky, not on white. So
-   inside .dash the glass is a little whiter in light mode (spec: "whiter
-   glass") and the secondary text a little stronger, so small grey labels
-   stay readable on top of any sky. Same token names, scoped to the
-   dashboard only: the landing page is unchanged. */
-.dash {
-  --glass: rgba(255, 255, 255, 0.62);
-  --muted: rgba(4, 4, 6, 0.68);
-}
-.dark .dash {
-  --glass: rgba(27, 25, 19, 0.5);
-  --muted: rgba(237, 236, 236, 0.72);
-}
 
 :root {
   /* The sky before the first reading arrives (or after an error): a calm
@@ -1239,28 +1228,6 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
   background-image: linear-gradient(180deg, rgba(20, 18, 11, 0.45), rgba(20, 18, 11, 0.3));
 }
 
-/* The same idea on a favourite's mini sky, also scaled by --shade-k.
-   Full strength on the left, where the small text is (city, condition),
-   easing smoothly to 55% on the right (several stops, so no visible
-   seam), where the temperature is large text and
-   needs less contrast: more of the card's own sky shows through. */
-.mini-sky-shade {
-  background-image: linear-gradient(
-    90deg,
-    rgb(13 23 56 / calc(0.35 * var(--shade-k, 1))) 0%,
-    rgb(13 23 56 / calc(0.35 * var(--shade-k, 1))) 55%,
-    rgb(13 23 56 / calc(0.3395 * var(--shade-k, 1))) 62%,
-    rgb(13 23 56 / calc(0.315 * var(--shade-k, 1))) 70%,
-    rgb(13 23 56 / calc(0.273 * var(--shade-k, 1))) 80%,
-    rgb(13 23 56 / calc(0.231 * var(--shade-k, 1))) 90%,
-    rgb(13 23 56 / calc(0.1925 * var(--shade-k, 1))) 100%
-  );
-}
-.dark .mini-sky-shade {
-  background-image: none;
-  background-color: rgb(20 18 11 / 0.4);
-}
-
 /* A new sky fades in over the old one when the city changes. */
 @keyframes sky-fade-in {
   from {
@@ -1269,73 +1236,6 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
 }
 .sky-fade-in {
   animation: sky-fade-in var(--motion-crossfade-duration) var(--motion-crossfade-ease) both;
-}
-
-/* Clouds: big soft white ovals drifting slowly sideways and back. */
-@keyframes cloud-drift {
-  from {
-    translate: -6vw 0;
-  }
-  to {
-    translate: 6vw 0;
-  }
-}
-.sky-cloud {
-  position: absolute;
-  background-image: radial-gradient(closest-side, var(--on-sky), transparent);
-  animation: cloud-drift var(--cloud-duration) var(--motion-drift-ease) var(--cloud-delay) infinite alternate;
-  will-change: translate;
-}
-
-/* Rain: thin streaks falling from above the screen to below it, slightly
-   slanted. Each streak has its own speed and start time. */
-@keyframes rain-fall {
-  from {
-    translate: 0 -20vh;
-  }
-  to {
-    translate: -8vh 110vh;
-  }
-}
-.rain-drop {
-  position: absolute;
-  top: 0;
-  width: 1px;
-  rotate: 4deg;
-  background-image: linear-gradient(transparent, color-mix(in srgb, var(--on-sky) 55%, transparent));
-  animation: rain-fall var(--drop-duration) linear var(--drop-delay) infinite;
-  will-change: translate;
-}
-
-/* Snow: small soft dots falling slowly, drifting a little to one side. */
-@keyframes snow-fall {
-  from {
-    translate: 0 -5vh;
-  }
-  to {
-    translate: var(--flake-sway) 105vh;
-  }
-}
-.snow-flake {
-  position: absolute;
-  top: 0;
-  border-radius: 9999px;
-  background-color: var(--on-sky);
-  animation: snow-fall var(--flake-duration) linear var(--flake-delay) infinite;
-  will-change: translate;
-}
-
-/* Reduced motion: the sky is a still picture. Clouds and stars stay where
-   they are; falling rain and snow are left out (a frozen streak would
-   look like a scratch on the screen). */
-@media (prefers-reduced-motion: reduce) {
-  .sky-cloud {
-    animation: none;
-  }
-  .rain-drop,
-  .snow-flake {
-    display: none;
-  }
 }
 
 /* First load: each card fades up into place, one after another (reveal
@@ -1364,6 +1264,10 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
   --navy-900: #081027; /* sidebar */
   --navy-850: #0b1431; /* cards */
   --navy-800: #16224c; /* hover, active row, skeletons */
+  --moon-lit: #e9dfbf; /* the moon's lit part (sun & moon card) */
+}
+.dark {
+  --moon-lit: #efe8cf;
 }
 
 /* The dashboard's own surfaces. Light: a pale page with white cards (1px
@@ -1559,4 +1463,23 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
   --aqi-3: #eab308;
   --aqi-4: #f97316;
   --aqi-5: #ef4444;
+}
+
+/* J8: the wind needle springs from north to the real direction (spring
+   token: overshoots a little, then settles). It is drawn pointing up
+   and turned around the dial's centre. */
+@keyframes wind-needle {
+  from {
+    rotate: 0deg;
+  }
+}
+.wind-needle {
+  transform-origin: 50px 50px;
+  rotate: var(--wind-to);
+  animation: wind-needle var(--motion-spring-duration) var(--motion-spring-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wind-needle {
+    animation: none;
+  }
 }

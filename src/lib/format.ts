@@ -138,3 +138,22 @@ export function windDirection(degreesFromNorth: number): (typeof WIND_POINTS)[nu
   const index = Math.round((((degreesFromNorth % 360) + 360) % 360) / 45) % 8
   return WIND_POINTS[index]!
 }
+
+// Hours and minutes are written by Intl in Bulgarian ("9 ч", "12 мин"),
+// so no unit names of our own. Speed is the exception: Intl's Bulgarian
+// data writes km/h in Latin letters ("7 km/h", checked in Chrome and
+// Node), so it is written here like "м/с" above.
+const hours = new Intl.NumberFormat("bg-BG", { style: "unit", unit: "hour", unitDisplay: "short" })
+const minutes = new Intl.NumberFormat("bg-BG", { style: "unit", unit: "minute", unitDisplay: "short" })
+
+// m/s -> "6 км/ч" (1 m/s = 3.6 km/h).
+export function windKmh(metresPerSecond: number): string {
+  return `${wholeNumber.format(metresPerSecond * 3.6)} км/ч`
+}
+
+// 33 120 s -> "9 ч 12 мин"; a whole number of hours -> "16 ч".
+export function duration(seconds: number): string {
+  const totalMinutes = Math.round(seconds / 60)
+  const h = hours.format(Math.floor(totalMinutes / 60))
+  return totalMinutes % 60 === 0 ? h : `${h} ${minutes.format(totalMinutes % 60)}`
+}

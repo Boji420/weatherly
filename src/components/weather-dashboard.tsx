@@ -31,7 +31,9 @@ import { CurrentCard } from "@/components/dashboard/current-card"
 import { HourlyCard } from "@/components/dashboard/hourly-card"
 import { DailyCard } from "@/components/dashboard/daily-card"
 import { AirCard } from "@/components/dashboard/air-card"
-import { DetailTilesGrid } from "@/components/dashboard/detail-tiles-grid"
+import { WindCard } from "@/components/dashboard/wind-card"
+import { SunMoonCard } from "@/components/dashboard/sun-moon-card"
+import { DetailsCard } from "@/components/dashboard/details-card"
 
 // Shown on first load so the dashboard is never empty.
 const DEFAULT_CITY: CitySearchResult = {
@@ -149,9 +151,9 @@ export function WeatherDashboard({ favorites, email }: Props) {
           <HourlyCard forecast={forecast.state} cityKey={`${city.lat},${city.lon}`} onRetry={forecast.retry} />
           <DailyCard forecast={forecast.state} current={current.state} onRetry={forecast.retry} />
           <AirCard air={air.state} onRetry={air.retry} />
-          <div style={{ gridArea: "details" }} className="min-w-0">
-            <DetailTilesGrid state={current.state} onRetry={current.retry} revealFromMs={0} />
-          </div>
+          <WindCard state={current.state} cityKey={`${city.lat},${city.lon}`} onRetry={current.retry} />
+          <SunMoonCard state={current.state} onRetry={current.retry} />
+          <DetailsCard state={current.state} onRetry={current.retry} />
         </main>
       </div>
     </div>

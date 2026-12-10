@@ -86,7 +86,7 @@ export function meteoconName(icon: string): string {
 // --- Readability shade (light mode) ------------------------------------------
 // White text sits straight on the sky (the city, the temperature, the
 // favourites' mini skies), so a navy shade is laid over the sky behind it
-// (globals.css: --dash-sky-shade, .mini-sky-shade). Pale day skies need a
+// (globals.css: .dash-sky-shade). Pale day skies need a
 // deeper shade than dark ones to keep small white text at 4.5:1 (WCAG AA).
 // These multipliers were calculated from the gradient colours in
 // globals.css: the smallest factor that gives >= 4.6:1 for the 17px

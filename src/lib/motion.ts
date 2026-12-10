@@ -58,6 +58,10 @@ export const motion = {
   // The painted clouds drifting one way and back (spec Part D: 40-60s).
   // A gentle in-and-out curve, so the turn at each end is invisible.
   drift: { duration: 50_000, ease: [0.45, 0, 0.55, 1] },
+  // The dashboard's wind needle springing to the real direction (spec J8,
+  // J10). The curve's second value is above 1, so the needle swings a
+  // little past its target and settles back, like a real compass.
+  spring: { duration: 900, ease: [0.34, 1.56, 0.64, 1] },
 } as const satisfies Record<string, MotionToken>
 
 // The gap between items that arrive one after another (lists, stats).
