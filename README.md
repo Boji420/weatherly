@@ -34,3 +34,10 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Credits
+
+- Weather data: [OpenWeatherMap](https://openweathermap.org/) (free tier, `/data/2.5/weather` and `/data/2.5/forecast`).
+- City search: [Open-Meteo geocoding](https://open-meteo.com/).
+- Map: [Ventusky](https://www.ventusky.com/) official embed.
+- Weather icons: [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius, MIT licence. The SVGs are copied into `public/icons/meteocons/` with the licence text next to them (`public/icons/meteocons/LICENSE`).
