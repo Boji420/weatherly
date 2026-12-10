@@ -39,6 +39,9 @@
   --muted: #5e616e; /* secondary text */
   --muted-2: #9194a1; /* second sentence of two-tone headings */
   --accent: #2563eb; /* sky blue: primary button, focus, links */
+  /* Errors (review fix 10): text and field borders. 6.5:1 on white,
+     6.1:1 on the light surface. */
+  --danger: #b91c1c;
   /* Hero headline over the sky ribbon: a dark ink that MULTIPLIES with
      what is behind it. Over white it stays this colour; over the ribbon
      it darkens into that colour (deep violet, deep blue...). */
@@ -64,6 +67,8 @@
   --muted: rgba(237, 236, 236, 0.6); /* the same cream at 60% */
   --muted-2: rgba(237, 236, 236, 0.45);
   --accent: #60a5fa;
+  /* Errors on dark: 6.3:1 on the warm dark, more on navy. */
+  --danger: #f87171;
   /* Dark mode does the opposite: a light ink that SCREENS (lightens)
      with what is behind it, so over the aurora it picks up its colour. */
   --headline-ink: #bebcba;
@@ -114,6 +119,7 @@
   --color-muted: var(--muted);
   --color-muted-2: var(--muted-2);
   --color-accent: var(--accent);
+  --color-danger: var(--danger);
   --color-night: var(--night);
   --color-sky-peach: var(--sky-peach);
   --color-sky-pink: var(--sky-pink);
@@ -1630,22 +1636,40 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
 /* I1: the sky block fades into the page on its left edge (and softly at
    the bottom), so it reads as a ribbon coming in from the corner. */
 .auth-sky-block {
-  mask-image: linear-gradient(to right, transparent 0%, black 35%), linear-gradient(to bottom, black 60%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 35%), linear-gradient(to bottom, black 85%, transparent 100%);
   mask-composite: intersect;
 }
 .auth-sky-band {
   mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
 }
 
+/* Review fix 12: in dark mode the login and signup pages use the
+   dashboard's navy family (page navy-950, card navy-850), not the warm
+   dark of the landing page. The general tokens are re-pointed inside the
+   page, so the fields and texts follow without changes. */
+.dark .auth-page {
+  --background: var(--navy-950);
+  --surface: var(--navy-900);
+  --surface-strong: var(--navy-800);
+  --border: rgba(226, 232, 245, 0.1);
+  --border-strong: rgba(226, 232, 245, 0.18);
+  --input-border: rgba(226, 232, 245, 0.42);
+  --foreground: #e8ecf5;
+  --muted: rgba(232, 236, 245, 0.68);
+}
+
 /* I2: the card. Light: the two-layer shadow measured from the reference.
    Dark: no drop shadow (it would not show on a dark page); a 1px ring and
    a faint highlight along the top edge instead. */
 .auth-card {
+  /* Review fix 13: pure white in light mode; navy-850 in dark. */
+  background: var(--background);
   box-shadow:
     0 5px 15px rgb(0 0 0 / 0.12),
     0 15px 35px rgb(48 49 61 / 0.08);
 }
 .dark .auth-card {
+  background: var(--navy-850);
   box-shadow:
     0 0 0 1px var(--border),
     inset 0 1px 0 rgb(255 255 255 / 0.06);
@@ -1690,17 +1714,17 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
   }
 }
 /* Focus: the ring turns accent and a soft 4px halo appears around it.
-   Error: the ring is the foreground colour (the forms' existing error
-   colour), same halo when focused. */
+   Error: the ring is the error colour (--danger, review fix 10), same
+   halo when focused. */
 .spotlight:has(:focus-visible) {
   background: var(--accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 .spotlight:has([aria-invalid="true"]) {
-  background: var(--foreground);
+  background: var(--danger);
 }
 .spotlight:has([aria-invalid="true"]:focus-visible) {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--foreground) 20%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 20%, transparent);
 }
 
 /* I4: the primary button. */

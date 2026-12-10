@@ -1,18 +1,21 @@
-// The page around the login and signup cards (spec I1).
+// The page around the login and signup cards (spec I1, review fixes
+// 11-13).
 //
-// From 640px: a block of our painted sky bleeds in from the top right
-// (about 60% of the width, cut by the top and right edges, fading into
-// the page on its left and bottom), and the card sits centred over it,
-// 96px from the top. Dark mode paints the night sky and adds the landing's
-// twinkling stars: they are plain CSS animations, no extra script loop.
-// Below 640px: a 120px band of sky across the top instead, and the card
-// full width under it, overlapping the band by 40px.
+// From 640px: a block of our painted sky runs down the right of the page,
+// the full height (about 60% of the width, fading into the page on its
+// left), and the card sits over it, centred in the height. The Weatherly
+// logo sits top left and links home. Dark mode paints the night sky, adds
+// the landing's twinkling stars (plain CSS animations, no script loop) and
+// uses the dashboard's navy colours (.auth-page in globals.css).
+// Below 640px: a 120px band of sky across the top instead, the logo on it,
+// and the card full width under the logo, overlapping the band.
 // The sky never moves on its own, so reduced motion changes nothing here
 // (the stars stop twinkling, as on the landing).
 
 import type { ReactNode } from "react"
 import { PaintedSky } from "@/components/landing/painted-sky"
 import { StarField } from "@/components/landing/star-field"
+import { Wordmark } from "@/components/site-header"
 
 function Sky() {
   return (
@@ -29,14 +32,20 @@ function Sky() {
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <main className="relative isolate flex flex-1 flex-col overflow-hidden px-4 pb-16 sm:px-6">
+    <main className="auth-page relative isolate flex flex-1 flex-col overflow-hidden bg-background px-4 pb-16 text-foreground sm:px-6">
       <div aria-hidden="true" className="auth-sky-band absolute inset-x-0 top-0 -z-10 h-[120px] overflow-hidden sm:hidden">
         <Sky />
       </div>
-      <div aria-hidden="true" className="auth-sky-block absolute top-0 right-0 -z-10 hidden h-[min(640px,78vh)] w-[60vw] overflow-hidden sm:block">
+      <div aria-hidden="true" className="auth-sky-block absolute inset-y-0 right-0 -z-10 hidden w-[60vw] overflow-hidden sm:block">
         <Sky />
       </div>
-      <div className="mx-auto mt-[80px] w-full max-w-[440px] sm:mt-24">{children}</div>
+      {/* The logo, top left, back to the landing page (review fix 11). */}
+      <div className="pt-5 sm:pt-6">
+        <Wordmark href="/" />
+      </div>
+      {/* Phones: under the sky band. From 640px: centred in the height
+          that is left (review fix 13), never closer than 48px to the top. */}
+      <div className="mx-auto mt-6 w-full max-w-[440px] sm:my-auto sm:pt-12 sm:pb-6">{children}</div>
     </main>
   )
 }
@@ -57,7 +66,7 @@ export function AuthCard({
   children?: ReactNode
 }) {
   return (
-    <div className={`auth-card rounded-[12px] bg-surface px-6 pt-7 sm:px-8 ${footer ? "pb-1.5" : "pb-8"}`}>
+    <div className={`auth-card rounded-[12px] px-6 pt-7 sm:px-8 ${footer ? "pb-1.5" : "pb-8"}`}>
       <h1 className="text-[22px] leading-[30px] font-medium tracking-[-0.2px]">{title}</h1>
       <div className="mt-1.5 text-[14px] leading-5 text-muted">{subtitle}</div>
       {children && <div className="mt-7">{children}</div>}
