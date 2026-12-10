@@ -761,3 +761,105 @@ body {
     scale: 0.6;
   }
 }
+
+/* --------------------------------------------------------------------------
+   13. Bento "Функции" (spec B5)
+   -------------------------------------------------------------------------- */
+
+/* Each card sits on its own time-of-day sky. The tops are the darkest
+   part, so the white card title stays readable (>= 3:1, large text). */
+:root {
+  --bento-sunny: linear-gradient(165deg, #3a7acb 0%, #6fa9e3 55%, #f0c48c 100%);
+  --bento-blue: linear-gradient(165deg, #2a52c2 0%, #4a86de 60%, #86bdf0 100%);
+  --bento-dawn: linear-gradient(170deg, #464b88 0%, #a96a98 55%, #f0a37d 100%);
+  --bento-day: linear-gradient(170deg, #2d72c8 0%, #64a2e2 60%, #a3cdf0 100%);
+  --bento-dusk: linear-gradient(170deg, #2b285b 0%, #74498c 50%, #db7668 100%);
+  --bento-night: linear-gradient(170deg, #0b1532 0%, #1b2a55 60%, #2d3d70 100%);
+}
+
+/* The hover, measured from Stripe. A card is two layers:
+   - .bento-frame: the 1px edge (and the light that follows the cursor);
+   - .bento-inner: the sky and content, 1px inside the frame.
+   At rest both are clipped 4px (top/bottom) and 4.8px (sides) smaller
+   than their box. On hover the clip opens to the full box (grow token),
+   so the card seems to grow a few pixels towards you. The title and the
+   expand icon move with the corners, so they stay glued to them.
+   Only on devices with a real mouse: on touch there is no hover, and
+   the cards simply show at full size. */
+.bento-frame,
+.bento-inner {
+  position: absolute;
+  overflow: hidden;
+  transition: clip-path var(--motion-grow-duration) var(--motion-grow-ease);
+}
+.bento-frame {
+  inset: 0;
+  border-radius: 16px;
+  background: var(--border-strong);
+}
+.bento-inner {
+  inset: 1px;
+  border-radius: 15px;
+}
+.bento-title,
+.bento-expand {
+  transition: translate var(--motion-grow-duration) var(--motion-grow-ease);
+}
+.bento-arrow {
+  transition: translate var(--motion-nudge-duration) var(--motion-nudge-ease);
+}
+
+/* The light that follows the cursor: a soft sky-coloured circle moved
+   with transform (translate) to the mouse position, gliding there over
+   1s on the nudge curve. bento-card.tsx writes --glow-x / --glow-y. */
+.bento-glow {
+  position: absolute;
+  top: -260px;
+  left: -260px;
+  width: 520px;
+  height: 520px;
+  pointer-events: none;
+  opacity: 0;
+  translate: var(--glow-x, 50%) var(--glow-y, 50%);
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--sky-pink) 55%, transparent),
+    color-mix(in srgb, var(--sky-violet) 35%, transparent) 45%,
+    transparent
+  );
+  transition:
+    translate 1000ms var(--motion-nudge-ease),
+    opacity var(--motion-ui-slow-duration) var(--motion-ui-slow-ease);
+}
+/* Inside the card the light is much fainter than on the edge. */
+.bento-inner .bento-glow {
+  mix-blend-mode: soft-light;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-frame,
+  .bento-inner {
+    clip-path: inset(4px 4.8px round 16px);
+  }
+  .bento:hover .bento-frame,
+  .bento:hover .bento-inner,
+  .bento:focus-visible .bento-frame,
+  .bento:focus-visible .bento-inner {
+    clip-path: inset(0 round 16px);
+  }
+  .bento:is(:hover, :focus-visible) .bento-title {
+    translate: -4.8px -4px;
+  }
+  .bento:is(:hover, :focus-visible) .bento-expand {
+    translate: 4.8px -4px;
+  }
+  .bento:is(:hover, :focus-visible) .bento-arrow-out {
+    translate: 2px -2px;
+  }
+  .bento:is(:hover, :focus-visible) .bento-arrow-in {
+    translate: -2px 2px;
+  }
+  .bento:hover .bento-glow {
+    opacity: 1;
+  }
+}

@@ -16,19 +16,21 @@
 // other. If Sofia's data is missing, the part that needs it is left out:
 // never a broken number.
 //
-// Stage 6 of the Day 5 build: everything down to the feature chips is real.
-// The sections below are TEMPORARY scaffolding with the ids the header
-// links jump to, replaced in the next stages.
+// Stage 7 of the Day 5 build: everything down to the bento grid is real.
 
 import { createClient } from "@/lib/supabase/server"
 import { fetchCurrentWeather, fetchForecast } from "@/lib/openweather"
 import { fetchCitiesWeather, MARQUEE_CITIES, SOFIA } from "@/lib/landing-data"
 import { SiteHeader } from "@/components/site-header"
-import { SECTION_LINKS } from "@/components/header-shared"
 import { Hero } from "@/components/landing/hero"
 import { ProductPanel } from "@/components/landing/product-panel"
 import { CityMarquee } from "@/components/landing/city-marquee"
 import { StatementSection } from "@/components/landing/statement-section"
+import { BentoSection } from "@/components/landing/bento-section"
+
+// The bento's example favourites (Part F, item 9): fixed cities, live
+// weather, taken from the marquee data so they cost no extra requests.
+const EXAMPLE_FAVOURITES = ["София", "Пловдив", "Варна"]
 
 export default async function Home() {
   const supabase = await createClient()
@@ -59,16 +61,16 @@ export default async function Home() {
           current={sofia.ok ? sofia.data : null}
           forecast={sofiaForecast.ok ? sofiaForecast.data : null}
         />
-        {SECTION_LINKS.map((link) => (
-          <section
-            key={link.href}
-            id={link.href.slice(1)}
-            className="page-container section-y border-t border-border"
-          >
-            <p className="type-eyebrow text-muted">{link.label}</p>
-            <div className="mt-6 h-[480px] rounded-lg border border-border bg-surface" />
-          </section>
-        ))}
+        <BentoSection
+          current={sofia.ok ? sofia.data : null}
+          forecast={sofiaForecast.ok ? sofiaForecast.data : null}
+          favourites={marqueeCities.filter((city) => EXAMPLE_FAVOURITES.includes(city.name))}
+          isLoggedIn={user !== null}
+        />
+        {/* TEMPORARY until stage 8: the target of the "Как работи" link. */}
+        <section id="how-it-works" className="page-container section-y border-t border-border">
+          <div className="h-[480px] rounded-lg border border-border bg-surface" />
+        </section>
       </main>
     </>
   )
