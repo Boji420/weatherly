@@ -863,3 +863,16 @@ body {
     opacity: 1;
   }
 }
+
+/* --------------------------------------------------------------------------
+   14. Dark bands: "Как работи" and the night stats (spec B6, B7)
+   -------------------------------------------------------------------------- */
+
+/* A faint grid of dots: one tiny dot in the text colour every 22px. */
+.dot-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--on-sky) 9%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: 22px 22px;
+}

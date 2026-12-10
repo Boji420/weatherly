@@ -67,6 +67,13 @@ export const loops = {
   skyMaxMs: 40_000,
 } as const
 
+// Lenis smooth scrolling on the landing page. Each frame the page moves
+// this fraction of the way to where the wheel wants it: 0.1 = soft but
+// still responsive. Section links scroll with the same value. (The 52px
+// stop above each section comes from `scroll-padding-top` in globals.css,
+// which Lenis respects: one place for that number.)
+export const smoothScroll = { lerp: 0.1 } as const
+
 export type MotionName = keyof typeof motion
 
 // Rolling digits (NumberFlow): the clock and the counting temperatures.

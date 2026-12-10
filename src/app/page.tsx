@@ -16,7 +16,7 @@
 // other. If Sofia's data is missing, the part that needs it is left out:
 // never a broken number.
 //
-// Stage 7 of the Day 5 build: everything down to the bento grid is real.
+// Stage 8 of the Day 5 build: everything down to "Как работи" is real.
 
 import { createClient } from "@/lib/supabase/server"
 import { fetchCurrentWeather, fetchForecast } from "@/lib/openweather"
@@ -27,6 +27,8 @@ import { ProductPanel } from "@/components/landing/product-panel"
 import { CityMarquee } from "@/components/landing/city-marquee"
 import { StatementSection } from "@/components/landing/statement-section"
 import { BentoSection } from "@/components/landing/bento-section"
+import { HowItWorks } from "@/components/landing/how-it-works"
+import { SmoothScroll } from "@/components/landing/smooth-scroll"
 
 // The bento's example favourites (Part F, item 9): fixed cities, live
 // weather, taken from the marquee data so they cost no extra requests.
@@ -51,6 +53,7 @@ export default async function Home() {
   return (
     <>
       <SiteHeader variant="landing" isLoggedIn={user !== null} />
+      <SmoothScroll />
       <main className="flex-1">
         <Hero sofia={sofia.ok ? sofia.data : null} isLoggedIn={user !== null} />
         {sofia.ok && sofiaForecast.ok && (
@@ -67,10 +70,7 @@ export default async function Home() {
           favourites={marqueeCities.filter((city) => EXAMPLE_FAVOURITES.includes(city.name))}
           isLoggedIn={user !== null}
         />
-        {/* TEMPORARY until stage 8: the target of the "Как работи" link. */}
-        <section id="how-it-works" className="page-container section-y border-t border-border">
-          <div className="h-[480px] rounded-lg border border-border bg-surface" />
-        </section>
+        <HowItWorks />
       </main>
     </>
   )
