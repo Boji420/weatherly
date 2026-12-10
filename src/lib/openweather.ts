@@ -332,7 +332,7 @@ export async function fetchAirQuality(coords: Coordinates): Promise<AirQualityRe
       o3: reading.components.o3,
       no2: reading.components.no2,
       observedAt: reading.dt,
-      forecast: ahead.data.list.map((item) => ({ time: item.dt, aqi: item.main.aqi as AqiLevel })),
+      forecast: ahead.data.list.map((item) => ({ time: item.dt, aqi: item.main.aqi as AqiLevel, pm2_5: item.components.pm2_5 })),
     },
   }
 }

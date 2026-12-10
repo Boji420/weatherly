@@ -38,7 +38,7 @@ export function DetailsCard({ state, onRetry }: { state: ApiState<CurrentWeather
 
 function Row({ label, value }: { label: string; value: string | null }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-dash-line py-2 text-[14px] not-first:border-t">
+    <div className="flex items-center justify-between gap-3 border-dash-line py-1.5 text-[14px] not-first:border-t">
       <dt className="text-muted">{label}</dt>
       <dd className="font-semibold tabular-nums">
         {value ?? <span aria-hidden="true" className={`block h-4 w-12 ${skeleton}`} />}

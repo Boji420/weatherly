@@ -23,7 +23,7 @@ import { GENERIC_ERROR_MESSAGE } from "@/lib/errors"
 import { Wordmark } from "@/components/site-header"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { LogoutButton } from "@/components/logout-button"
-import { WeatherIcon } from "@/components/weather-ios/weather-icon"
+import { DashWeatherIcon } from "./dash-icons"
 
 type Props = {
   open: boolean
@@ -166,14 +166,16 @@ export function MyCities({ favorites, weather, selected, onSelect, onRemove, mes
                   }}
                   className="flex min-w-0 flex-1 items-center gap-2.5 py-2 pr-1 pl-3 text-left"
                 >
-                  <span className="size-7 shrink-0">
-                    {state.status === "loaded" && <WeatherIcon icon={state.data.icon} label="" className="size-7" />}
-                  </span>
+                  {state.status === "loaded" ? (
+                    <DashWeatherIcon icon={state.data.icon} label="" size="sm" />
+                  ) : (
+                    <span className="size-8 shrink-0" />
+                  )}
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-[14px] leading-5 font-medium">{favorite.city_name}</span>
                     <span className="truncate text-[12px] leading-4 text-muted">{countryName(country)}</span>
                   </span>
-                  <span className="shrink-0 font-mono text-[14px] tabular-nums">
+                  <span className="shrink-0 text-[14px] tabular-nums">
                     {state.status === "loaded" && degrees(state.data.tempC)}
                     {state.status === "loading" && (
                       <>

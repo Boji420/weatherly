@@ -34,7 +34,7 @@ export function CityNow({ name, country, timezoneOffset }: Props) {
       </p>
       <span aria-hidden="true" className="h-8 w-px shrink-0 bg-dash-line" />
       <p className="flex w-[11ch] shrink-0 flex-col items-end leading-tight">
-        <span className="font-mono text-[18px] tabular-nums">{time ?? "\u00a0"}</span>
+        <span className="text-[18px] font-medium tabular-nums">{time ?? "\u00a0"}</span>
         <span className="text-[12px] text-muted">{local ? dateFormat.format(local) : "\u00a0"}</span>
       </p>
     </div>

@@ -178,7 +178,7 @@ export type AirQuality = {
   o3: number
   no2: number
   observedAt: number // Unix time in seconds (UTC)
-  forecast: { time: number; aqi: AqiLevel }[] // one per hour
+  forecast: { time: number; aqi: AqiLevel; pm2_5: number }[] // one per hour
 }
 
 export type OpenWeatherAirItem = {

@@ -71,8 +71,10 @@ function removeDuplicates(results: CitySearchResult[]): CitySearchResult[] {
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams.get("q")?.trim() ?? ""
 
-  // An empty box is not a mistake, it just has nothing to find.
-  if (query === "") {
+  // An empty box is not a mistake, it just has nothing to find. Nor are
+  // one or two letters: Open-Meteo returns nothing for them, so the
+  // upstream call is skipped (the search box shows a hint for these).
+  if ([...query].length < 3) {
     return NextResponse.json([] satisfies CitySearchResult[])
   }
   if (query.length > MAX_QUERY_LENGTH) {

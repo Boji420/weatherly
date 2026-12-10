@@ -116,16 +116,16 @@ export function SidebarGlobe({ markers, active }: Props) {
       const ratio = Math.min(window.devicePixelRatio || 1, 2)
       const size = canvas.offsetWidth * ratio
       const palette = readGlobePalette(stage)
+      const look = globeLook(stage)
       globeRef.current = create(canvas, {
         width: size,
         height: size,
         devicePixelRatio: ratio,
         phi: view.current.phi,
         theta: view.current.theta,
-        dark: 1,
+        ...look,
         diffuse: 1.2,
         mapSamples: 9_000,
-        mapBrightness: 6,
         mapBaseBrightness: 0.1,
         baseColor: palette.dots,
         glowColor: palette.glow,
@@ -169,6 +169,7 @@ export function SidebarGlobe({ markers, active }: Props) {
     const id = requestAnimationFrame(() => {
       const palette = readGlobePalette(stage)
       globeRef.current?.update({
+        ...globeLook(stage),
         baseColor: palette.dots,
         glowColor: palette.glow,
         markers: toCobeMarkers(markers, active, palette),
@@ -186,6 +187,14 @@ export function SidebarGlobe({ markers, active }: Props) {
       />
     </div>
   )
+}
+
+// Light or dark globe, from the theme (review fix 2): the CSS variable
+// --sidebar-globe-dark is 1 in dark mode (navy ball, light dots) and 0 in
+// light mode (pale ball, dark dots).
+function globeLook(stage: HTMLElement) {
+  const dark = getComputedStyle(stage).getPropertyValue("--sidebar-globe-dark").trim() === "1"
+  return dark ? { dark: 1, mapBrightness: 6 } : { dark: 0, mapBrightness: 1.4 }
 }
 
 // Saved cities as markers (warm or cool), the active city bigger (added

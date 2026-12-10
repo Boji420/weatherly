@@ -22,9 +22,16 @@ const shortDateFormat = new Intl.DateTimeFormat("bg-BG", {
   timeZone: "UTC",
 })
 
+// A real minus sign (U+2212) instead of the hyphen JavaScript and Intl
+// write: "−3°", the typographic form, as wide as a digit.
+export function withMinus(text: string): string {
+  return text.replace("-", "−")
+}
+
 // "12°": no space before the degree sign, per BULGARIAN-COPY.md.
+// Math.round(-0.3) is -0, which prints as "0": no "−0°".
 export function degrees(celsius: number): string {
-  return `${Math.round(celsius)}°`
+  return withMinus(`${Math.round(celsius)}°`)
 }
 
 // "3,4°": one decimal, Bulgarian decimal comma (build spec Part F, item 8).
@@ -35,7 +42,7 @@ const temperatureOneDecimal = new Intl.NumberFormat("bg-BG", {
   signDisplay: "negative",
 })
 export function degreesOneDecimal(celsius: number): string {
-  return `${temperatureOneDecimal.format(celsius)}°`
+  return withMinus(`${temperatureOneDecimal.format(celsius)}°`)
 }
 
 // "8,2 м/с": Bulgarian decimal comma.
@@ -79,6 +86,20 @@ const hourOnlyFormat = new Intl.DateTimeFormat("bg-BG", {
 // "пт": short weekday, from Intl (never a hand-written list).
 export function weekdayShort(dateKey: string): string {
   return weekdayShortFormat.format(fromDateKey(dateKey))
+}
+
+// "20:00" in the city's local time: hour and minute only, built from
+// Intl's parts so no "ч." or other suffix can slip in.
+const clockFormat = new Intl.DateTimeFormat("bg-BG", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "UTC",
+})
+export function cityClock(unixSeconds: number, timezoneOffset: number): string {
+  const parts = clockFormat.formatToParts(new Date((unixSeconds + timezoneOffset) * 1000))
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+  return `${part("hour")}:${part("minute")}`
 }
 
 // "14": just the hour, in the city's local time (for compact strips).
@@ -126,18 +147,20 @@ export function countryName(code: string): string {
 }
 
 // Wind direction (OpenWeatherMap gives where the wind blows FROM, in
-// degrees, 0 = north) as one of eight Bulgarian compass points: a short
-// form to show and the full name for screen readers. Each point covers
+// degrees, 0 = north) as one of eight Bulgarian compass points. `from` is
+// what the cards show ("от запад"): words, never a lone letter like "З",
+// which reads as the digit 3 next to numbers (review fix 1). `long` is
+// the adjective for screen readers ("западен вятър"). Each point covers
 // 45°, centred on it (north = 337.5° to 22.5°).
 const WIND_POINTS = [
-  { short: "С", long: "северен" },
-  { short: "СИ", long: "североизточен" },
-  { short: "И", long: "източен" },
-  { short: "ЮИ", long: "югоизточен" },
-  { short: "Ю", long: "южен" },
-  { short: "ЮЗ", long: "югозападен" },
-  { short: "З", long: "западен" },
-  { short: "СЗ", long: "северозападен" },
+  { short: "С", long: "северен", from: "от север" },
+  { short: "СИ", long: "североизточен", from: "от североизток" },
+  { short: "И", long: "източен", from: "от изток" },
+  { short: "ЮИ", long: "югоизточен", from: "от югоизток" },
+  { short: "Ю", long: "южен", from: "от юг" },
+  { short: "ЮЗ", long: "югозападен", from: "от югозапад" },
+  { short: "З", long: "западен", from: "от запад" },
+  { short: "СЗ", long: "северозападен", from: "от северозапад" },
 ] as const
 export function windDirection(degreesFromNorth: number): (typeof WIND_POINTS)[number] {
   const index = Math.round((((degreesFromNorth % 360) + 360) % 360) / 45) % 8

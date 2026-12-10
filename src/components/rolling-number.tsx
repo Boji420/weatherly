@@ -38,9 +38,12 @@ export function RollingNumber({ value, suffix, countUpOnView = false, className 
         return () => observer.disconnect()
       }}
     >
+      {/* The sign is drawn by us as a real minus (U+2212); Intl would write a
+          hyphen. The digits roll on the number without its sign. */}
       <NumberFlow
         {...numberFlowTiming}
-        value={inView ? value : 0}
+        prefix={inView && value < 0 ? "−" : undefined}
+        value={inView ? Math.abs(value) : 0}
         locales="bg-BG"
         format={{ maximumFractionDigits: 0 }}
         suffix={suffix}

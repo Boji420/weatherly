@@ -10,10 +10,10 @@
 //   as an SVG disc with the lit part shaped by that phase, plus its
 //   Bulgarian name and how much of it is lit.
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import type { CurrentWeather } from "@/types/weather";
 import type { ApiState } from "@/lib/use-api";
-import { cityTime, duration } from "@/lib/format";
+import { cityClock, duration } from "@/lib/format";
 import { moonPhase, sunPosition } from "@/lib/astro";
 import {
   currentMinute,
@@ -30,7 +30,7 @@ const CX = 100;
 const HORIZON = 74;
 const RX = 86;
 const DAY_RY = 58;
-const NIGHT_RY = 18;
+const NIGHT_RY = 12;
 
 export function SunMoonCard({
   state,
@@ -55,7 +55,7 @@ export function SunMoonCard({
           // side by side from @sm (the container query SunMoon uses).
           <div className="@container">
             <span className="sr-only">Зареждане…</span>
-            <div aria-hidden="true" className="flex h-[291px] flex-col gap-6 @sm:h-[188px] @sm:flex-row">
+            <div aria-hidden="true" className="flex h-[200px] flex-col gap-6 @[22rem]:h-[100px] @[22rem]:flex-row">
               <span className={`flex-1 ${skeleton}`} />
               <span className={`size-20 shrink-0 self-center rounded-full ${skeleton}`} />
             </div>
@@ -88,41 +88,33 @@ function SunMoon({ data, nowS }: { data: CurrentWeather; nowS: number }) {
         }
     : null;
   const moon = moonPhase(new Date(nowS * 1000));
+  const arcId = `sun-arc-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
-  // Side by side when the CARD is at least 384px wide (a container query:
-  // it looks at the card, not the screen), stacked when it is narrower,
-  // e.g. half of a tablet.
+  // Compact (review fix 6): the arc with sunrise and sunset under it on
+  // the left; the moon and the day length on the right. Side by side when
+  // the CARD is at least 352px wide (a container query: it looks at the
+  // card, not the screen), stacked when it is narrower.
   return (
     <div className="@container">
-      <div className="flex flex-col gap-5 @sm:flex-row @sm:items-stretch @sm:gap-6">
+      <div className="flex flex-col gap-4 @[22rem]:flex-row @[22rem]:items-stretch @[22rem]:gap-5">
         <div className="min-w-0 flex-1">
           <svg
-            viewBox="0 0 200 96"
+            viewBox={`0 0 200 ${HORIZON + NIGHT_RY + 6}`}
             aria-hidden="true"
-            className="h-auto w-full max-w-[260px]"
+            className="h-auto w-full max-w-[220px] @[22rem]:max-w-[160px]"
           >
             <defs>
-              <linearGradient id="sun-arc" x1="0" x2="1" y1="0" y2="0">
+              <linearGradient id={arcId} x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0%" style={{ stopColor: "var(--sky-peach)" }} />
-                <stop
-                  offset="100%"
-                  style={{ stopColor: "var(--sky-violet)" }}
-                />
+                <stop offset="100%" style={{ stopColor: "var(--sky-violet)" }} />
               </linearGradient>
             </defs>
-            <line
-              x1="4"
-              y1={HORIZON}
-              x2="196"
-              y2={HORIZON}
-              stroke="var(--dash-line)"
-              strokeWidth="1.5"
-            />
+            <line x1="4" y1={HORIZON} x2="196" y2={HORIZON} stroke="var(--dash-line)" strokeWidth="1.5" />
             <path
               d={`M${CX - RX} ${HORIZON} A ${RX} ${DAY_RY} 0 0 1 ${CX + RX} ${HORIZON}`}
               fill="none"
-              stroke="url(#sun-arc)"
-              strokeWidth="2"
+              stroke={`url(#${arcId})`}
+              strokeWidth="2.5"
               strokeLinecap="round"
             />
             <path
@@ -133,56 +125,42 @@ function SunMoon({ data, nowS }: { data: CurrentWeather; nowS: number }) {
               strokeDasharray="3 4"
               opacity="0.5"
             />
-            {dot && sun?.up && (
-              <circle
-                cx={dot.x}
-                cy={dot.y}
-                r="11"
-                fill="var(--sky-peach)"
-                opacity="0.22"
-              />
-            )}
-            {dot && (
-              <circle
-                cx={dot.x}
-                cy={dot.y}
-                r="5.5"
-                fill={sun?.up ? "var(--sky-peach)" : "var(--muted)"}
-              />
-            )}
+            {dot && sun?.up && <circle cx={dot.x} cy={dot.y} r="13" fill="var(--sky-peach)" opacity="0.22" />}
+            {dot && <circle cx={dot.x} cy={dot.y} r="6.5" fill={sun?.up ? "var(--sky-peach)" : "var(--muted)"} />}
           </svg>
-          <dl className="mt-2 grid max-w-[260px] grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
-            <div>
-              <dt className="text-muted">Изгрев</dt>
-              <dd className="text-[16px] font-semibold tabular-nums">
-                {sunrise === null ? "—" : cityTime(sunrise, timezoneOffset)}
+          {/* Label and time on one line each: keeps the card short. */}
+          <dl className="mt-1.5 flex max-w-[220px] justify-between gap-3 @[22rem]:max-w-[160px]">
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[12px] leading-4 text-muted">Изгрев</dt>
+              <dd className="text-[15px] leading-5 font-semibold tabular-nums">
+                {sunrise === null ? "—" : cityClock(sunrise, timezoneOffset)}
               </dd>
             </div>
-            <div className="text-right">
-              <dt className="text-muted">Залез</dt>
-              <dd className="text-[16px] font-semibold tabular-nums">
-                {sunset === null ? "—" : cityTime(sunset, timezoneOffset)}
+            <div className="flex items-baseline gap-1.5">
+              <dt className="text-[12px] leading-4 text-muted">Залез</dt>
+              <dd className="text-[15px] leading-5 font-semibold tabular-nums">
+                {sunset === null ? "—" : cityClock(sunset, timezoneOffset)}
               </dd>
             </div>
-            {sun && (
-              <div className="col-span-2 flex justify-between gap-2 border-t border-dash-line pt-1.5">
-                <dt className="text-muted">Продължителност на деня</dt>
-                <dd className="whitespace-nowrap tabular-nums">
-                  {duration(sun.dayLengthS)}
-                </dd>
-              </div>
-            )}
           </dl>
         </div>
 
-        <div className="flex items-center gap-4 border-dash-line max-@sm:border-t max-@sm:pt-4 @sm:border-l @sm:pl-6">
-          <MoonDisc cycle={moon.cycle} />
-          <div>
-            <p className="text-[15px] leading-5 font-semibold">{moon.name}</p>
-            <p className="mt-0.5 text-[13px] text-muted">
-              Осветена {Math.round(moon.illumination * 100)}%
-            </p>
+        <div className="flex flex-col justify-center gap-3 border-dash-line max-@[22rem]:border-t max-@[22rem]:pt-4 @[22rem]:border-l @[22rem]:pl-5">
+          <div className="flex items-center gap-3">
+            <MoonDisc cycle={moon.cycle} />
+            <div>
+              <p className="text-[14px] leading-5 font-semibold">{moon.name}</p>
+              <p className="text-[12px] leading-4 text-muted tabular-nums">
+                Осветена {Math.round(moon.illumination * 100)}%
+              </p>
+            </div>
           </div>
+          {sun && (
+            <dl className="border-t border-dash-line pt-2">
+              <dt className="text-[12px] leading-4 text-muted">Продължителност на деня</dt>
+              <dd className="text-[14px] leading-5 font-medium whitespace-nowrap tabular-nums">{duration(sun.dayLengthS)}</dd>
+            </dl>
+          )}
         </div>
       </div>
     </div>
@@ -206,15 +184,12 @@ function MoonDisc({ cycle }: { cycle: number }) {
   const terminatorSweep = waxing === gibbous ? 1 : 0;
   const lit = `M${c} ${c - r} A ${r} ${r} 0 0 ${edgeSweep} ${c} ${c + r} A ${rx} ${r} 0 0 ${terminatorSweep} ${c} ${c - r} Z`;
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className="size-16 shrink-0">
-      <circle
-        cx={c}
-        cy={c}
-        r={r}
-        fill="var(--dash-raised)"
-        stroke="var(--dash-line)"
-      />
-      <path d={lit} fill="var(--moon-lit)" />
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="size-12 shrink-0 overflow-visible">
+      {/* The dark part of the moon is a deep navy disc in both themes, so
+          the lit shape (even a 2% sliver) is bright against it (review
+          fix 8); a faint glow follows the lit shape. */}
+      <circle cx={c} cy={c} r={r} fill="var(--moon-dark)" />
+      <path d={lit} fill="var(--moon-lit)" className="moon-lit" />
     </svg>
   );
 }

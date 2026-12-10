@@ -15,18 +15,20 @@
 // - City switch: the text fades in again (keyed by city) while the
 //   temperature rolls from the old number to the new one.
 
-import { useId, type ReactNode } from "react"
+import { useId, type CSSProperties, type ReactNode } from "react"
 import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
 import type { ApiState } from "@/lib/use-api"
-import { skyFor } from "@/lib/sky"
+import { skyFor, type PaintFamily } from "@/lib/sky"
 import { countryName, degrees, pressure, windDirection, windSpeed } from "@/lib/format"
+import { seededRandom } from "@/lib/seeded-random"
 import { forecastSentence } from "@/lib/summary"
 import { PaintedSky } from "@/components/landing/painted-sky"
-import { RollingTemperature } from "@/components/weather-ios/rolling-temperature"
+import { RollingNumber } from "@/components/rolling-number"
 import { WeatherIcon } from "@/components/weather-ios/weather-icon"
 import { SectionError } from "@/components/section-error"
 import { WeatherParticles } from "./weather-particles"
 import { cardPlacement } from "./dash-card"
+import { WindArrow } from "./dash-icons"
 
 type Props = {
   city: CitySearchResult
@@ -66,9 +68,10 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
         <div aria-hidden="true" className="absolute inset-0" style={{ backgroundImage: "var(--ios-sky-neutral)" }} />
       )}
       {particles && <WeatherParticles kind={particles} />}
-      <div aria-hidden="true" className="current-wash absolute inset-0" />
+      <div aria-hidden="true" data-time={sky ? (sky.isNight ? "night" : "day") : undefined} className="current-wash absolute inset-0" />
+      {sky?.isNight && <NightStars paint={sky.paint} />}
 
-      <div key={`${city.lat},${city.lon}`} className="current-swap relative flex flex-1 flex-col p-5 sm:p-6">
+      <div key={`${city.lat},${city.lon}`} className="current-swap relative flex flex-1 flex-col p-5 @container">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 id={headingId} className="flex items-center gap-1.5 text-[22px] leading-7 font-semibold">
@@ -87,14 +90,19 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
         ) : (
           <>
             <div className="mt-4 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                {/* Fixed height: nothing below moves when the number lands. */}
+              {/* The text never shrinks; the icon gives way instead when a
+                  long temperature ("−12°C") needs the room. */}
+              <div className="shrink-0">
+                {/* Fixed height: nothing below moves when the number lands.
+                    Weight 400, "°C" set small and raised (review fix 5). */}
                 <div className="flex h-[96px] items-center sm:h-[112px]">
                   {heldTempC !== null && (
-                    <RollingTemperature
-                      valueC={heldTempC}
-                      className={`text-[88px] leading-none font-extralight tracking-[-0.04em] transition-opacity motion-ui-slow sm:text-[104px] xl:text-[88px] min-[1440px]:text-[104px] ${data ? "" : "opacity-0"}`}
-                    />
+                    <span
+                      className={`flex items-start text-[88px] leading-none font-normal tracking-[-0.04em] tabular-nums transition-opacity motion-ui-slow sm:text-[104px] xl:text-[84px] min-[1440px]:text-[100px] ${data ? "" : "opacity-0"}`}
+                    >
+                      <RollingNumber value={Math.round(heldTempC)} />
+                      <span className="mt-[0.2em] ml-1 text-[0.32em] leading-none font-normal tracking-normal">°C</span>
+                    </span>
                   )}
                   {!data && (
                     <>
@@ -107,8 +115,17 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
                   {data ? `Усеща се като ${degrees(data.feelsLikeC)}` : <span aria-hidden="true" className={`block h-4 w-32 ${skeleton}`} />}
                 </p>
               </div>
-              <div className="size-[104px] shrink-0 sm:size-[132px] xl:size-[88px] min-[1440px]:size-[120px]">
-                {data && <WeatherIcon icon={data.icon} label="" animated className="size-full" />}
+              {/* About twice the old size (review fix 5), as wide as the card
+                  allows (cqw = 1% of the card's content width). The negative
+                  margins let it spill into the padding instead of pushing the
+                  temperature; a soft glow sits behind it. */}
+              <div className="relative -my-6 -mr-5 aspect-square w-[min(56cqw,240px)] min-w-16 shrink xl:w-[min(54cqw,200px)]">
+                {data && (
+                  <>
+                    <span aria-hidden="true" data-time={sky?.isNight ? "night" : "day"} className="current-glow absolute inset-[6%] rounded-full" />
+                    <WeatherIcon icon={data.icon} label="" animated className="relative size-full" />
+                  </>
+                )}
               </div>
             </div>
 
@@ -130,21 +147,24 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
                 "Влажност" is the longest label, the wind the longest value. */}
             <dl className="current-strip mt-auto grid grid-cols-[auto_auto_auto] divide-x divide-on-sky/20 rounded-md">
               <Reading label="Влажност" value={data ? `${data.humidity}%` : null} />
+              {/* Direction in words with an arrow, on its own line: never a
+                  lone letter like "З" next to numbers (review fix 1). */}
               <Reading
                 label="Вятър"
                 value={
-                  data
-                    ? data.windDeg === null
-                      ? windSpeed(data.windMs)
-                      : (
-                          <>
-                            {windSpeed(data.windMs)}{" "}
-                            <abbr title={`${windDirection(data.windDeg).long} вятър`} className="no-underline">
-                              {windDirection(data.windDeg).short}
-                            </abbr>
-                          </>
-                        )
-                    : null
+                  data ? (
+                    <span className="flex items-center gap-1">
+                      {windSpeed(data.windMs)}
+                      {data.windDeg !== null && <WindArrow fromDegrees={data.windDeg} className="size-3.5" />}
+                    </span>
+                  ) : null
+                }
+                extra={
+                  data && data.windDeg !== null ? (
+                    <span className="mt-0.5 block text-[11px] leading-4 whitespace-nowrap text-on-sky-muted">
+                      {windDirection(data.windDeg).from}
+                    </span>
+                  ) : null
                 }
               />
               <Reading label="Налягане" value={data ? (data.pressureHpa === null ? "—" : pressure(data.pressureHpa)) : null} />
@@ -156,13 +176,53 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
   )
 }
 
-function Reading({ label, value }: { label: string; value: ReactNode | null }) {
+function Reading({ label, value, extra }: { label: string; value: ReactNode | null; extra?: ReactNode }) {
   return (
-    <div className="min-w-0 px-3 py-3 first:pl-4 sm:px-4 xl:px-2.5 xl:first:pl-3 min-[1440px]:px-4 min-[1440px]:first:pl-4">
+    <div className="min-w-0 px-3 py-3 first:pl-4 sm:px-4 xl:px-2 xl:first:pl-3 min-[1440px]:px-4 min-[1440px]:first:pl-4">
       <dt className="text-[12px] leading-4 text-on-sky-muted">{label}</dt>
-      <dd className="mt-1 truncate text-[15px] leading-5 font-medium xl:text-[14px] min-[1440px]:text-[15px]">
-        {value ?? <span aria-hidden="true" className={`block h-4 w-14 ${skeleton}`} />}
+      <dd className="mt-1 text-[15px] leading-5 font-medium tabular-nums xl:text-[14px] min-[1440px]:text-[15px]">
+        <span className="block truncate">{value ?? <span aria-hidden="true" className={`block h-4 w-14 ${skeleton}`} />}</span>
+        {extra}
       </dd>
+    </div>
+  )
+}
+
+// Night only (review fix 5): small stars over the painting, each
+// twinkling on its own slow loop (opacity only; still under reduced
+// motion). Fewer and fainter the cloudier the sky. Fixed seed, so the
+// server and the browser draw the same sky.
+const STAR_STRENGTH: Record<PaintFamily, number> = { clear: 1, cloudy: 0.6, snow: 0.45, fog: 0.3, rain: 0.25, storm: 0.2 }
+const STARS = (() => {
+  const random = seededRandom(11)
+  return Array.from({ length: 34 }, () => ({
+    left: random() * 100,
+    top: random() * 58, // the upper sky only, above the hills
+    size: random() < 0.78 ? 1 : 2,
+    duration: 3 + random() * 4,
+    delay: random() * -7,
+  }))
+})()
+
+function NightStars({ paint }: { paint: PaintFamily }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ opacity: STAR_STRENGTH[paint] }}>
+      {STARS.map((star, index) => (
+        <span
+          key={index}
+          className="star absolute rounded-pill bg-on-sky"
+          style={
+            {
+              left: `${star.left}%`,
+              top: `${star.top}%`,
+              width: star.size,
+              height: star.size,
+              "--twinkle-duration": `${star.duration}s`,
+              "--twinkle-delay": `${star.delay}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
     </div>
   )
 }

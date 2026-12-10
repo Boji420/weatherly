@@ -10,10 +10,9 @@ import type { CurrentWeather, ForecastResponse } from "@/types/weather"
 import type { ApiState } from "@/lib/use-api"
 import { cityToday, degrees, percent, shortDate, weekdayShort } from "@/lib/format"
 import { SectionError } from "@/components/section-error"
-import { WeatherIcon } from "@/components/weather-ios/weather-icon"
 import { RangeBar } from "@/components/weather-ios/daily-glass"
 import { DashCard } from "./dash-card"
-import { DropIcon } from "./dash-icons"
+import { DashWeatherIcon, DropIcon } from "./dash-icons"
 
 const DAYS = 5
 const skeleton = "rounded-md bg-dash-raised motion-safe:animate-pulse"
@@ -68,7 +67,7 @@ function DailyList({ forecast, nowTempC }: { forecast: ForecastResponse; nowTemp
               {isToday ? "Днес" : weekdayShort(day.date)}
               <span className="text-[11px] font-normal text-muted">{shortDate(day.date)}</span>
             </span>
-            <WeatherIcon icon={day.icon} label={day.condition} className="size-7 shrink-0" />
+            <DashWeatherIcon icon={day.icon} label={day.condition} size="sm" />
             <span className="w-8 shrink-0 text-right text-muted tabular-nums">{degrees(low)}</span>
             <RangeBar start={start} width={Math.max(position(high) - start, 0.04)} dot={nowHere === null ? null : position(nowHere)} />
             <span className="w-8 shrink-0 font-medium tabular-nums">{degrees(high)}</span>

@@ -27,6 +27,7 @@ type SearchResult =
 // What the dropdown shows. Exactly one at a time.
 type View =
   | { status: "idle" }
+  | { status: "too-short" }
   | { status: "searching" }
   | { status: "no-results" }
   | { status: "error"; message: string }
@@ -38,6 +39,8 @@ export function formatCity(city: CitySearchResult): string {
 
 type Props = { onSelect: (city: CitySearchResult) => void }
 
+const MIN_LETTERS = 3
+
 export function CitySearch({ onSelect }: Props) {
   const [query, setQuery] = useState("")
   const [result, setResult] = useState<SearchResult | null>(null)
@@ -48,10 +51,14 @@ export function CitySearch({ onSelect }: Props) {
   const listId = useId()
   const optionId = (i: number) => `${listId}-option-${i}`
   const trimmed = query.trim()
+  // Open-Meteo finds nothing for one or two letters, so below three we do
+  // not ask it at all and show a hint instead of "no results" (review
+  // fix 9). Counted as characters, so Cyrillic counts right.
+  const tooShort = trimmed !== "" && [...trimmed].length < MIN_LETTERS
 
   // --- Fetching, debounced ---------------------------------------------------
   useEffect(() => {
-    if (trimmed === "") return
+    if (trimmed === "" || [...trimmed].length < MIN_LETTERS) return
 
     const controller = new AbortController()
     const timer = setTimeout(async () => {
@@ -86,6 +93,7 @@ export function CitySearch({ onSelect }: Props) {
   // --- Work out what to show --------------------------------------------------
   let view: View
   if (trimmed === "") view = { status: "idle" }
+  else if (tooShort) view = { status: "too-short" }
   else if (result === null || result.query !== trimmed) view = { status: "searching" }
   else if (result.status === "error") view = { status: "error", message: result.message }
   else if (result.cities.length === 0) view = { status: "no-results" }
@@ -214,6 +222,7 @@ export function CitySearch({ onSelect }: Props) {
               {view.status === "searching" && (
                 <span className="text-muted">Зареждане…</span>
               )}
+              {view.status === "too-short" && <span className="text-muted">Въведете поне 3 букви</span>}
               {view.status === "no-results" && <span>Няма намерени резултати</span>}
               {view.status === "error" && (
                 <div className="flex items-center justify-between gap-3">

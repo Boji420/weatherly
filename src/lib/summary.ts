@@ -18,6 +18,7 @@
 //    "Без валежи през следващите 24 часа."
 
 import type { CurrentWeather, HourlyBlock } from "@/types/weather"
+import { withMinus } from "./format"
 
 const RAIN_FROM = 0.3
 const DRY_BELOW = 0.1
@@ -63,7 +64,7 @@ export function forecastSentence(
     const tonight = nextSunrise === null ? [] : next24h.filter((slot) => slot.time < nextSunrise)
     if (tonight.length > 0) {
       const lowest = Math.round(Math.min(...tonight.map((slot) => slot.tempC)))
-      if (lowest < Math.round(current.tempC)) return `Ясно тази нощ, температурата пада до ${lowest}°C.`
+      if (lowest < Math.round(current.tempC)) return `Ясно тази нощ, температурата пада до ${withMinus(String(lowest))}°C.`
     }
   }
 
