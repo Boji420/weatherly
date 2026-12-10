@@ -4,12 +4,14 @@
 // sentence: we never invent one. The wording is from BULGARIAN-COPY.md
 // ("Табло v2", "Изречения").
 //
-// 1. Rain in the next 24 hours (a 3-hour slot of rain or thunder with at
-//    least a 30% chance): "Дъжд около 15:00, до 80% вероятност."
+// 1. Rain or snow in the next 24 hours (a 3-hour slot of rain, thunder or
+//    snow with at least a 30% chance). Whichever comes FIRST decides the
+//    word: "Дъжд около 15:00, до 80% вероятност." or
+//    "Сняг около 03:00, до 60% вероятност."
 //    The time is the first such slot still ahead (a slot that has already
 //    started is skipped: "around 10:00" at 10:40 would read as the past),
 //    in the city's own clock; the percentage is the highest chance among
-//    those slots.
+//    the slots of that same kind.
 // 2. A clear night that will get colder before sunrise:
 //    "Ясно тази нощ, температурата пада до -3°C."
 // 3. Every slot in the next 24 hours under a 10% chance of rain or snow:
@@ -19,8 +21,10 @@ import type { CurrentWeather, HourlyBlock } from "@/types/weather"
 
 const RAIN_FROM = 0.3
 const DRY_BELOW = 0.1
-// Rain, showers and thunderstorms (OpenWeatherMap icon groups 09, 10, 11).
+// Rain, showers and thunderstorms (OpenWeatherMap icon groups 09, 10, 11);
+// snow is group 13.
 const RAIN_GROUPS = ["09", "10", "11"]
+const SNOW_GROUPS = ["13"]
 
 // "15:00" in the city's own clock.
 function hhmm(unixSeconds: number, timezoneOffset: number): string {
@@ -34,13 +38,17 @@ export function forecastSentence(
 ): string | null {
   if (next24h.length === 0) return null
 
-  const rainy = next24h.filter(
-    (slot) => slot.time > current.observedAt && RAIN_GROUPS.includes(slot.icon.slice(0, 2)) && slot.pop >= RAIN_FROM,
-  )
-  const firstRain = rainy[0]
-  if (firstRain) {
-    const highest = Math.max(...rainy.map((slot) => slot.pop))
-    return `Дъжд около ${hhmm(firstRain.time, timezoneOffset)}, до ${Math.round(highest * 100)}% вероятност.`
+  const wet = (groups: string[]) =>
+    next24h.filter((slot) => slot.time > current.observedAt && groups.includes(slot.icon.slice(0, 2)) && slot.pop >= RAIN_FROM)
+  const rainy = wet(RAIN_GROUPS)
+  const snowy = wet(SNOW_GROUPS)
+  // Whichever starts first; on a tie, rain (the more common case).
+  const snowFirst = snowy.length > 0 && (rainy.length === 0 || snowy[0].time < rainy[0].time)
+  const slots = snowFirst ? snowy : rainy
+  if (slots.length > 0) {
+    const highest = Math.max(...slots.map((slot) => slot.pop))
+    const word = snowFirst ? "Сняг" : "Дъжд"
+    return `${word} около ${hhmm(slots[0].time, timezoneOffset)}, до ${Math.round(highest * 100)}% вероятност.`
   }
 
   if (current.icon === "01n") {
