@@ -20,7 +20,6 @@ import type { SavedFavorite } from "@/types/database"
 import { removeFavorite } from "@/app/dashboard/actions"
 import { useApi } from "@/lib/use-api"
 import { useFavoriteWeather } from "@/lib/use-favorite-weather"
-import { countryName } from "@/lib/format"
 import { CitySearch } from "@/components/city-search"
 import { SaveFavoriteButton } from "@/components/save-favorite-button"
 import { WeatherMap } from "@/components/weather-map"
@@ -28,6 +27,7 @@ import { Sidebar } from "@/components/dashboard/sidebar"
 import { TopBar } from "@/components/dashboard/top-bar"
 import { CityChips } from "@/components/dashboard/city-chips"
 import { SidebarGlobe } from "@/components/dashboard/sidebar-globe"
+import { CityNow } from "@/components/dashboard/city-now"
 import { CurrentCard } from "@/components/dashboard/current-card"
 import { HourlyCard } from "@/components/dashboard/hourly-card"
 import { DailyCard } from "@/components/dashboard/daily-card"
@@ -131,10 +131,11 @@ export function WeatherDashboard({ favorites, email }: Props) {
         <TopBar
           search={<CitySearch onSelect={setCity} />}
           place={
-            <p className="truncate text-[15px] font-medium">
-              {city.name}
-              {city.country && <span className="text-muted">, {countryName(city.country)}</span>}
-            </p>
+            <CityNow
+              name={city.name}
+              country={city.country}
+              timezoneOffset={current.state.status === "loaded" ? current.state.data.timezoneOffset : null}
+            />
           }
           menuOpen={menuOpen}
           onOpenMenu={() => setMenuOpen(true)}

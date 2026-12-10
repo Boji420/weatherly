@@ -134,9 +134,9 @@ export function CitySearch({ onSelect }: Props) {
   // --- Render ----------------------------------------------------------------
   return (
     <div className="relative w-full">
-      {/* Glass search field on the sky (stage 12, spec dashboard item 9).
-          The label is kept for screen readers; sighted visitors read the
-          same words as the placeholder, next to a magnifier. */}
+      {/* The top bar's search pill (dashboard v2, spec J4): wide, rounded,
+          magnifier on the left. The label is kept for screen readers;
+          sighted visitors read the placeholder next to the magnifier. */}
       <label htmlFor={`${listId}-input`} className="sr-only">
         Търсене на градове
       </label>
@@ -173,8 +173,8 @@ export function CitySearch({ onSelect }: Props) {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        placeholder="Търсене на градове"
-        className="glass h-12 w-full rounded-xl pr-4 pl-11 text-base text-foreground placeholder:text-muted focus:border-accent"
+        placeholder="Търсете град…"
+        className="h-11 w-full rounded-pill border border-dash-line bg-dash-card pr-4 pl-11 text-base text-foreground shadow-dash placeholder:text-muted focus:border-accent"
       />
 
       {showDropdown && (
