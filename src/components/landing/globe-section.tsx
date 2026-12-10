@@ -93,8 +93,10 @@ export function GlobeSection({ cities }: { cities: CityWeather[] }) {
   return (
     <section className="relative isolate overflow-hidden bg-night text-on-sky dark:bg-surface">
       <StarField />
-      {/* No top padding: this band continues the "Как работи" band above. */}
-      <div className="page-container section-y pt-0! pb-0!">
+      {/* Dark mode: no top padding, this band continues the "Как работи"
+          band above (same colour). Light mode: the only navy band on the
+          page, so it gets its full top padding. */}
+      <div className="page-container section-y pb-0! dark:pt-0!">
         <Reveal className="text-center">
           <h2 className="type-h2 font-medium! tracking-[-0.025em] text-balance">Времето за цялата Земя.</h2>
           <p className="mt-4 type-lead text-on-sky/70">Търсете всеки град — от София до Сидни.</p>

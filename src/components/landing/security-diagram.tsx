@@ -160,7 +160,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
             pathLength={1}
             strokeDasharray="1 1"
             fill="none"
-            style={{ stroke: "var(--on-sky)" }}
+            style={{ stroke: "var(--foreground)" }}
             strokeOpacity="0.35"
             strokeWidth="1.5"
           />
@@ -168,7 +168,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
             data-arrow
             d={chevron(edge.arrow)}
             fill="none"
-            style={{ stroke: "var(--on-sky)" }}
+            style={{ stroke: "var(--foreground)" }}
             strokeOpacity="0.55"
             strokeWidth="1.5"
             strokeLinecap="round"
@@ -198,7 +198,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
             width={box.w}
             height={box.h}
             rx="10"
-            style={{ fill: "var(--on-sky)", stroke: box.key ? "var(--accent)" : "var(--on-sky)" }}
+            style={{ fill: "var(--foreground)", stroke: box.key ? "var(--accent)" : "var(--foreground)" }}
             fillOpacity="0.06"
             strokeOpacity={box.key ? 1 : 0.12}
             strokeWidth={box.key ? 1.5 : 1}
@@ -209,12 +209,12 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
             textAnchor="middle"
             fontSize="14"
             fontWeight="600"
-            style={{ fill: "var(--on-sky)" }}
+            style={{ fill: "var(--foreground)" }}
           >
             {box.title}
           </text>
           {box.sub && (
-            <g style={{ fill: "var(--on-sky)" }} fillOpacity="0.6">
+            <g style={{ fill: "var(--foreground)" }} fillOpacity="0.6">
               {box.key && <Lock x={box.x + box.w / 2 - 38} y={box.y + box.h / 2 + 7} />}
               <text x={box.x + box.w / 2 + (box.key ? 8 : 0)} y={box.y + box.h / 2 + 18} textAnchor="middle" fontSize="13">
                 {box.sub}
@@ -232,7 +232,7 @@ function Lock({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect x="0" y="5" width="11" height="8" rx="1.5" />
-      <path d="M2.5 5V3.5a3 3 0 0 1 6 0V5" fill="none" style={{ stroke: "var(--on-sky)" }} strokeOpacity="0.6" strokeWidth="1.4" />
+      <path d="M2.5 5V3.5a3 3 0 0 1 6 0V5" fill="none" style={{ stroke: "var(--foreground)" }} strokeOpacity="0.6" strokeWidth="1.4" />
     </g>
   )
 }

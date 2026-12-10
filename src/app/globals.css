@@ -871,13 +871,13 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   14. Dark bands: "Как работи" and the globe (spec B6, H1)
+   14. "Как работи" (B6) and the globe's night sky (H1)
    -------------------------------------------------------------------------- */
 
 /* A faint grid of dots: one tiny dot in the text colour every 22px. */
 .dot-grid {
   background-image: radial-gradient(
-    color-mix(in srgb, var(--on-sky) 9%, transparent) 1px,
+    color-mix(in srgb, var(--foreground) 9%, transparent) 1px,
     transparent 1.5px
   );
   background-size: 22px 22px;

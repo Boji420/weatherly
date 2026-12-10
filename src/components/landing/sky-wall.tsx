@@ -35,11 +35,11 @@ export function SkyWall({ cities, forecasts, isLoggedIn }: SkyWallProps) {
   }))
 
   return (
-    <section className="relative isolate overflow-x-clip bg-night text-on-sky dark:bg-background sm:flex sm:h-svh sm:max-h-[900px] sm:min-h-[760px] sm:flex-col sm:justify-center">
+    <section className="relative isolate overflow-x-clip bg-background text-foreground sm:flex sm:h-svh sm:max-h-[900px] sm:min-h-[760px] sm:flex-col sm:justify-center">
       <div className="page-container pt-20 text-center sm:pt-0">
         <Reveal>
           <h2 className="type-display font-medium! text-balance">Един дизайн. Всяко небе.</h2>
-          <p className="mt-4 type-small text-on-sky/60">Всяка карта е живо време в този момент.</p>
+          <p className="mt-4 type-small text-muted">Всяка карта е живо време в този момент.</p>
         </Reveal>
       </div>
       <SkyWallStrip cards={cards} href={isLoggedIn ? "/dashboard" : "/signup"} />
