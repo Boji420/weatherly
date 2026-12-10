@@ -16,6 +16,7 @@
 //
 // This part runs on the server; only GlobeCanvas runs in the browser.
 
+import type { ReactNode } from "react"
 import type { CityWeather } from "@/lib/landing-data"
 import { degrees } from "@/lib/format"
 import { Reveal } from "@/components/reveal"
@@ -75,7 +76,10 @@ const GRID_CORNERS = ["left-0", "left-1/3", "left-2/3", "left-full"].flatMap((x)
   `${x} -bottom-[3.5px] -translate-x-1/2`,
 ])
 
-export function GlobeSection({ cities }: { cities: CityWeather[] }) {
+// The globe and its labels and callouts, once the cities' weather is here
+// (streamed in, landing-streams.tsx). Until then the globe window is
+// already there, empty, at its full height.
+export function GlobeFromData({ cities }: { cities: CityWeather[] }) {
   const markers: GlobeMarker[] = cities.map(({ name, weather }) => ({
     name,
     lat: weather.lat,
@@ -88,7 +92,15 @@ export function GlobeSection({ cities }: { cities: CityWeather[] }) {
       ? [{ id, name, lat: weather.lat, lon: weather.lon, tempLabel: degrees(weather.tempC), icon: weather.icon }]
       : []
   })
+  return (
+    <>
+      <GlobeCanvas markers={markers} labels={labels} />
+      <GlobeOverlay />
+    </>
+  )
+}
 
+export function GlobeSection({ globe }: { globe: ReactNode }) {
   return (
     <section className="relative isolate overflow-hidden bg-night text-on-sky dark:bg-surface">
       <StarField />
@@ -104,8 +116,7 @@ export function GlobeSection({ cities }: { cities: CityWeather[] }) {
         {/* The globe window: the canvas is taller than this box, so only
             its top part shows (Cloudflare's crop). */}
         <div className="relative mt-10 h-[300px] overflow-hidden sm:mt-14 sm:h-[715px]">
-          <GlobeCanvas markers={markers} labels={labels} />
-          <GlobeOverlay />
+          {globe}
         </div>
 
         <ul className="relative z-10 grid border-y border-on-sky/12.5 md:grid-cols-3">

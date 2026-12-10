@@ -4,9 +4,11 @@
 //
 // "В София е 14:32:07 и 3,4°. Последно измерване: преди 12 мин."
 // The clock ticks every second; the minutes count from the time the
-// reading was actually taken (Part F, item 7). If Sofia's weather could
-// not be fetched, the line is left out.
+// reading was actually taken (Part F, item 7). The line streams in like
+// the hero's (landing-streams.tsx), in a space reserved from the start;
+// if Sofia's weather fails or is too slow, it stays empty.
 
+import type { ReactNode } from "react"
 import type { CurrentWeather } from "@/types/weather"
 import { degreesOneDecimal } from "@/lib/format"
 import { Reveal } from "@/components/reveal"
@@ -15,11 +17,11 @@ import { MinutesAgo } from "./minutes-ago"
 import { SofiaClock } from "./sofia-clock"
 
 type FinalCtaProps = {
-  sofia: CurrentWeather | null
+  liveLine: ReactNode
   isLoggedIn: boolean
 }
 
-export function FinalCta({ sofia, isLoggedIn }: FinalCtaProps) {
+export function FinalCta({ liveLine, isLoggedIn }: FinalCtaProps) {
   return (
     <section className="page-container section-y flex flex-col items-center border-t border-border text-center">
       <Reveal>
@@ -36,19 +38,27 @@ export function FinalCta({ sofia, isLoggedIn }: FinalCtaProps) {
         <CtaButtons isLoggedIn={isLoggedIn} />
       </div>
 
-      {sofia && (
-        <p className="mt-8 max-w-[560px] font-mono text-[14px] text-balance text-muted">
-          В София е{" "}
-          <span className="text-foreground">
-            <SofiaClock />
-          </span>{" "}
-          и <span className="text-foreground">{degreesOneDecimal(sofia.tempC)}</span>. Последно измерване: преди{" "}
-          <span className="text-foreground">
-            <MinutesAgo observedAt={sofia.observedAt} />
-          </span>{" "}
-          мин.
-        </p>
-      )}
+      {/* Two lines reserved on phones (it wraps there), one from 640px. */}
+      <p className="mt-8 min-h-[2lh] max-w-[560px] font-mono text-[14px] text-balance text-muted sm:min-h-lh">
+        {liveLine}
+      </p>
     </section>
+  )
+}
+
+// The line's words, once Sofia's reading is here.
+export function CtaLiveLine({ sofia }: { sofia: CurrentWeather }) {
+  return (
+    <>
+      В София е{" "}
+      <span className="text-foreground">
+        <SofiaClock />
+      </span>{" "}
+      и <span className="text-foreground">{degreesOneDecimal(sofia.tempC)}</span>. Последно измерване: преди{" "}
+      <span className="text-foreground">
+        <MinutesAgo observedAt={sofia.observedAt} />
+      </span>{" "}
+      мин.
+    </>
   )
 }

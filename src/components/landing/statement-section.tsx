@@ -3,18 +3,12 @@
 // rows that were under the curve are gone: the orbit section's three
 // columns, spec G1, say the same thing.)
 
-import type { CurrentWeather, ForecastResponse } from "@/types/weather"
+import type { ReactNode } from "react"
 import { Reveal } from "@/components/reveal"
-import { TemperatureCurve } from "./temperature-curve"
 
-type StatementSectionProps = {
-  // Null when Sofia's data could not be fetched: the curve is left out,
-  // the statement still shows.
-  current: CurrentWeather | null
-  forecast: ForecastResponse | null
-}
-
-export function StatementSection({ current, forecast }: StatementSectionProps) {
+// `curve`: Sofia's 24-hour curve, streamed in (landing-streams.tsx). The
+// statement itself is sent at once.
+export function StatementSection({ curve }: { curve: ReactNode }) {
   return (
     <section className="page-container section-y">
       <Reveal>
@@ -25,11 +19,7 @@ export function StatementSection({ current, forecast }: StatementSectionProps) {
         </h2>
       </Reveal>
 
-      {current && forecast && (
-        <div className="mt-14 sm:mt-20">
-          <TemperatureCurve current={current} forecast={forecast} />
-        </div>
-      )}
+      {curve}
     </section>
   )
 }

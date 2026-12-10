@@ -196,3 +196,17 @@ function SearchIcon() {
     </svg>
   )
 }
+
+// Shown while Sofia's data is on its way: the panel's empty frame, the
+// same size as the real one, so the page below doesn't move when it
+// arrives. If Sofia's data failed or took longer than 4 s, the same frame
+// stays and says so in words (`message`): never a made-up number.
+export function ProductPanelPlaceholder({ message }: { message?: string }) {
+  return (
+    <section aria-hidden={message ? undefined : true} className="page-container pb-24 sm:pb-32">
+      <div className="flex aspect-[4/5] items-center justify-center rounded-md bg-surface p-6 text-center text-[14px] text-muted sm:aspect-[16/9]">
+        {message && <p role="status">{message}</p>}
+      </div>
+    </section>
+  )
+}

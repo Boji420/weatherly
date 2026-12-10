@@ -14,6 +14,7 @@
 // OpenWeatherMap's lang=bg would return.
 
 import "server-only"
+import { cache } from "react"
 import { fetchCurrentWeather, fetchForecast, type Coordinates, type Result } from "@/lib/openweather"
 import { cityToday } from "@/lib/format"
 import type { CurrentWeather, ForecastResponse } from "@/types/weather"
@@ -48,7 +49,7 @@ const CITY_TIMEOUT_MS = 4_000
 // One city's request, or null if it took longer than CITY_TIMEOUT_MS.
 // (The request itself carries on in the background and fills the cache
 // for the next visitor; we just stop waiting for it.)
-async function withinTimeLimit<T>(work: Promise<T>, label: string): Promise<T | null> {
+export async function withinTimeLimit<T>(work: Promise<T>, label: string): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<null>((resolve) => {
     timer = setTimeout(() => {
@@ -115,3 +116,33 @@ export function todayRange(
   if (!today) return null
   return { highC: Math.max(weather.tempC, today.maxC), lowC: Math.min(weather.tempC, today.minC) }
 }
+
+// --- What the landing page loads -------------------------------------------
+// Each section that shows weather asks for it itself (landing-streams.tsx)
+// and is streamed in when it arrives. React's cache() makes each of these
+// run ONCE per page view, however many sections ask: the hero and the
+// final CTA share one Sofia request, the five 12-city sections share one
+// set of city requests.
+
+// Sofia's reading and forecast, each with the 4 s limit. null = failed or
+// too slow: the parts that need it are left out, never shown with a
+// made-up number.
+export const loadSofia = cache(async () => {
+  const [current, forecast] = await Promise.allSettled([
+    withinTimeLimit(fetchCurrentWeather(SOFIA), "София weather"),
+    withinTimeLimit(fetchForecast(SOFIA), "София forecast"),
+  ])
+  return {
+    current: current.status === "fulfilled" && current.value?.ok ? current.value.data : null,
+    forecast: forecast.status === "fulfilled" && forecast.value?.ok ? forecast.value.data : null,
+  }
+})
+
+// The 12 marquee cities: current weather and forecasts.
+export const loadCities = cache(async () => {
+  const [cities, forecasts] = await Promise.all([
+    fetchCitiesWeather(MARQUEE_CITIES),
+    fetchCitiesForecast(MARQUEE_CITIES),
+  ])
+  return { cities, forecasts }
+})

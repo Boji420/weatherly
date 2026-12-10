@@ -2,13 +2,15 @@
 // headline, one sentence, the sign-up button with its cost beside it,
 // and the sky ribbon behind it all.
 //
-// A server component: it receives Sofia's weather and whether the visitor
-// is logged in from the page, which fetched both on the server. So the
-// first HTML already has the real temperature and the right buttons.
+// A server component. It is sent at once, without waiting for any
+// weather: the live line ("Сега в София · 3,4° · 14:32:07") arrives a
+// moment later, streamed in (landing-streams.tsx). Its line is reserved
+// from the start (one line high, empty), so nothing below it moves.
 //
-// If Sofia's weather could not be fetched, `sofia` is null and the live
-// line is simply left out (Part F, item 4): never a broken number.
+// If Sofia's weather fails or takes longer than 4 s, the line stays
+// empty (Part F, item 4): never a broken or made-up number.
 
+import type { ReactNode } from "react"
 import { degreesOneDecimal } from "@/lib/format"
 import type { CurrentWeather } from "@/types/weather"
 import { SkyRibbon } from "./sky-ribbon"
@@ -16,11 +18,11 @@ import { SofiaClock } from "./sofia-clock"
 import { CtaButtons } from "./cta-buttons"
 
 type HeroProps = {
-  sofia: CurrentWeather | null
+  liveLine: ReactNode
   isLoggedIn: boolean
 }
 
-export function Hero({ sofia, isLoggedIn }: HeroProps) {
+export function Hero({ liveLine, isLoggedIn }: HeroProps) {
   return (
     // `isolate` keeps the ribbon (z -10) and the headline's colour blend
     // inside this section, so they never mix with anything else on the page.
@@ -29,15 +31,7 @@ export function Hero({ sofia, isLoggedIn }: HeroProps) {
 
       <div className="page-container flex flex-col items-center pt-16 pb-20 text-center sm:pt-28 sm:pb-24">
         <div className="flex max-w-[880px] flex-col items-center">
-          {sofia && (
-            <p className="mb-6 font-mono text-[14px] text-muted">
-              Сега в София ·{" "}
-              <span className="text-foreground">{degreesOneDecimal(sofia.tempC)}</span> ·{" "}
-              <span className="text-foreground">
-                <SofiaClock />
-              </span>
-            </p>
-          )}
+          <p className="mb-6 min-h-lh font-mono text-[14px] text-muted">{liveLine}</p>
 
           <h1 className="type-h1 headline-ink text-balance">
             Времето,{" "}
@@ -66,5 +60,17 @@ export function Hero({ sofia, isLoggedIn }: HeroProps) {
         </div>
       </div>
     </section>
+  )
+}
+
+// The live line's words, once Sofia's reading is here.
+export function HeroLiveLine({ sofia }: { sofia: CurrentWeather }) {
+  return (
+    <>
+      Сега в София · <span className="text-foreground">{degreesOneDecimal(sofia.tempC)}</span> ·{" "}
+      <span className="text-foreground">
+        <SofiaClock />
+      </span>
+    </>
   )
 }

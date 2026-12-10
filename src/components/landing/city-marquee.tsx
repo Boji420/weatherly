@@ -64,3 +64,19 @@ function CityList({ cities, hidden = false }: CityMarqueeProps & { hidden?: bool
     </ul>
   )
 }
+
+// The strip's frame with an empty row, the same height as the real one,
+// while the cities' weather is on its way.
+export function CityMarqueePlaceholder() {
+  return (
+    <section aria-labelledby="marquee-caption" className="page-container pb-8">
+      <MarqueeControls captionId="marquee-caption" caption="Времето сега по света">
+        <div className="hairline" />
+        <div className="py-5">
+          <div className="h-7" />
+        </div>
+        <div className="hairline" />
+      </MarqueeControls>
+    </section>
+  )
+}

@@ -11,10 +11,14 @@
 // - 30% chance or more: "Да — до {pop}% вероятност около {час}.";
 // - otherwise: "Не — утре е сухо, до {max}°."
 //
-// This part runs on the server and prepares the four scenarios as plain
-// data; OrbitStage (browser) does the switching and the pause button.
+// This part runs on the server. The section (heading, columns) is sent
+// at once; the stage arrives when the cities' weather does
+// (landing-streams.tsx), in a placeholder of the same height.
+// OrbitStageFromData prepares the four scenarios as plain data;
+// OrbitStage (browser) does the switching and the pause button.
 // Under the stage: three columns, which replace the old feature chips.
 
+import type { ReactNode } from "react"
 import type { CityWeather } from "@/lib/landing-data"
 import type { ForecastResponse } from "@/types/weather"
 import { cityTime, cityToday, degrees, percent, weekdayName } from "@/lib/format"
@@ -47,18 +51,7 @@ const COLUMNS = [
   { title: "Вашите градове", text: "Запазените градове остават в акаунта Ви, на всяко устройство." },
 ]
 
-type OrbitSectionProps = {
-  cities: CityWeather[]
-  forecasts: Record<string, ForecastResponse>
-}
-
-export function OrbitSection({ cities, forecasts }: OrbitSectionProps) {
-  const scenarios = ORBIT_CITIES.flatMap((name) => {
-    const weather = cities.find((city) => city.name === name)?.weather
-    const forecast = forecasts[name]
-    return weather && forecast ? [toScenario(name, weather.icon, forecast)] : []
-  })
-
+export function OrbitSection({ stage }: { stage: ReactNode }) {
   return (
     <section className="page-container section-y overflow-x-clip">
       <Reveal>
@@ -67,11 +60,7 @@ export function OrbitSection({ cities, forecasts }: OrbitSectionProps) {
         </h2>
       </Reveal>
 
-      {scenarios.length > 0 && (
-        <div className="mt-12 sm:mt-16">
-          <OrbitStage scenarios={scenarios} />
-        </div>
-      )}
+      {stage}
 
       <div className="mx-auto mt-28 grid max-w-[1000px] gap-8 sm:mt-32 md:grid-cols-3 md:gap-10">
         {COLUMNS.map((column, index) => (
@@ -83,6 +72,32 @@ export function OrbitSection({ cities, forecasts }: OrbitSectionProps) {
       </div>
     </section>
   )
+}
+
+type OrbitDataProps = {
+  cities: CityWeather[]
+  forecasts: Record<string, ForecastResponse>
+}
+
+// The stage, once the data is here. Nothing if none of the four cities
+// could be fetched.
+export function OrbitStageFromData({ cities, forecasts }: OrbitDataProps) {
+  const scenarios = ORBIT_CITIES.flatMap((name) => {
+    const weather = cities.find((city) => city.name === name)?.weather
+    const forecast = forecasts[name]
+    return weather && forecast ? [toScenario(name, weather.icon, forecast)] : []
+  })
+  if (scenarios.length === 0) return null
+  return (
+    <div className="mt-12 sm:mt-16">
+      <OrbitStage scenarios={scenarios} />
+    </div>
+  )
+}
+
+// The same space, empty, while the data is on its way.
+export function OrbitStagePlaceholder() {
+  return <div aria-hidden="true" className="mt-12 h-[440px] sm:mt-16 sm:h-[480px]" />
 }
 
 function toScenario(name: string, icon: string, forecast: ForecastResponse): OrbitScenario {
