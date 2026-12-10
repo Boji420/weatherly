@@ -16,10 +16,13 @@ type Props = {
   onSelect: (city: CitySearchResult) => void
 }
 
-export function CityChips({ favorites, weather, selected, onSelect }: Props) {
+// `phoneOnly` (default): hidden from 640px, where the sidebar takes over.
+// The landing's phone preview turns it off: its phone is drawn on a wide
+// screen, where the breakpoint would hide the chips.
+export function CityChips({ favorites, weather, selected, onSelect, phoneOnly = true }: Props & { phoneOnly?: boolean }) {
   if (favorites.length === 0) return null
   return (
-    <nav aria-label="Моите градове" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:hidden">
+    <nav aria-label="Моите градове" className={`-mx-4 overflow-x-auto px-4 [scrollbar-width:none] ${phoneOnly ? "sm:hidden" : ""}`}>
       <ul className="flex w-max gap-2">
         {favorites.map((favorite) => {
           const country = favorite.country ?? ""

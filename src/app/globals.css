@@ -507,28 +507,10 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   8. Weather: iOS-style skies, glass, and scaled previews (spec Part C, B2)
+   8. Weather: sky fallback, glass, temperature gradient (spec Part C)
    -------------------------------------------------------------------------- */
 
-/* The sky behind the weather, one per condition and day/night, top to
-   bottom. src/lib/sky.ts picks the right one from OpenWeatherMap's icon
-   code ("04n" = clouds, night). Used by the hero window now and by the
-   dashboard background in the restyle stage. */
 :root {
-  --ios-sky-clear-day: linear-gradient(180deg, #2e7bd6, #7fb7ec);
-  --ios-sky-clear-night: linear-gradient(180deg, #0b1532, #26365f);
-  --ios-sky-partly-day: linear-gradient(180deg, #4583c6, #93b8dd);
-  --ios-sky-partly-night: linear-gradient(180deg, #121b36, #2d3a5c);
-  --ios-sky-cloudy-day: linear-gradient(180deg, #61758d, #9cadbf);
-  --ios-sky-cloudy-night: linear-gradient(180deg, #1a202c, #363f50);
-  --ios-sky-rain-day: linear-gradient(180deg, #4b5f73, #7f93a6);
-  --ios-sky-rain-night: linear-gradient(180deg, #121822, #2a3341);
-  --ios-sky-storm-day: linear-gradient(180deg, #363d4c, #5d667a);
-  --ios-sky-storm-night: linear-gradient(180deg, #0e1119, #252a37);
-  --ios-sky-snow-day: linear-gradient(180deg, #7f97b3, #b9c8d8);
-  --ios-sky-snow-night: linear-gradient(180deg, #222b3d, #44506a);
-  --ios-sky-fog-day: linear-gradient(180deg, #7f8a96, #b3bcc5);
-  --ios-sky-fog-night: linear-gradient(180deg, #262a31, #434852);
   /* Cold -> warm, for the 5-day range bars: our sky colours reversed. */
   --temp-gradient: linear-gradient(
     90deg,
@@ -742,45 +724,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   12. The 24-hour curve's entrance (spec B4), when it scrolls into view
-   (temperature-curve.tsx sits inside a .reveal, marked data-revealed).
-   1. The drawing is uncovered left to right, so the line seems to draw
-      itself (draw-chart token, 1200ms). A clip-path is used instead of
-      the dash trick because the line is stretched to the page width.
-      The -8px margins keep the line's rounded ends from being cut.
-   2. The soft fill fades in under it, starting halfway through.
-   3. The "Сега" dot and pill pop in last.
-   Without JS or with reduced motion: everything simply shows.
-   -------------------------------------------------------------------------- */
-
-.curve .curve-draw {
-  clip-path: inset(-8px -8px -8px -8px);
-  transition: clip-path var(--motion-draw-chart-duration) var(--motion-draw-chart-ease);
-}
-.curve .curve-area {
-  transition: opacity var(--motion-reveal-duration) var(--motion-reveal-ease) 600ms;
-}
-.curve .curve-pop {
-  transition-property: opacity, scale;
-  transition-duration: var(--motion-nudge-duration);
-  transition-timing-function: var(--motion-nudge-ease);
-  transition-delay: var(--motion-draw-chart-duration);
-}
-
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .curve:not([data-revealed]) .curve-draw {
-    clip-path: inset(-8px 100% -8px -8px);
-  }
-  .curve:not([data-revealed]) .curve-area {
-    opacity: 0;
-  }
-  .curve:not([data-revealed]) .curve-pop {
-    opacity: 0;
-    scale: 0.6;
   }
 }
 
@@ -1010,40 +953,10 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
   --shadow-orbit: 0 1px 2px rgba(0, 0, 0, 0.03), 0 3px 6px rgba(0, 0, 0, 0.03),
     0 8px 16px rgba(0, 0, 0, 0.03), 0 16px 32px rgba(0, 0, 0, 0.03);
 
-  /* Condition pills, Notion's soft tag colours: background / text. */
-  --tag-sun-bg: #fdecc8;
-  --tag-sun-fg: #5c3d00;
-  --tag-cloud-bg: #e9e8e6;
-  --tag-cloud-fg: #37352f;
-  --tag-rain-bg: #d3e5ef;
-  --tag-rain-fg: #183347;
-  --tag-snow-bg: #e8f3fc;
-  --tag-snow-fg: #1f3b57;
-  --tag-storm-bg: #e8deee;
-  --tag-storm-fg: #412454;
-  --tag-fog-bg: #efefed;
-  --tag-fog-fg: #4a4945;
 }
-.dark {
-  --tag-sun-bg: rgba(255, 196, 61, 0.18);
-  --tag-sun-fg: #f5d999;
-  --tag-cloud-bg: rgba(237, 236, 236, 0.12);
-  --tag-cloud-fg: #dcdbd9;
-  --tag-rain-bg: rgba(96, 165, 250, 0.2);
-  --tag-rain-fg: #bdd9fb;
-  --tag-snow-bg: rgba(224, 242, 254, 0.16);
-  --tag-snow-fg: #e0f2fe;
-  --tag-storm-bg: rgba(167, 139, 250, 0.22);
-  --tag-storm-fg: #dacffc;
-  --tag-fog-bg: rgba(237, 236, 236, 0.08);
-  --tag-fog-fg: #c9c8c6;
-}
-
-.orbit-card,
 .orbit-bubble {
   box-shadow: var(--shadow-notion);
 }
-.dark .orbit-card,
 .dark .orbit-bubble {
   box-shadow: none;
   border: 1px solid var(--border);
@@ -1062,20 +975,6 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
     font-size: 14px;
   }
 }
-
-.orbit-tag {
-  display: inline-block;
-  border-radius: 4px;
-  padding: 0 6px;
-  line-height: 20px;
-  font-size: 13px;
-}
-.orbit-tag[data-tone="sun"] { background: var(--tag-sun-bg); color: var(--tag-sun-fg); }
-.orbit-tag[data-tone="cloud"] { background: var(--tag-cloud-bg); color: var(--tag-cloud-fg); }
-.orbit-tag[data-tone="rain"] { background: var(--tag-rain-bg); color: var(--tag-rain-fg); }
-.orbit-tag[data-tone="snow"] { background: var(--tag-snow-bg); color: var(--tag-snow-fg); }
-.orbit-tag[data-tone="storm"] { background: var(--tag-storm-bg); color: var(--tag-storm-fg); }
-.orbit-tag[data-tone="fog"] { background: var(--tag-fog-bg); color: var(--tag-fog-fg); }
 
 /* The ring. Stretched 1.1x sideways into a slight oval (Notion); radius
    160px on phones, 208px (Notion's 208.1) from 640px. */
@@ -1220,49 +1119,12 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
      blue-grey that belongs to no particular weather. */
   --ios-sky-neutral: linear-gradient(180deg, #4f6684, #93a6bd);
 }
-/* A soft navy shade over the TOP of the sky, where the white city name
-   and temperature sit, so they stay readable on pale skies (snow, fog, a
-   bright clear day). It fades out further down. --shade-k makes it
-   deeper on pale skies (set per sky from skyShade() in src/lib/sky.ts;
-   1 = as written here). Written on the shade element itself, not as a
-   :root variable: a variable is worked out where it is defined, so a
-   :root one would never see the sky's own --shade-k. */
-.dash-sky-shade {
-  background-image: linear-gradient(
-    180deg,
-    rgb(13 23 56 / calc(0.3 * var(--shade-k, 1))) 0%,
-    rgb(13 23 56 / calc(0.16 * var(--shade-k, 1))) 45%,
-    rgb(13 23 56 / calc(0.04 * var(--shade-k, 1))) 100%
-  );
-}
-/* Dark mode: the same sky, deeper all over (spec: "deeper sky
-   gradients"): the page colour at 45% -> 30% on top of it. */
-.dark .dash-sky-shade {
-  background-image: linear-gradient(180deg, rgba(20, 18, 11, 0.45), rgba(20, 18, 11, 0.3));
-}
-
-/* A new sky fades in over the old one when the city changes. */
-@keyframes sky-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-.sky-fade-in {
-  animation: sky-fade-in var(--motion-crossfade-duration) var(--motion-crossfade-ease) both;
-}
-
-/* First load: each card fades up into place, one after another (reveal
-   token + --reveal-delay). It is put on the glass card ITSELF, never on a
-   wrapper: a see-through wrapper would cut the card off from the sky
-   behind it, and the frosted blur would only appear at the very end. */
+/* A card's first-load rise (used by .dash-rise below). */
 @keyframes dash-reveal {
   from {
     opacity: 0;
     translate: 0 24px;
   }
-}
-.dash-reveal {
-  animation: dash-reveal var(--motion-reveal-duration) var(--motion-reveal-ease) var(--reveal-delay, 0ms) both;
 }
 
 /* --------------------------------------------------------------------------
@@ -1764,8 +1626,10 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
    -------------------------------------------------------------------------- */
 
 /* The previews and panel tiles show real dashboard cards: no first-load
-   rise there (that animation is the dashboard's). */
-.dash-static .dash-rise {
+   rise and no curve draw-in there (those belong to the dashboard; in a
+   small scaled picture the draw-in could be caught half way). */
+.dash-static .dash-rise,
+.dash-static .hourly-curve {
   animation: none;
 }
 

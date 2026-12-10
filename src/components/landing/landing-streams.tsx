@@ -18,13 +18,15 @@
 // service is unavailable (panel, curve): never a made-up number.
 
 import { Suspense } from "react"
-import { loadCities, loadSofia, loadSofiaAir } from "@/lib/landing-data"
+import { loadCities, loadSofia, loadSofiaAir, MARQUEE_CITIES, SOFIA } from "@/lib/landing-data"
+import type { LandingCity } from "./bento-dash"
 import { HeroLiveLine } from "./hero"
 import { CtaLiveLine } from "./final-cta"
 import { ProductPanel, ProductPanelPlaceholder } from "./product-panel"
 import { CityMarquee, CityMarqueePlaceholder } from "./city-marquee"
 import { OrbitStageFromData, OrbitStagePlaceholder } from "./orbit-section"
-import { TemperatureCurve } from "./temperature-curve"
+import { HourlyPreview } from "./dash-preview"
+import { Reveal } from "@/components/reveal"
 import { BentoSection } from "./bento-section"
 import { GlobeFromData } from "./globe-section"
 import { SkyWallStripFromData, SkyWallStripPlaceholder } from "./sky-wall"
@@ -64,9 +66,18 @@ export function CtaLiveLineStream() {
 }
 
 async function Panel() {
-  const { current, forecast } = await loadSofia()
+  const [{ current, forecast }, { cities, forecasts }, air] = await Promise.all([loadSofia(), loadCities(), loadSofiaAir()])
   if (!current || !forecast) return <ProductPanelPlaceholder message={SERVICE_DOWN} />
-  return <ProductPanel current={current} forecast={forecast} />
+  const sofia: LandingCity = { name: SOFIA.name, country: "BG", lat: SOFIA.lat, lon: SOFIA.lon, weather: current, forecast }
+  // The example favourites: Sofia's own fresh data, then the others from
+  // the marquee request (no extra calls). If those failed, Sofia alone.
+  const others = cities.flatMap(({ name, weather }) => {
+    const spot = MARQUEE_CITIES.find((city) => city.name === name)
+    return name !== SOFIA.name && spot && EXAMPLE_FAVOURITES.includes(name)
+      ? [{ name, country: "BG", lat: spot.lat, lon: spot.lon, weather, forecast: forecasts[name] ?? null }]
+      : []
+  })
+  return <ProductPanel active={sofia} cities={[sofia, ...others]} air={air} />
 }
 export function ProductPanelStream() {
   return (
@@ -80,17 +91,21 @@ async function Curve() {
   const { current, forecast } = await loadSofia()
   if (!current || !forecast) return <CurvePlaceholder message={SERVICE_DOWN} />
   return (
-    <div className="mt-14 sm:mt-20">
-      <TemperatureCurve current={current} forecast={forecast} />
-    </div>
+    <Reveal className="mt-14 sm:mt-20">
+      <p className="type-eyebrow text-muted">Следващите 24 часа · София</p>
+      <div className="mt-4">
+        <HourlyPreview forecast={forecast} cityKey={`${SOFIA.lat},${SOFIA.lon}`} />
+      </div>
+    </Reveal>
   )
 }
-// Measured: the curve block is 300px tall on phones, 444,5px from 640px.
+// Measured: the hourly block (label + card) is 287.5px tall on phones,
+// 315px from 640px.
 function CurvePlaceholder({ message }: { message?: string }) {
   return (
     <div
       aria-hidden={message ? undefined : true}
-      className="mt-14 flex h-[300px] items-center justify-center text-center text-[14px] text-muted sm:mt-20 sm:h-[444.5px]"
+      className="mt-14 flex h-[287.5px] items-center justify-center text-center text-[14px] text-muted sm:mt-20 sm:h-[315px]"
     >
       {message && <p role="status">{message}</p>}
     </div>

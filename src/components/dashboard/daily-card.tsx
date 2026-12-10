@@ -10,7 +10,7 @@ import type { CurrentWeather, ForecastResponse } from "@/types/weather"
 import type { ApiState } from "@/lib/use-api"
 import { cityToday, degrees, percent, shortDate, weekdayShort } from "@/lib/format"
 import { SectionError } from "@/components/section-error"
-import { RangeBar } from "@/components/weather-ios/daily-glass"
+import { RangeBar } from "./range-bar"
 import { DashCard } from "./dash-card"
 import { DashWeatherIcon, DropIcon } from "./dash-icons"
 

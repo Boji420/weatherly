@@ -19,7 +19,7 @@
 
 import type { CityWeather } from "@/lib/landing-data"
 import { degrees } from "@/lib/format"
-import { WeatherIcon } from "@/components/weather-ios/weather-icon"
+import { WeatherIcon } from "@/components/weather-icon"
 import { MarqueeControls } from "@/components/landing/marquee-controls"
 
 type CityMarqueeProps = {

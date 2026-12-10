@@ -57,6 +57,7 @@ export function NowDash({ city, width = 400, fitHeight, fill }: { city: LandingC
         heldTempC={city.weather.tempC}
         onRetry={noop}
         saveButton={null}
+        headingLevel="h3"
       />
     </Dash>
   )

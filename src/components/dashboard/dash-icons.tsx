@@ -1,7 +1,7 @@
 // Small inline icons for the dashboard cards. currentColor, so they take
 // the text colour around them (no icon package, CLAUDE.md).
 
-import { WeatherIcon } from "@/components/weather-ios/weather-icon"
+import { WeatherIcon } from "@/components/weather-icon"
 
 export function DropIcon() {
   return (

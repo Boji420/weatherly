@@ -11,37 +11,33 @@
 // squeezed back so it stays round. The icons sit BEHIND the card, so the
 // card stays readable and they glide out from behind its sides.
 //
-// The switching is a timer here: every 8 s the next city tab becomes
-// active. It holds while the mouse is over the card or keyboard focus is
-// inside it, so nothing changes under someone who is reading. Then:
-// the cover sky crossfades (600 ms), the 3 table rows fade and slide up
-// 8px one after another (300 ms, 60 ms apart), then the bubbles swap.
-// Those are CSS animations that run when React puts in the new rows.
+// The card is the dashboard's real current-weather card (Part J), with
+// the city chips above it as tabs. The switching is a timer here: every
+// 8 s the next city tab becomes active. It holds while the mouse is over
+// the card or keyboard focus is inside it, so nothing changes under
+// someone who is reading. On a switch the card does what it does on the
+// dashboard: the text fades in again and the temperature rolls from the
+// old city's number to the new one. Then the two bubbles swap.
 //
 // Pause (WCAG 2.2.2): one button stops both the orbit and the timer.
 // Reduced motion: the icons stand still, there is no timer and no pause
 // button; the tabs are buttons at all times, so anyone can switch city.
 
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react"
+import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
 import { loops } from "@/lib/motion"
-import type { PaintFamily } from "@/lib/sky"
-import { WeatherIcon } from "@/components/weather-ios/weather-icon"
-import { PaintedSky } from "./painted-sky"
+import { CurrentCard } from "@/components/dashboard/current-card"
 import { PauseIcon, PlayIcon } from "./marquee-controls"
 
-export type DayTag = {
-  label: string
-  tone: "sun" | "cloud" | "rain" | "snow" | "storm" | "fog"
-}
-
 export type OrbitScenario = {
-  name: string
-  icon: string // the city's current OpenWeatherMap icon code
-  paint: PaintFamily // which painted sky goes on the cover
-  days: { date: string; label: string; tag: DayTag; range: string }[]
+  city: CitySearchResult
+  weather: CurrentWeather
+  forecast: ForecastResponse
   question: string
   answer: string | null // null when tomorrow is missing from the forecast
 }
+
+const noop = () => {}
 
 // The 12 orbiting icons (Meteocons, MIT), each with its own small fixed
 // tilt so they look hand-placed. Every third one is a squircle.
@@ -62,9 +58,9 @@ const ORBIT_ICONS: { name: string; tilt: number }[] = [
 // Phones show only the first 8, spread evenly round the ring.
 const PHONE_ICON_COUNT = 8
 
-// Row and bubble timings of one switch (spec G1).
-const ROW_STAGGER_MS = 60
-const BUBBLES_DELAY_MS = 300 + 2 * ROW_STAGGER_MS
+// The bubbles come in after the card's text (spec G1 timings).
+const BUBBLE_STAGGER_MS = 120
+const BUBBLES_DELAY_MS = 420
 
 const REDUCED_QUERY = "(prefers-reduced-motion: reduce)"
 function subscribeReduced(onChange: () => void) {
@@ -74,9 +70,8 @@ function subscribeReduced(onChange: () => void) {
 }
 
 export function OrbitStage({ scenarios }: { scenarios: OrbitScenario[] }) {
-  // Which city is shown, and which one was shown before it (its cover
-  // stays underneath while the new one fades in on top).
-  const [view, setView] = useState<{ active: number; previous: number | null }>({ active: 0, previous: null })
+  // Which city is shown.
+  const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
   // Mouse over the card / keyboard focus inside it: hold the switching.
   const [hovered, setHovered] = useState(false)
@@ -87,25 +82,20 @@ export function OrbitStage({ scenarios }: { scenarios: OrbitScenario[] }) {
     () => false,
   )
 
-  function show(index: number) {
-    setView((current) => (current.active === index ? current : { active: index, previous: current.active }))
-  }
-
   useEffect(() => {
     if (paused || hovered || focused || reduced || scenarios.length < 2) return
     const timer = window.setInterval(() => {
-      setView((current) => ({ active: (current.active + 1) % scenarios.length, previous: current.active }))
+      setActive((current) => (current + 1) % scenarios.length)
     }, loops.orbitScenarioMs)
     return () => window.clearInterval(timer)
   }, [paused, hovered, focused, reduced, scenarios.length])
 
-  const scenario = scenarios[view.active] ?? scenarios[0]
+  const scenario = scenarios[active] ?? scenarios[0]
   if (!scenario) return null
-  const previous = view.previous === null ? null : scenarios[view.previous]
   const pauseLabel = paused ? "Пусни анимацията" : "Спри анимацията"
 
   return (
-    <div className="relative mx-auto h-[440px] w-full max-w-[730px] sm:h-[480px]" data-paused={paused || undefined}>
+    <div className="relative mx-auto h-[480px] w-full max-w-[730px] sm:h-[500px]" data-paused={paused || undefined}>
       {/* The ring of icons: decoration only. */}
       <div aria-hidden="true" className="weather-orbit absolute top-1/2 left-1/2">
         {ORBIT_ICONS.map((icon, index) => (
@@ -141,82 +131,48 @@ export function OrbitStage({ scenarios }: { scenarios: OrbitScenario[] }) {
           // Still inside the card (Tab to the next tab button): keep holding.
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
         }}
-        className="orbit-card absolute top-0 left-1/2 z-10 flex h-full w-[300px] -translate-x-1/2 flex-col overflow-hidden rounded-lg bg-surface sm:w-[391px]">
-        <div aria-hidden="true" className="relative h-[120px] shrink-0 overflow-hidden sm:h-36">
-          {previous && previous !== scenario && (
-            <div key={`cover-${view.previous}`} className="absolute inset-0">
-              <PaintedSky paint={previous.paint} />
-            </div>
-          )}
-          <div key={`cover-${view.active}`} className="sky-fade-in absolute inset-0">
-            <PaintedSky paint={scenario.paint} />
-          </div>
+        className="dash-v2 dash-static absolute top-0 left-1/2 z-10 flex h-full w-full max-w-[343px] -translate-x-1/2 flex-col gap-3 rounded-lg text-foreground sm:w-[391px] sm:max-w-none sm:border sm:border-dash-line sm:bg-dash-page sm:p-3 sm:shadow-dash">
+        {/* The tabs, drawn like the dashboard's city chips. */}
+        <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          {scenarios.map((item, index) => (
+            <button
+              key={item.city.name}
+              type="button"
+              onClick={() => setActive(index)}
+              aria-pressed={index === active}
+              className="flex h-9 shrink-0 items-center rounded-pill border border-dash-line bg-dash-card px-3 text-[13px] font-medium whitespace-nowrap transition-colors motion-ui hover:text-foreground aria-pressed:border-accent aria-pressed:text-accent sm:px-3.5 sm:text-[14px]"
+            >
+              {item.city.name}
+            </button>
+          ))}
         </div>
 
-        <div className="flex flex-1 flex-col px-5 pt-4 sm:px-6 sm:pt-5">
-          <div className="flex items-center gap-2.5">
-            <WeatherIcon icon={scenario.icon} label="" className="size-9 sm:size-10" />
-            <h3 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-foreground sm:text-[32px]">
-              {scenario.name}
-            </h3>
-          </div>
-
-          <div className="mt-3 flex gap-0.5 sm:gap-1">
-            {scenarios.map((item, index) => (
-              <button
-                key={item.name}
-                type="button"
-                onClick={() => show(index)}
-                aria-pressed={index === view.active}
-                className={`rounded-sm px-2 py-1 text-[13px] font-medium sm:px-2.5 sm:text-[14px] transition-colors motion-ui ${
-                  index === view.active ? "bg-surface-strong text-foreground" : "text-muted hover:text-foreground"
-                }`}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
-
-          <table className="mt-3 w-full text-left text-[14px]">
-            <thead>
-              <tr className="h-[29px] text-muted">
-                <th scope="col" className="font-normal">Ден</th>
-                <th scope="col" className="font-normal">Времето</th>
-              </tr>
-            </thead>
-            <tbody key={view.active}>
-              {scenario.days.map((day, index) => (
-                <tr
-                  key={day.date}
-                  className="orbit-swap-in h-[29px] border-t border-border"
-                  style={{ "--swap-delay": `${index * ROW_STAGGER_MS}ms` } as CSSProperties}
-                >
-                  <td className="pr-3 text-foreground first-letter:uppercase">{day.label}</td>
-                  <td className="text-muted">
-                    <span className="orbit-tag" data-tone={day.tag.tone}>
-                      {day.tag.label}
-                    </span>
-                    <span className="ml-2 tabular-nums">{day.range}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {/* The dashboard's card, filling the rest of the height. */}
+        <div className="flex min-h-0 flex-1 flex-col [&>section]:flex-1">
+          <CurrentCard
+            city={scenario.city}
+            state={{ status: "loaded", data: scenario.weather }}
+            forecast={{ status: "loaded", data: scenario.forecast }}
+            heldTempC={scenario.weather.tempC}
+            onRetry={noop}
+            saveButton={null}
+            headingLevel="h3"
+          />
         </div>
       </article>
 
-      {/* The two bubbles, overlapping the card's lower edge. */}
+      {/* The two bubbles, under the card (just touching its lower edge), so they never cover a reading. */}
       {scenario.answer && (
-        <div key={`bubbles-${view.active}`}>
+        <div key={`bubbles-${active}`}>
           <p
-            className="orbit-bubble orbit-swap-in absolute bottom-10 left-0 z-20 max-w-[210px] sm:bottom-9 sm:max-w-[290px]"
+            className="orbit-bubble orbit-swap-in absolute -bottom-8 left-0 z-20 max-w-[210px] sm:max-w-[290px]"
             style={{ "--swap-delay": `${BUBBLES_DELAY_MS}ms` } as CSSProperties}
           >
             {scenario.question}
           </p>
           <p
-            className="orbit-bubble orbit-swap-in absolute right-0 -bottom-6 z-20 max-w-[230px] sm:right-2 sm:-bottom-5 sm:max-w-[305px]"
-            style={{ "--swap-delay": `${BUBBLES_DELAY_MS + ROW_STAGGER_MS * 2}ms` } as CSSProperties}
+            className="orbit-bubble orbit-swap-in absolute right-0 -bottom-[100px] z-20 max-w-[230px] sm:right-2 sm:-bottom-[92px] sm:max-w-[305px]"
+            style={{ "--swap-delay": `${BUBBLES_DELAY_MS + BUBBLE_STAGGER_MS}ms` } as CSSProperties}
           >
             {scenario.answer}
           </p>
@@ -229,7 +185,7 @@ export function OrbitStage({ scenarios }: { scenarios: OrbitScenario[] }) {
         aria-pressed={paused}
         aria-label={pauseLabel}
         title={pauseLabel}
-        className="absolute right-0 -bottom-20 inline-flex size-8 items-center justify-center rounded-full border border-border text-muted transition-colors motion-ui hover:text-foreground motion-reduce:hidden"
+        className="absolute right-0 -bottom-36 inline-flex size-8 items-center justify-center rounded-full border border-border text-muted transition-colors motion-ui hover:text-foreground motion-reduce:hidden"
       >
         {paused ? <PlayIcon /> : <PauseIcon />}
       </button>

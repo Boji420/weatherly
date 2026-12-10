@@ -1,12 +1,13 @@
 // "Една прогноза, която се чете с един поглед." (build spec B4): a
-// two-tone statement and Sofia's real 24-hour curve. (The feature chip
+// two-tone statement and Sofia's next 24 hours, shown in the dashboard's
+// real "Прогноза на всеки 3 часа" card (Part J). (The feature chip
 // rows that were under the curve are gone: the orbit section's three
 // columns, spec G1, say the same thing.)
 
 import type { ReactNode } from "react"
 import { Reveal } from "@/components/reveal"
 
-// `curve`: Sofia's 24-hour curve, streamed in (landing-streams.tsx). The
+// `curve`: Sofia's hourly card, streamed in (landing-streams.tsx). The
 // statement itself is sent at once.
 export function StatementSection({ curve }: { curve: ReactNode }) {
   return (

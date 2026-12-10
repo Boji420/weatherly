@@ -4,15 +4,14 @@
 //
 // The 12 cards are the 12 marquee cities, with data the page has already
 // fetched on the server (current weather + forecast): no extra requests.
-// Each card is a small dashboard on that city's real sky: city, local
-// time, big temperature, condition, today's high and low.
+// Each card is the dashboard's real current-weather card (Part J) for
+// that city, on its real sky.
 //
 // This part runs on the server and only prepares plain data. The moving
 // parts (sliding with the scroll, the hover lift) are in SkyWallStrip.
 
 import type { ReactNode } from "react"
 import type { CityWeather } from "@/lib/landing-data"
-import { todayRange } from "@/lib/landing-data"
 import type { ForecastResponse } from "@/types/weather"
 import { Reveal } from "@/components/reveal"
 import { SkyWallStrip, type SkyWallCard } from "./sky-wall-strip"
@@ -45,12 +44,9 @@ type SkyWallDataProps = {
 export function SkyWallStripFromData({ cities, forecasts }: SkyWallDataProps) {
   if (cities.length === 0) return null
   const cards: SkyWallCard[] = cities.map(({ name, weather }) => ({
-    name,
-    tempC: weather.tempC,
-    description: weather.description,
-    icon: weather.icon,
-    timezoneOffset: weather.timezoneOffset,
-    range: todayRange(weather, forecasts[name]),
+    city: { name, country: weather.country, lat: weather.lat, lon: weather.lon },
+    weather,
+    forecast: forecasts[name] ?? null,
   }))
   return <SkyWallStrip cards={cards} />
 }

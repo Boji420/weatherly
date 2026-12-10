@@ -16,7 +16,7 @@
 // visitor: at most 24 OpenWeatherMap calls per 10 minutes in total.
 //
 // The page, top to bottom: header · hero · product panel · city marquee ·
-// orbit · statement + 24h curve · bento "Функции" · "Как работи" · globe ·
+// orbit · statement + hourly card · bento "Функции" · "Как работи" · globe ·
 // sky wall · final CTA · footer. Lenis smooth scrolling (SmoothScroll)
 // runs on this page only.
 

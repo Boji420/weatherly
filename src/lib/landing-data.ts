@@ -16,7 +16,6 @@
 import "server-only"
 import { cache } from "react"
 import { fetchAirQuality, fetchCurrentWeather, fetchForecast, type Coordinates, type Result } from "@/lib/openweather"
-import { cityToday } from "@/lib/format"
 import type { CurrentWeather, ForecastResponse } from "@/types/weather"
 
 export type NamedCity = Coordinates & { name: string }
@@ -97,24 +96,11 @@ export async function fetchCitiesWeather(cities: NamedCity[]): Promise<CityWeath
 }
 
 // The forecasts for the same 12 cities: today's high/low on the sky wall
-// (G2) and the 3-day table in the orbit card (G1, four of these cities).
+// (G2) and the orbit card (G1, four of these cities).
 // Same cache rules as above; Sofia's is the same request as the hero's.
 export async function fetchCitiesForecast(cities: NamedCity[]): Promise<Record<string, ForecastResponse>> {
   const found = await forEachCity(cities, "forecast", (city) => fetchForecast({ lat: city.lat, lon: city.lon }))
   return Object.fromEntries(found.map(({ city, data }) => [city.name, data]))
-}
-
-// Today's high and low in the city's own calendar, widened by the
-// reading right now (the same rule as the dashboard): the forecast's
-// range starts at the next 3-hour slot, so a warmer "now" would otherwise
-// sit outside its own day's range. null when the forecast is missing.
-export function todayRange(
-  weather: CurrentWeather,
-  forecast: ForecastResponse | undefined,
-): { highC: number; lowC: number } | null {
-  const today = forecast?.daily.find((day) => day.date === cityToday(weather.timezoneOffset))
-  if (!today) return null
-  return { highC: Math.max(weather.tempC, today.maxC), lowC: Math.min(weather.tempC, today.minC) }
 }
 
 // --- What the landing page loads -------------------------------------------

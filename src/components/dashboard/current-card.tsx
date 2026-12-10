@@ -24,7 +24,7 @@ import { seededRandom } from "@/lib/seeded-random"
 import { forecastSentence } from "@/lib/summary"
 import { PaintedSky } from "@/components/landing/painted-sky"
 import { RollingNumber } from "@/components/rolling-number"
-import { WeatherIcon } from "@/components/weather-ios/weather-icon"
+import { WeatherIcon } from "@/components/weather-icon"
 import { SectionError } from "@/components/section-error"
 import { WeatherParticles } from "./weather-particles"
 import { cardPlacement } from "./dash-card"
@@ -38,12 +38,16 @@ type Props = {
   heldTempC: number | null
   onRetry: () => void
   saveButton: ReactNode
+  // h1 on the dashboard (the page's main heading). The landing page shows
+  // the card inside its own sections, where it must not be a second h1.
+  headingLevel?: "h1" | "h3"
 }
 
 const skeleton = "rounded-md bg-on-sky/20 motion-safe:animate-pulse"
 
-export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveButton }: Props) {
+export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveButton, headingLevel = "h1" }: Props) {
   const headingId = useId()
+  const Heading = headingLevel
   const data = state.status === "loaded" ? state.data : null
   const sky = data ? skyFor(data.icon) : null
   const group = data?.icon.slice(0, 2) ?? ""
@@ -74,10 +78,10 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
       <div key={`${city.lat},${city.lon}`} className="current-swap relative flex flex-1 flex-col p-5 @container">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 id={headingId} className="flex items-center gap-1.5 text-[22px] leading-7 font-semibold">
+            <Heading id={headingId} className="flex items-center gap-1.5 text-[22px] leading-7 font-semibold">
               <PinIcon />
               <span className="truncate">{city.name}</span>
-            </h1>
+            </Heading>
             <p className="pl-6 text-[14px] text-on-sky-muted">{countryName(city.country)}</p>
           </div>
           <div className="shrink-0">{saveButton}</div>

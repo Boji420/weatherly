@@ -17,6 +17,9 @@
 // 3. Hover (mouse only): the card under the pointer lifts out of the
 //    stack (+26px right, -10px up, on top of its neighbours), the two
 //    neighbours rise 7px, and its temperature rolls again from 0.
+//
+// Each card is the dashboard's real current-weather card (Part J), drawn
+// at 320 x 400 and scaled down to fit its slanted frame (FitScale).
 //    The cards are inert (see below), so they get no mouse events of
 //    their own: the strip's wrapper watches the pointer and works out
 //    which slanted card is under it (cardUnder, at the bottom).
@@ -33,20 +36,20 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { degrees } from "@/lib/format"
-import { skyFor, skyGradient, skyShade } from "@/lib/sky"
-import { RollingTemperature } from "@/components/weather-ios/rolling-temperature"
-import { CityClock } from "./city-clock"
+import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
+import { FitScale } from "@/components/fit-scale"
+import { CurrentCard } from "@/components/dashboard/current-card"
 
 export type SkyWallCard = {
-  name: string
-  tempC: number
-  description: string
-  icon: string
-  timezoneOffset: number
-  // Today's high and low; null if that city's forecast is missing.
-  range: { highC: number; lowC: number } | null
+  city: CitySearchResult
+  weather: CurrentWeather
+  forecast: ForecastResponse | null // null if that city's forecast failed
 }
+
+// The size each card is drawn at before it is scaled into its frame.
+const CARD_W = 320
+const CARD_H = 400
+const noop = () => {}
 
 // Webflow's measured ratio: the strip moves 0.38px per scrolled px.
 const SLIDE_PER_SCROLL_PX = 0.38
@@ -54,9 +57,9 @@ const SLIDE_PER_SCROLL_PX = 0.38
 export function SkyWallStrip({ cards }: { cards: SkyWallCard[] }) {
   const stripRef = useRef<HTMLUListElement>(null)
   const [lifted, setLifted] = useState<number | null>(null)
-  // How many times each card has been hovered. Used as the number's React
-  // key: a new key remounts it, which makes it roll up from 0 again.
-  const [rolls, setRolls] = useState<number[]>([])
+  // The card whose number is set to 0 for one frame, so it rolls back up
+  // to the real temperature (the card's digits roll on every change).
+  const [zeroed, setZeroed] = useState<number | null>(null)
 
   useEffect(() => {
     const strip = stripRef.current
@@ -111,11 +114,9 @@ export function SkyWallStrip({ cards }: { cards: SkyWallCard[] }) {
 
   function lift(index: number) {
     setLifted(index)
-    setRolls((counts) => {
-      const next = [...counts]
-      next[index] = (next[index] ?? 0) + 1
-      return next
-    })
+    setZeroed(index)
+    // Two frames later (once 0 has been drawn), back to the real number.
+    requestAnimationFrame(() => requestAnimationFrame(() => setZeroed(null)))
   }
 
   return (
@@ -136,7 +137,6 @@ export function SkyWallStrip({ cards }: { cards: SkyWallCard[] }) {
         className="sky-wall flex w-max py-16 max-sm:px-4 sm:relative sm:left-1/2 sm:-translate-x-1/2 sm:py-24"
       >
         {cards.map((card, index) => {
-          const sky = skyFor(card.icon)
           const offset = lifted === null ? 0 : index - lifted
           const style = {
             "--i": index,
@@ -146,36 +146,20 @@ export function SkyWallStrip({ cards }: { cards: SkyWallCard[] }) {
           } as CSSProperties
 
           return (
-            <li key={card.name} className="sky-wall-card shrink-0 max-sm:snap-start" style={style}>
-              <div
-                className="relative isolate flex size-full flex-col overflow-hidden rounded-md p-4 text-on-sky sm:p-5"
-                style={{ backgroundImage: skyGradient(sky) }}
-              >
-                {/* The dashboard's readability shade: deeper on pale skies. */}
-                <span
-                  aria-hidden="true"
-                  className="dash-sky-shade absolute inset-0 -z-10"
-                  style={{ "--shade-k": skyShade(sky) } as CSSProperties}
-                />
-                <span className="text-[15px] leading-tight font-medium sm:text-[20px]">{card.name}</span>
-                <span className="mt-1 font-mono text-[12px] text-on-sky-muted sm:text-[13px]">
-                  <CityClock timezoneOffset={card.timezoneOffset} />
-                </span>
-                <RollingTemperature
-                  key={rolls[index] ?? 0}
-                  valueC={card.tempC}
-                  countUpOnView
-                  className="mt-3 block text-[44px] leading-none font-extralight tracking-[-0.04em] sm:mt-4 sm:text-[64px]"
-                />
-                <span className="mt-2 max-w-[110px] text-[12px] leading-snug font-medium first-letter:uppercase sm:max-w-[160px] sm:text-[15px]">
-                  {card.description}
-                </span>
-                {card.range && (
-                  <span className="mt-1 max-w-[110px] text-[12px] leading-snug sm:max-w-[160px] sm:text-[15px]">
-                    Макс. {degrees(card.range.highC)}&nbsp; Мин. {degrees(card.range.lowC)}
-                  </span>
-                )}
-              </div>
+            <li key={card.city.name} className="sky-wall-card shrink-0 max-sm:snap-start" style={style}>
+              <FitScale width={CARD_W} fitHeight>
+                <div className="dash-v2 dash-static flex flex-col [&>section]:flex-1" style={{ height: CARD_H }}>
+                  <CurrentCard
+                    city={card.city}
+                    state={{ status: "loaded", data: card.weather }}
+                    forecast={card.forecast ? { status: "loaded", data: card.forecast } : { status: "loading" }}
+                    heldTempC={zeroed === index ? 0 : card.weather.tempC}
+                    onRetry={noop}
+                    saveButton={null}
+                    headingLevel="h3"
+                  />
+                </div>
+              </FitScale>
             </li>
           )
         })}

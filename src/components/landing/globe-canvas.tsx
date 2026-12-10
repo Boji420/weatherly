@@ -38,7 +38,7 @@ import { useTheme } from "next-themes"
 import type createGlobe from "cobe"
 import { loops, prefersReducedMotion } from "@/lib/motion"
 import { phiFacing, readGlobePalette as readPalette, type GlobePalette as Palette } from "@/lib/globe"
-import { WeatherIcon } from "@/components/weather-ios/weather-icon"
+import { WeatherIcon } from "@/components/weather-icon"
 import { PauseIcon, PlayIcon } from "./marquee-controls"
 
 type Globe = ReturnType<typeof createGlobe>
