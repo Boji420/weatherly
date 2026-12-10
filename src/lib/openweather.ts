@@ -119,14 +119,63 @@ function numberOrNull(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null
 }
 
+// --- Freshness guard (CLAUDE.md, decided Day 5) -------------------------------
+//
+// The 10-minute cache (`revalidate: 600`) is "stale-while-revalidate": once
+// an answer has expired, Next.js still hands out the OLD copy one more
+// time and fetches a new one in the background for the NEXT visitor.
+// After a quiet spell that old copy can be days old (seen on Day 5: a
+// Plovdiv reading from 7 December served on the 10th).
+//
+// So every answer is checked by looking at the weather data itself, not
+// at the cache: if it is too old, it is thrown away and fetched again
+// straight from OpenWeatherMap (cache: "no-store"), in the same request.
+// The visitor never sees the old copy.
+
+const MAX_READING_AGE_S = 60 * 60 // current weather: observed within 60 min
+const MAX_FORECAST_LAG_S = 3 * 60 * 60 // forecast: first slot at most 3 h ago
+
+function nowSeconds(): number {
+  return Math.floor(Date.now() / 1000)
+}
+
+function isFreshCurrent(raw: OpenWeatherCurrentResponse): boolean {
+  return nowSeconds() - raw.dt <= MAX_READING_AGE_S
+}
+
+function isFreshForecast(raw: OpenWeatherForecastResponse): boolean {
+  const first = raw.list[0]
+  return first !== undefined && nowSeconds() - first.dt <= MAX_FORECAST_LAG_S
+}
+
 // The one place that talks to OpenWeatherMap. It adds the key, units and
 // Bulgarian language, caches for 10 minutes, and turns every failure into
 // one of our own error codes. `isValid` checks the response really has
-// the shape we rely on before anything reads it.
+// the shape we rely on before anything reads it; `isFresh` is the
+// freshness guard above.
 async function callOpenWeather<Raw>(
   endpoint: string,
   params: Record<string, string>,
   isValid: (data: unknown) => data is Raw,
+  isFresh: (data: Raw) => boolean,
+): Promise<Result<Raw>> {
+  const cached = await requestOnce(endpoint, params, isValid, { next: { revalidate: CACHE_SECONDS } })
+  if (!cached.ok || isFresh(cached.data)) return cached
+
+  // Too old: ask OpenWeatherMap directly, skipping the cache. (No URL in
+  // the log: it contains the API key.)
+  console.info("[openweather] cached answer was too old, fetching a fresh one")
+  // If this fails, its error is returned: an honest "service unavailable"
+  // (each section shows "Опитайте отново"), never old weather shown as now.
+  return requestOnce(endpoint, params, isValid, { cache: "no-store" })
+}
+
+// One request to OpenWeatherMap, with the caching given in `init`.
+async function requestOnce<Raw>(
+  endpoint: string,
+  params: Record<string, string>,
+  isValid: (data: unknown) => data is Raw,
+  init: RequestInit,
 ): Promise<Result<Raw>> {
   const apiKey = process.env.OPENWEATHER_API_KEY
   if (!apiKey) {
@@ -145,7 +194,7 @@ async function callOpenWeather<Raw>(
 
   let upstream: Response
   try {
-    upstream = await fetch(url, { next: { revalidate: CACHE_SECONDS } })
+    upstream = await fetch(url, init)
   } catch {
     // Network failure, DNS, timeout. We do not log the error object because
     // some runtimes include the request URL in it, and the URL holds the key.
@@ -186,7 +235,7 @@ export async function fetchCurrentWeather(
       ? { q: location.city }
       : { lat: String(location.lat), lon: String(location.lon) }
 
-  const result = await callOpenWeather(CURRENT_URL, params, isCurrentResponse)
+  const result = await callOpenWeather(CURRENT_URL, params, isCurrentResponse, isFreshCurrent)
   return result.ok ? { ok: true, data: toCurrentWeather(result.data) } : result
 }
 
@@ -196,6 +245,7 @@ export async function fetchForecast(coords: Coordinates): Promise<ForecastResult
     FORECAST_URL,
     { lat: String(coords.lat), lon: String(coords.lon) },
     isForecastResponse,
+    isFreshForecast,
   )
   if (!result.ok) return result
 
