@@ -16,7 +16,10 @@
 //   turns more than 60° away, so the labels never all disappear.
 // - Off screen: the frame loop stops (IntersectionObserver), so a globe
 //   nobody can see costs nothing.
-// - Reduced motion: drawn once, standing still.
+// - Paused with the button (bottom right, same as the orbit's): the loop
+//   stops where it is and carries on from the same spot when played
+//   again. The stars behind it stop too (globals.css, data-paused).
+// - Reduced motion: drawn once, standing still, and no button.
 //
 // The city labels are HTML, not part of the picture. Each marker has an
 // id; cobe keeps an invisible "anchor" on its dot and the browser's CSS
@@ -26,11 +29,12 @@
 // Colours come from CSS variables (globals.css, "The globe") and are
 // read again when the theme changes, so the globe follows light/dark.
 
-import { useEffect, useRef, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { useTheme } from "next-themes"
 import type createGlobe from "cobe"
 import { loops, prefersReducedMotion } from "@/lib/motion"
 import { WeatherIcon } from "@/components/weather-ios/weather-icon"
+import { PauseIcon, PlayIcon } from "./marquee-controls"
 
 type Globe = ReturnType<typeof createGlobe>
 
@@ -73,6 +77,11 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const globeRef = useRef<Globe | null>(null)
   const { resolvedTheme } = useTheme()
+  const [paused, setPaused] = useState(false)
+  // The button lives outside the effect below, so it reaches the loop
+  // through these refs: one says "paused", one holds play() and stop().
+  const pausedRef = useRef(false)
+  const loopRef = useRef<{ play: () => void; stop: () => void } | null>(null)
 
   useEffect(() => {
     const stage = stageRef.current
@@ -107,7 +116,7 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
       globeRef.current?.update({ phi })
     }
     function play() {
-      if (reduced || frame || !globeRef.current) return
+      if (reduced || pausedRef.current || frame || !onScreen || !globeRef.current) return
       lastTime = 0
       frame = requestAnimationFrame(tick)
     }
@@ -115,6 +124,8 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
       cancelAnimationFrame(frame)
       frame = 0
     }
+
+    loopRef.current = { play, stop }
 
     async function load() {
       loading = true
@@ -166,10 +177,21 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
       observer.disconnect()
       resizer.disconnect()
       stop()
+      loopRef.current = null
       globeRef.current?.destroy()
       globeRef.current = null
     }
   }, [markers, labels])
+
+  // The button was pressed: stop the loop, or start it again from the
+  // same point of the sway.
+  useEffect(() => {
+    pausedRef.current = paused
+    if (paused) loopRef.current?.stop()
+    else loopRef.current?.play()
+  }, [paused])
+
+  const pauseLabel = paused ? "Пусни анимацията" : "Спри анимацията"
 
   // Theme switched: read the colours again (after the new theme's class
   // is on <html>) and repaint.
@@ -189,7 +211,7 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
   }, [resolvedTheme, markers, labels])
 
   return (
-    <div ref={stageRef} className="globe-stage absolute inset-0">
+    <div ref={stageRef} className="globe-stage absolute inset-0" data-paused={paused || undefined}>
       {/* The canvas's parent must be positioned: cobe places the label
           anchors inside it, in % of its size. */}
       <div className="absolute top-0 left-1/2 aspect-square w-[520px] -translate-x-1/2 sm:w-[1100px]">
@@ -218,6 +240,17 @@ export function GlobeCanvas({ markers, labels }: { markers: GlobeMarker[]; label
           </div>
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={() => setPaused((value) => !value)}
+        aria-pressed={paused}
+        aria-label={pauseLabel}
+        title={pauseLabel}
+        className="absolute right-0 bottom-6 z-20 inline-flex size-8 items-center justify-center rounded-full border border-on-sky/25 bg-night/70 text-on-sky/70 transition-colors dark:bg-surface/80 motion-ui hover:text-on-sky motion-reduce:hidden"
+      >
+        {paused ? <PlayIcon /> : <PauseIcon />}
+      </button>
     </div>
   )
 }

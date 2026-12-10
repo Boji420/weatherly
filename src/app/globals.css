@@ -928,6 +928,11 @@ body {
   animation: shooting-star 10s linear 3s infinite;
 }
 
+/* The globe's pause button (globe-canvas.tsx) stops the stars too. */
+section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
+  animation-play-state: paused;
+}
+
 /* Reduced motion: still stars, no shooting star. */
 @media (prefers-reduced-motion: reduce) {
   .star,
