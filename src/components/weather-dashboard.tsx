@@ -145,9 +145,7 @@ export function WeatherDashboard({ favorites, email }: Props) {
               <SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />
             }
           />
-          <div style={{ gridArea: "map" }} className="min-w-0">
-            <WeatherMap lat={city.lat} lon={city.lon} />
-          </div>
+          <WeatherMap lat={city.lat} lon={city.lon} />
           <HourlyCard forecast={forecast.state} cityKey={`${city.lat},${city.lon}`} onRetry={forecast.retry} />
           <DailyCard forecast={forecast.state} current={current.state} onRetry={forecast.retry} />
           <AirCard air={air.state} onRetry={air.retry} />
