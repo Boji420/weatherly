@@ -77,12 +77,17 @@ export function toDaily(
         : best,
     )
 
+    // The wettest reading of the day (the first one, if several tie).
+    const wettest = readings.reduce((best, r) => (r.pop > best.pop ? r : best))
+
     days.push({
       date,
       minC: Math.min(...readings.map((r) => r.main.temp_min)),
       maxC: Math.max(...readings.map((r) => r.main.temp_max)),
       icon: midday.weather[0]?.icon ?? "",
       condition: midday.weather[0]?.description ?? "",
+      maxPop: wettest.pop,
+      maxPopTime: wettest.dt,
     })
   }
 

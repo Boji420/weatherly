@@ -937,31 +937,37 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   15. Lift on hover (spec B8): the city cards rise 4px and gain the
-   floating shadow. Only transform and opacity move: the shadow is drawn
-   once on a layer behind the card and only its opacity changes, which
-   is far cheaper than animating box-shadow itself. Mouse devices only.
+   15b. Sky wall (spec G2, Webflow's measured wall): every card skewed
+   29.5°, overlapping its neighbour, each 4px further back. Later cards
+   are drawn on top, so each card's left part (where its text is) shows.
+   Phone: 200x250 cards, 130px apart. From 640px: 300x370, 190px apart.
+   The hover offsets (--hover-x/y) are set by sky-wall-strip.tsx.
    -------------------------------------------------------------------------- */
 
-.lift {
-  transition: translate var(--motion-ui-slow-duration) var(--motion-ui-slow-ease);
+.sky-wall {
+  perspective: 2200px;
 }
-.lift::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  border-radius: inherit;
-  box-shadow: var(--shadow-float);
-  opacity: 0;
-  transition: opacity var(--motion-ui-slow-duration) var(--motion-ui-slow-ease);
+.sky-wall-card {
+  width: 200px;
+  height: 250px;
+  transform: translate(var(--hover-x, 0px), var(--hover-y, 0px)) translateZ(calc(var(--i) * -4px)) skewY(29.5deg);
+  transition: transform var(--motion-wall-hover-duration) var(--motion-wall-hover-ease);
 }
-@media (hover: hover) and (pointer: fine) {
-  .lift:hover {
-    translate: 0 -4px;
+.sky-wall-card + .sky-wall-card {
+  margin-left: -70px;
+}
+@media (min-width: 640px) {
+  .sky-wall-card {
+    width: 300px;
+    height: 370px;
   }
-  .lift:hover::after {
-    opacity: 1;
+  .sky-wall-card + .sky-wall-card {
+    margin-left: -110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-wall-card {
+    transition: none;
   }
 }
 

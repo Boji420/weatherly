@@ -8,22 +8,23 @@
 //   flash of the wrong buttons;
 // - Sofia's current weather and forecast, for the hero's live line and
 //   the product panel;
-// - the current weather of the 12 marquee cities and the 3 city cards
-//   (lib/landing-data.ts).
+// - the current weather AND the forecast of the 12 marquee cities
+//   (lib/landing-data.ts), which also fill the sky wall.
 // The weather requests are cached for 10 minutes and shared by every
-// visitor: at most ~15 OpenWeatherMap calls per 10 minutes in total,
+// visitor: at most 24 OpenWeatherMap calls per 10 minutes in total
+// (Sofia's two are the same requests as the hero's),
 // however many people open the page. All of it is fetched at the same
 // time (Promise.all), not one after the other. If a piece is missing, the
 // part that needs it is left out: never a broken number.
 //
 // The page, top to bottom (build spec Part B):
 // header · hero · product panel · city marquee · statement + 24h curve ·
-// bento "Функции" · "Как работи" · night stats · city cards · final CTA ·
+// bento "Функции" · "Как работи" · night stats · sky wall · final CTA ·
 // footer. Lenis smooth scrolling (SmoothScroll) runs on this page only.
 
 import { createClient } from "@/lib/supabase/server"
 import { fetchCurrentWeather, fetchForecast } from "@/lib/openweather"
-import { CARD_CITIES, fetchCitiesWeather, MARQUEE_CITIES, SOFIA } from "@/lib/landing-data"
+import { fetchCitiesForecast, fetchCitiesWeather, MARQUEE_CITIES, SOFIA } from "@/lib/landing-data"
 import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/landing/hero"
 import { ProductPanel } from "@/components/landing/product-panel"
@@ -33,7 +34,7 @@ import { BentoSection } from "@/components/landing/bento-section"
 import { HowItWorks } from "@/components/landing/how-it-works"
 import { SmoothScroll } from "@/components/landing/smooth-scroll"
 import { NightStats } from "@/components/landing/night-stats"
-import { CityCards } from "@/components/landing/city-cards"
+import { SkyWall } from "@/components/landing/sky-wall"
 import { FinalCta } from "@/components/landing/final-cta"
 import { SiteFooter } from "@/components/site-footer"
 
@@ -50,13 +51,13 @@ export default async function Home() {
     sofia,
     sofiaForecast,
     marqueeCities,
-    cardCities,
+    cityForecasts,
   ] = await Promise.all([
     supabase.auth.getUser(),
     fetchCurrentWeather(SOFIA),
     fetchForecast(SOFIA),
     fetchCitiesWeather(MARQUEE_CITIES),
-    fetchCitiesWeather(CARD_CITIES),
+    fetchCitiesForecast(MARQUEE_CITIES),
   ])
 
   return (
@@ -81,7 +82,7 @@ export default async function Home() {
         />
         <HowItWorks />
         <NightStats />
-        <CityCards cities={cardCities} />
+        <SkyWall cities={marqueeCities} forecasts={cityForecasts} isLoggedIn={user !== null} />
         <FinalCta sofia={sofia.ok ? sofia.data : null} isLoggedIn={user !== null} />
       </main>
       <SiteFooter />

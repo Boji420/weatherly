@@ -90,6 +90,10 @@ export type DailyForecast = {
   maxC: number
   icon: string // from the reading closest to local midday
   condition: string
+  // The day's wettest 3-hour reading: its chance of rain (0 to 1) and its
+  // time (Unix seconds, UTC). For the landing page's "Ще вали ли утре?".
+  maxPop: number
+  maxPopTime: number
 }
 
 // What /api/forecast returns.

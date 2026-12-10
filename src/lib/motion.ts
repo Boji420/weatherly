@@ -43,6 +43,9 @@ export const motion = {
   // SVG lines drawing themselves: the 24h chart, then the diagram.
   drawChart: { duration: 1200, ease: [0.25, 1, 0.5, 1] },
   drawDiagram: { duration: 2500, ease: [0.25, 1, 0.5, 1] },
+  // A sky-wall card lifting out of the stack on hover (Webflow, spec G2):
+  // 400ms on the ui-slow curve.
+  wallHover: { duration: 400, ease: [0.25, 1, 0.5, 1] },
   // Day sky <-> night sky in the hero panel when the theme changes
   // (build spec Part D). A plain smooth in-and-out.
   crossfade: { duration: 600, ease: [0.4, 0, 0.2, 1] },

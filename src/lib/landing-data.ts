@@ -1,5 +1,6 @@
-// The live weather the landing page shows besides Sofia: the cities in
-// the marquee (spec B3) and, later, the three city cards (B8).
+// The live weather the landing page shows besides Sofia: the 12 cities
+// of the marquee (spec B3). The same 12 fill the sky wall (G2) and the
+// globe's markers (H1); four of them are the orbit card's tabs (G1).
 //
 // SERVER ONLY (build spec Part F, item 4): the landing page fetches all
 // of this once, on the server, and passes it down. Every request goes
@@ -13,8 +14,9 @@
 // OpenWeatherMap's lang=bg would return.
 
 import "server-only"
-import { fetchCurrentWeather, type Coordinates } from "@/lib/openweather"
-import type { CurrentWeather } from "@/types/weather"
+import { fetchCurrentWeather, fetchForecast, type Coordinates } from "@/lib/openweather"
+import { cityToday } from "@/lib/format"
+import type { CurrentWeather, ForecastResponse } from "@/types/weather"
 
 export type NamedCity = Coordinates & { name: string }
 
@@ -51,11 +53,31 @@ export async function fetchCitiesWeather(cities: NamedCity[]): Promise<CityWeath
   })
 }
 
-// The three live city cards (spec B8): one warm, one far east, one cold
-// north, so the three skies differ. Tokyo's coordinates match the
-// marquee's, so it is the same cached request.
-export const CARD_CITIES: NamedCity[] = [
-  { name: "Атина", lat: 37.9838, lon: 23.7275 },
-  { name: "Токио", lat: 35.6762, lon: 139.6503 },
-  { name: "Осло", lat: 59.9139, lon: 10.7522 },
-]
+// The forecasts for the same 12 cities: today's high/low on the sky wall
+// (G2) and the 3-day table in the orbit card (G1, four of these cities).
+// Same cache rules as above; Sofia's is the same request as the hero's.
+// A city whose forecast fails is simply missing from the result.
+export async function fetchCitiesForecast(cities: NamedCity[]): Promise<Record<string, ForecastResponse>> {
+  const results = await Promise.all(
+    cities.map((city) => fetchForecast({ lat: city.lat, lon: city.lon })),
+  )
+  const byName: Record<string, ForecastResponse> = {}
+  results.forEach((result, index) => {
+    const city = cities[index]
+    if (result.ok && city) byName[city.name] = result.data
+  })
+  return byName
+}
+
+// Today's high and low in the city's own calendar, widened by the
+// reading right now (the same rule as the dashboard): the forecast's
+// range starts at the next 3-hour slot, so a warmer "now" would otherwise
+// sit outside its own day's range. null when the forecast is missing.
+export function todayRange(
+  weather: CurrentWeather,
+  forecast: ForecastResponse | undefined,
+): { highC: number; lowC: number } | null {
+  const today = forecast?.daily.find((day) => day.date === cityToday(weather.timezoneOffset))
+  if (!today) return null
+  return { highC: Math.max(weather.tempC, today.maxC), lowC: Math.min(weather.tempC, today.minC) }
+}
