@@ -43,6 +43,12 @@ export const motion = {
   // SVG lines drawing themselves: the 24h chart, then the diagram.
   drawChart: { duration: 1200, ease: [0.25, 1, 0.5, 1] },
   drawDiagram: { duration: 2500, ease: [0.25, 1, 0.5, 1] },
+  // Day sky <-> night sky in the hero panel when the theme changes
+  // (build spec Part D). A plain smooth in-and-out.
+  crossfade: { duration: 600, ease: [0.4, 0, 0.2, 1] },
+  // The painted clouds drifting one way and back (spec Part D: 40-60s).
+  // A gentle in-and-out curve, so the turn at each end is invisible.
+  drift: { duration: 50_000, ease: [0.45, 0, 0.55, 1] },
 } as const satisfies Record<string, MotionToken>
 
 // The gap between items that arrive one after another (lists, stats).
@@ -62,6 +68,14 @@ export const loops = {
 } as const
 
 export type MotionName = keyof typeof motion
+
+// Rolling digits (NumberFlow): the clock and the counting temperatures.
+// NumberFlow would otherwise use its own default timing.
+export const numberFlowTiming = {
+  transformTiming: { duration: motion.nudge.duration, easing: `cubic-bezier(${motion.nudge.ease.join(", ")})` },
+  spinTiming: { duration: motion.nudge.duration, easing: `cubic-bezier(${motion.nudge.ease.join(", ")})` },
+  opacityTiming: { duration: motion.ui.duration, easing: `cubic-bezier(${motion.ui.ease.join(", ")})` },
+} as const
 
 // "cubic-bezier(0.4, 0, 0.2, 1)": the same curve in the format CSS reads.
 export function cssEase(name: MotionName): string {

@@ -1,11 +1,13 @@
-// Current weather from OpenWeatherMap, for SERVER code only.
+// OpenWeatherMap, for SERVER code only: current weather and the 5-day
+// forecast.
 //
-// Two places need it:
-// - the /api/weather route (the dashboard asks it from the browser)
+// Two places need them:
+// - the /api/weather and /api/forecast routes (the dashboard asks them
+//   from the browser)
 // - the landing page, which fetches Sofia on the server and sends the
 //   finished HTML (build spec Part F, item 4)
-// Both call this one function, so the key handling, the caching and the
-// error mapping exist exactly once.
+// Both call these functions, so the key handling, the caching and the
+// error mapping exist exactly once (in callOpenWeather below).
 //
 // "server-only" makes the build FAIL if a browser component ever imports
 // this file. That is a second lock on the API key, on top of it having
@@ -13,20 +15,33 @@
 
 import "server-only"
 import type { ApiErrorCode } from "@/lib/errors"
-import type { CurrentWeather, OpenWeatherCurrentResponse } from "@/types/weather"
+import { toDaily, toHourly } from "@/lib/forecast"
+import type {
+  CurrentWeather,
+  ForecastResponse,
+  OpenWeatherCurrentResponse,
+  OpenWeatherForecastResponse,
+} from "@/types/weather"
 
-const UPSTREAM_URL = "https://api.openweathermap.org/data/2.5/weather"
+// Only the free endpoints. /data/3.0/onecall needs a payment card, which
+// the brief forbids.
+const CURRENT_URL = "https://api.openweathermap.org/data/2.5/weather"
+const FORECAST_URL = "https://api.openweathermap.org/data/2.5/forecast"
 const CACHE_SECONDS = 600 // 10 minutes: protects the free quota
 
 export type WeatherLocation = { city: string } | { lat: number; lon: number }
 
 // Either the weather, or a deliberate error: an HTTP status for our own
 // response plus a stable code. Never the upstream's raw error.
-export type CurrentWeatherResult =
-  | { ok: true; data: CurrentWeather }
-  | { ok: false; status: number; code: ApiErrorCode; message: string }
+export type Coordinates = { lat: number; lon: number }
 
-function fail(status: number, code: ApiErrorCode, message: string): CurrentWeatherResult {
+export type Failure = { ok: false; status: number; code: ApiErrorCode; message: string }
+export type Result<T> = { ok: true; data: T } | Failure
+
+export type CurrentWeatherResult = Result<CurrentWeather>
+export type ForecastResult = Result<ForecastResponse>
+
+function fail(status: number, code: ApiErrorCode, message: string): Failure {
   return { ok: false, status, code, message }
 }
 
@@ -50,6 +65,28 @@ function isCurrentResponse(data: unknown): data is OpenWeatherCurrentResponse {
   )
 }
 
+function isForecastResponse(data: unknown): data is OpenWeatherForecastResponse {
+  if (typeof data !== "object" || data === null) return false
+  const d = data as Record<string, unknown>
+  const city = d.city as Record<string, unknown> | undefined
+  if (typeof city?.timezone !== "number" || !Array.isArray(d.list)) return false
+
+  // Every reading must have what lib/forecast.ts reads.
+  return d.list.every((raw: unknown) => {
+    if (typeof raw !== "object" || raw === null) return false
+    const item = raw as Record<string, unknown>
+    const main = item.main as Record<string, unknown> | undefined
+    return (
+      typeof item.dt === "number" &&
+      typeof item.pop === "number" &&
+      Array.isArray(item.weather) &&
+      typeof main?.temp === "number" &&
+      typeof main?.temp_min === "number" &&
+      typeof main?.temp_max === "number"
+    )
+  })
+}
+
 // Translates OpenWeatherMap's shape into ours.
 function toCurrentWeather(raw: OpenWeatherCurrentResponse): CurrentWeather {
   const condition = raw.weather[0]
@@ -70,9 +107,15 @@ function toCurrentWeather(raw: OpenWeatherCurrentResponse): CurrentWeather {
   }
 }
 
-export async function fetchCurrentWeather(
-  location: WeatherLocation,
-): Promise<CurrentWeatherResult> {
+// The one place that talks to OpenWeatherMap. It adds the key, units and
+// Bulgarian language, caches for 10 minutes, and turns every failure into
+// one of our own error codes. `isValid` checks the response really has
+// the shape we rely on before anything reads it.
+async function callOpenWeather<Raw>(
+  endpoint: string,
+  params: Record<string, string>,
+  isValid: (data: unknown) => data is Raw,
+): Promise<Result<Raw>> {
   const apiKey = process.env.OPENWEATHER_API_KEY
   if (!apiKey) {
     // Logs the fact, never the value.
@@ -82,13 +125,8 @@ export async function fetchCurrentWeather(
 
   // URLSearchParams encodes special characters, so "São Paulo" or
   // "Велико Търново" reach the API intact.
-  const url = new URL(UPSTREAM_URL)
-  if ("city" in location) {
-    url.searchParams.set("q", location.city)
-  } else {
-    url.searchParams.set("lat", String(location.lat))
-    url.searchParams.set("lon", String(location.lon))
-  }
+  const url = new URL(endpoint)
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value)
   url.searchParams.set("units", "metric")
   url.searchParams.set("lang", "bg")
   url.searchParams.set("appid", apiKey)
@@ -121,10 +159,41 @@ export async function fetchCurrentWeather(
   } catch {
     return fail(502, "UPSTREAM_UNAVAILABLE", "Weather service unavailable")
   }
-  if (!isCurrentResponse(data)) {
+  if (!isValid(data)) {
     console.error("[openweather] OpenWeatherMap response had an unexpected shape")
     return fail(502, "UPSTREAM_UNAVAILABLE", "Weather service unavailable")
   }
+  return { ok: true, data }
+}
 
-  return { ok: true, data: toCurrentWeather(data) }
+export async function fetchCurrentWeather(
+  location: WeatherLocation,
+): Promise<CurrentWeatherResult> {
+  const params: Record<string, string> =
+    "city" in location
+      ? { q: location.city }
+      : { lat: String(location.lat), lon: String(location.lon) }
+
+  const result = await callOpenWeather(CURRENT_URL, params, isCurrentResponse)
+  return result.ok ? { ok: true, data: toCurrentWeather(result.data) } : result
+}
+
+// 40 readings, one every 3 hours, turned into the next 24 hours and 5 days.
+export async function fetchForecast(coords: Coordinates): Promise<ForecastResult> {
+  const result = await callOpenWeather(
+    FORECAST_URL,
+    { lat: String(coords.lat), lon: String(coords.lon) },
+    isForecastResponse,
+  )
+  if (!result.ok) return result
+
+  const offset = result.data.city.timezone
+  return {
+    ok: true,
+    data: {
+      timezoneOffset: offset,
+      hourly: toHourly(result.data.list),
+      daily: toDaily(result.data.list, offset),
+    },
+  }
 }

@@ -14,6 +14,7 @@
 
 import { useSyncExternalStore } from "react"
 import NumberFlow, { NumberFlowGroup } from "@number-flow/react"
+import { numberFlowTiming } from "@/lib/motion"
 
 // Sofia's wall clock, whatever timezone the visitor's computer is in.
 const sofiaTime = new Intl.DateTimeFormat("bg-BG", {
@@ -58,13 +59,13 @@ export function SofiaClock() {
     // that changes every second would only be noise.
     <span aria-hidden="true" className="inline-flex w-[8ch]">
       <NumberFlowGroup>
-        <NumberFlow value={part("hour")} format={twoDigits} trend={1} digits={{ 1: { max: 2 } }} />
+        <NumberFlow {...numberFlowTiming} value={part("hour")} format={twoDigits} trend={1} digits={{ 1: { max: 2 } }} />
         :
         {/* digits: the tens of minutes and seconds only go up to 5, so
             59 -> 00 rolls forward like a real clock. */}
-        <NumberFlow value={part("minute")} format={twoDigits} trend={1} digits={{ 1: { max: 5 } }} />
+        <NumberFlow {...numberFlowTiming} value={part("minute")} format={twoDigits} trend={1} digits={{ 1: { max: 5 } }} />
         :
-        <NumberFlow value={part("second")} format={twoDigits} trend={1} digits={{ 1: { max: 5 } }} />
+        <NumberFlow {...numberFlowTiming} value={part("second")} format={twoDigits} trend={1} digits={{ 1: { max: 5 } }} />
       </NumberFlowGroup>
     </span>
   )

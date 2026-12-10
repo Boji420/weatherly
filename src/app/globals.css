@@ -44,6 +44,12 @@
      it darkens into that colour (deep violet, deep blue...). */
   --headline-ink: #3a3c47;
   --headline-blend: multiply;
+  /* iOS-style weather surfaces (spec Part C). */
+  --on-sky: #ffffff; /* text drawn straight on a weather sky */
+  --on-sky-muted: rgba(255, 255, 255, 0.72);
+  --glass: rgba(255, 255, 255, 0.55); /* frosted card fill */
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --device-frame: #1c1c21; /* the phone's bezel in the hero */
   color-scheme: light; /* native scrollbars and form controls match */
 }
 
@@ -62,6 +68,11 @@
      with what is behind it, so over the aurora it picks up its colour. */
   --headline-ink: #bebcba;
   --headline-blend: screen;
+  --on-sky: #edecec; /* cream, never pure white in dark mode */
+  --on-sky-muted: rgba(237, 236, 236, 0.72);
+  --glass: rgba(27, 25, 19, 0.55);
+  --glass-border: rgba(237, 236, 236, 0.1);
+  --device-frame: #2c2a24;
   color-scheme: dark;
 }
 
@@ -108,6 +119,9 @@
   --color-sky-pink: var(--sky-pink);
   --color-sky-violet: var(--sky-violet);
   --color-sky-blue: var(--sky-blue);
+  --color-on-sky: var(--on-sky);
+  --color-on-sky-muted: var(--on-sky-muted);
+  --color-device-frame: var(--device-frame);
 
   /* Fonts (spec A1), loaded in layout.tsx: font-sans, font-mono. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -453,7 +467,9 @@
   ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -482,4 +498,173 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Weather: iOS-style skies, glass, and scaled previews (spec Part C, B2)
+   -------------------------------------------------------------------------- */
+
+/* The sky behind the weather, one per condition and day/night, top to
+   bottom. src/lib/sky.ts picks the right one from OpenWeatherMap's icon
+   code ("04n" = clouds, night). Used by the hero window now and by the
+   dashboard background in the restyle stage. */
+:root {
+  --ios-sky-clear-day: linear-gradient(180deg, #2e7bd6, #7fb7ec);
+  --ios-sky-clear-night: linear-gradient(180deg, #0b1532, #26365f);
+  --ios-sky-partly-day: linear-gradient(180deg, #4583c6, #93b8dd);
+  --ios-sky-partly-night: linear-gradient(180deg, #121b36, #2d3a5c);
+  --ios-sky-cloudy-day: linear-gradient(180deg, #61758d, #9cadbf);
+  --ios-sky-cloudy-night: linear-gradient(180deg, #1a202c, #363f50);
+  --ios-sky-rain-day: linear-gradient(180deg, #4b5f73, #7f93a6);
+  --ios-sky-rain-night: linear-gradient(180deg, #121822, #2a3341);
+  --ios-sky-storm-day: linear-gradient(180deg, #363d4c, #5d667a);
+  --ios-sky-storm-night: linear-gradient(180deg, #0e1119, #252a37);
+  --ios-sky-snow-day: linear-gradient(180deg, #7f97b3, #b9c8d8);
+  --ios-sky-snow-night: linear-gradient(180deg, #222b3d, #44506a);
+  --ios-sky-fog-day: linear-gradient(180deg, #7f8a96, #b3bcc5);
+  --ios-sky-fog-night: linear-gradient(180deg, #262a31, #434852);
+  /* Cold -> warm, for the 5-day range bars: our sky colours reversed. */
+  --temp-gradient: linear-gradient(
+    90deg,
+    var(--sky-blue),
+    var(--sky-violet),
+    var(--sky-pink),
+    var(--sky-peach)
+  );
+}
+
+/* Frosted glass card (spec Part C): see-through fill, the sky blurred
+   behind it, a thin light edge. Sizes use --spacing so the card scales
+   inside the hero preview (see "scaled previews" below). */
+@utility glass {
+  background-color: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(calc(var(--spacing) * 6));
+  backdrop-filter: blur(calc(var(--spacing) * 6));
+}
+
+/* Scaled previews. The hero window and phone show the real weather
+   components, shrunk like a picture to fit the screen, with no
+   JavaScript. How: Tailwind measures every padding, gap, width and height
+   in steps of --spacing (normally 4px: p-6 = 6 steps = 24px). Inside a
+   preview, --spacing is redefined as a slice of the preview's width
+   (cqw = 1% of the container's width), so every step shrinks together.
+   fs-* and radius-* do the same for font sizes and corners:
+   fs-112 = 112px at full size, smaller in a smaller window. */
+@utility fs-* {
+  font-size: calc(var(--spacing) * --value(number) / 4);
+}
+@utility radius-* {
+  border-radius: calc(var(--spacing) * --value(number) / 4);
+}
+
+/* --------------------------------------------------------------------------
+   9. Scroll reveal (spec A5 `reveal`): fade in and slide 24px into place
+   when the element first comes into view. reveal.tsx marks it
+   data-revealed. The hidden starting state only applies when JavaScript
+   runs (`scripting: enabled`) and motion is welcome: without JS, or with
+   reduced motion, everything is simply visible from the start.
+   -------------------------------------------------------------------------- */
+
+.reveal {
+  transition-property: opacity, translate;
+  transition-duration: var(--motion-reveal-duration);
+  transition-timing-function: var(--motion-reveal-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal:not([data-revealed]) {
+    opacity: 0;
+    translate: var(--reveal-x, 0px) var(--reveal-y, 24px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. The painted sky in the hero panel (spec Part D)
+   One palette per weather family, a day version and a night version.
+   painted-sky.tsx draws hills, glow, clouds and stars in var(--p-*).
+   -------------------------------------------------------------------------- */
+
+[data-paint="clear"] .paint-day {
+  --p-top: #5b9bd5; --p-bottom: #f3d9b1; --p-glow: #fff1c4;
+  --p-cloud: #ffffff; --p-cloud-opacity: 0.7; --p-stars: 0;
+  --p-far: #a9bcd0; --p-mid: #7d9a86; --p-near: #4e6b55;
+}
+[data-paint="clear"] .paint-night {
+  --p-top: #0a1230; --p-bottom: #2b3a6b; --p-glow: #dfe6ff;
+  --p-cloud: #46527a; --p-cloud-opacity: 0.35; --p-stars: 1;
+  --p-far: #26345c; --p-mid: #1a2546; --p-near: #101831;
+}
+[data-paint="cloudy"] .paint-day {
+  --p-top: #8fa7c0; --p-bottom: #e3e6e8; --p-glow: #fbf3df;
+  --p-cloud: #f4f6f8; --p-cloud-opacity: 0.85; --p-stars: 0;
+  --p-far: #a3afbb; --p-mid: #80908a; --p-near: #56645e;
+}
+[data-paint="cloudy"] .paint-night {
+  --p-top: #141b30; --p-bottom: #33405e; --p-glow: #b8c2e0;
+  --p-cloud: #4a5573; --p-cloud-opacity: 0.6; --p-stars: 0.35;
+  --p-far: #2a3550; --p-mid: #1e2740; --p-near: #141b2e;
+}
+[data-paint="rain"] .paint-day {
+  --p-top: #66778a; --p-bottom: #b8c2cb; --p-glow: #e3e8ee;
+  --p-cloud: #9aa7b4; --p-cloud-opacity: 0.85; --p-stars: 0;
+  --p-far: #7f8d99; --p-mid: #5d6e6c; --p-near: #3d4b4a;
+}
+[data-paint="rain"] .paint-night {
+  --p-top: #0e131e; --p-bottom: #28313f; --p-glow: #8792a6;
+  --p-cloud: #343d4d; --p-cloud-opacity: 0.7; --p-stars: 0;
+  --p-far: #222b39; --p-mid: #19212d; --p-near: #10161f;
+}
+[data-paint="snow"] .paint-day {
+  --p-top: #a9bdd3; --p-bottom: #f2f5f8; --p-glow: #ffffff;
+  --p-cloud: #ffffff; --p-cloud-opacity: 0.8; --p-stars: 0;
+  --p-far: #c7d3df; --p-mid: #dfe6ee; --p-near: #f4f7fa;
+}
+[data-paint="snow"] .paint-night {
+  --p-top: #1a2440; --p-bottom: #4a5a7d; --p-glow: #e0e8ff;
+  --p-cloud: #5d6a8a; --p-cloud-opacity: 0.5; --p-stars: 0.3;
+  --p-far: #6f7fa0; --p-mid: #8a99b8; --p-near: #a9b6cf;
+}
+[data-paint="fog"] .paint-day {
+  --p-top: #b7c0c8; --p-bottom: #e6e9ec; --p-glow: #f6f6f2;
+  --p-cloud: #eef0f2; --p-cloud-opacity: 0.9; --p-stars: 0;
+  --p-far: #c9cfd5; --p-mid: #aeb6bc; --p-near: #8d969c;
+}
+[data-paint="fog"] .paint-night {
+  --p-top: #1d2128; --p-bottom: #3c424c; --p-glow: #9aa1ad;
+  --p-cloud: #4b515b; --p-cloud-opacity: 0.7; --p-stars: 0;
+  --p-far: #353a43; --p-mid: #2b3038; --p-near: #20242b;
+}
+
+/* Day <-> night crossfade when the theme changes (crossfade token).
+   !important on purpose: next-themes switches ALL transitions off for a
+   moment while the theme changes (so the rest of the page snaps cleanly);
+   this one transition is meant to survive that. */
+.paint-crossfade {
+  transition: opacity var(--motion-crossfade-duration)
+    var(--motion-crossfade-ease) !important;
+}
+
+/* The cloud layer drifts a little to one side and back (drift token).
+   Only the cloud layer moves, as one whole picture, so the browser can
+   slide it without redrawing the painting. */
+@keyframes painted-drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -6% 0;
+  }
+}
+.painted-clouds {
+  animation: painted-drift var(--motion-drift-duration)
+    var(--motion-drift-ease) infinite alternate;
+  will-change: translate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paint-crossfade {
+    transition-duration: 0.01ms !important;
+  }
 }

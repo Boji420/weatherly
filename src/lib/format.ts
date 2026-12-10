@@ -64,6 +64,25 @@ function fromDateKey(dateKey: string): Date {
   return new Date(`${dateKey}T00:00:00Z`)
 }
 
+const weekdayShortFormat = new Intl.DateTimeFormat("bg-BG", { weekday: "short", timeZone: "UTC" })
+const hourOnlyFormat = new Intl.DateTimeFormat("bg-BG", {
+  hour: "2-digit",
+  hourCycle: "h23",
+  timeZone: "UTC",
+})
+
+// "пт": short weekday, from Intl (never a hand-written list).
+export function weekdayShort(dateKey: string): string {
+  return weekdayShortFormat.format(fromDateKey(dateKey))
+}
+
+// "14": just the hour, in the city's local time (for compact strips).
+// formatToParts picks the number alone, without the "ч." Intl adds.
+export function cityHour(unixSeconds: number, timezoneOffset: number): string {
+  const parts = hourOnlyFormat.formatToParts(new Date((unixSeconds + timezoneOffset) * 1000))
+  return parts.find((part) => part.type === "hour")?.value ?? ""
+}
+
 // "четвъртък"
 export function weekdayName(dateKey: string): string {
   return weekdayFormat.format(fromDateKey(dateKey))

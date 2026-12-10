@@ -11,7 +11,10 @@
 import { useState } from "react"
 import { motion, motionVar, type MotionName } from "@/lib/motion"
 
-const NAMES = Object.keys(motion) as MotionName[]
+// Only the short ones: a 50-second drift would just look frozen here.
+const NAMES = (Object.keys(motion) as MotionName[]).filter(
+  (name) => motion[name].duration <= 3000,
+)
 
 export function MotionDemo() {
   const [moved, setMoved] = useState(false)
