@@ -17,6 +17,7 @@
 // we add none of our own.
 
 import { useState, useSyncExternalStore } from "react"
+import { cardPlacement } from "@/components/dashboard/dash-card"
 
 // Ventusky's own layer ids, as they appear in its URL (?l=...).
 // Verified on ventusky.com (Day 4) by switching layers and reading the
@@ -64,8 +65,8 @@ export function WeatherMap({ lat, lon, className }: Props) {
   return (
     <section
       aria-labelledby="map-heading"
-      style={{ gridArea: "map" }}
-      className={`flex min-w-0 flex-col rounded-lg border border-dash-line bg-dash-card p-2 shadow-dash ${className ?? ""}`}
+      style={cardPlacement("map")}
+      className={`dash-rise flex min-w-0 flex-col rounded-lg border border-dash-line bg-dash-card p-2 shadow-dash ${className ?? ""}`}
     >
       <h2 id="map-heading" className="sr-only">
         Карта

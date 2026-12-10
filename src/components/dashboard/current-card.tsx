@@ -26,6 +26,7 @@ import { RollingTemperature } from "@/components/weather-ios/rolling-temperature
 import { WeatherIcon } from "@/components/weather-ios/weather-icon"
 import { SectionError } from "@/components/section-error"
 import { WeatherParticles } from "./weather-particles"
+import { cardPlacement } from "./dash-card"
 
 type Props = {
   city: CitySearchResult
@@ -53,8 +54,8 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
     <section
       aria-labelledby="current-city"
       aria-busy={state.status === "loading"}
-      style={{ gridArea: "current" }}
-      className="relative isolate flex min-h-[400px] flex-col overflow-hidden rounded-lg text-on-sky xl:min-h-0"
+      style={cardPlacement("current")}
+      className="dash-rise relative isolate flex min-h-[400px] flex-col overflow-hidden rounded-lg text-on-sky xl:min-h-0"
     >
       {/* The sky: painted once the city's weather is known; a calm neutral
           gradient while loading or after an error. */}

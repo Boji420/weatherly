@@ -1256,6 +1256,16 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
    17. Dashboard v2, the "weather console" (spec Part J)
    -------------------------------------------------------------------------- */
 
+/* J10: first load, each card rises 24px and fades in, 40ms after the one
+   before it (--rise-i is set by cardPlacement in dash-card.tsx). Same
+   keyframes and reveal token as before. Reduced motion: no animation,
+   the cards are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .dash-rise {
+    animation: dash-reveal var(--motion-reveal-duration) var(--motion-reveal-ease) calc(var(--rise-i, 0) * 40ms) both;
+  }
+}
+
 /* J9: in dark mode the dashboard uses the night navy family (the landing
    globe's colour), not the warm dark of the landing page. Four steps,
    darkest first. */

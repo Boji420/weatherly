@@ -4,10 +4,23 @@
 // globals.css). The title is a real heading, so screen-reader users can
 // jump card to card.
 
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
+
+export type CardArea = "current" | "map" | "hourly" | "daily" | "air" | "wind" | "sun" | "details"
+
+// J10: on first load the cards rise and fade in one after another, 40ms
+// apart, in reading order. Each card gets its place in this list as
+// --rise-i; the CSS (.dash-rise in globals.css) turns it into a delay.
+// Only on first load: the cards stay mounted when the city changes, so
+// the animation does not replay.
+const RISE_ORDER: CardArea[] = ["current", "map", "hourly", "daily", "air", "wind", "sun", "details"]
+
+export function cardPlacement(area: CardArea): CSSProperties {
+  return { gridArea: area, "--rise-i": RISE_ORDER.indexOf(area) } as CSSProperties
+}
 
 type Props = {
-  area: "current" | "map" | "hourly" | "daily" | "air" | "wind" | "sun" | "details"
+  area: CardArea
   title?: string
   // Something on the right of the title row (e.g. the map's tabs).
   aside?: ReactNode
@@ -20,8 +33,8 @@ export function DashCard({ area, title, aside, className = "", children }: Props
   return (
     <section
       aria-labelledby={title ? headingId : undefined}
-      style={{ gridArea: area }}
-      className={`flex min-w-0 flex-col rounded-lg border border-dash-line bg-dash-card p-5 shadow-dash sm:p-6 ${className}`}
+      style={cardPlacement(area)}
+      className={`dash-rise flex min-w-0 flex-col rounded-lg border border-dash-line bg-dash-card p-5 shadow-dash sm:p-6 ${className}`}
     >
       {(title || aside) && (
         <div className="mb-4 flex items-center justify-between gap-3">
