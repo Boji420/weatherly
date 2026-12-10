@@ -115,7 +115,7 @@ export function SubmitButton({ label, pending }: { label: string; pending: boole
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="auth-button relative block h-11 w-full rounded-[8px] px-4 text-base font-medium text-background disabled:opacity-60"
+        className="auth-button relative block h-11 w-full rounded-[8px] px-4 text-base font-medium text-background disabled:opacity-60 dark:font-semibold"
       >
         {pending ? "Моля, изчакайте…" : label}
       </button>

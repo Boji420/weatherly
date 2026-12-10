@@ -85,7 +85,7 @@ export function BentoSection({ current, forecast, favourites, forecasts, air, is
       preview: <SearchDash width={340} fitHeight />,
       panel: {
         heading: "Намерете всеки град.",
-        text: "Започнете да пишете и Weatherly предлага градове още от първите букви — на български, от София до Сидни.",
+        text: "Започнете да пишете и Weatherly предлага градове, докато пишете — на български, от София до Сидни.",
         checklist: ["Подсказки, докато пишете", "Имена на градовете на български", "Работи с клавиатурата", "Ясно съобщение, ако град не е намерен"],
         visual: { tiles: [<SearchDash key="search" width={380} fill />, plovdiv && <NowDash city={plovdiv} width={300} fill />] },
       },

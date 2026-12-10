@@ -101,7 +101,12 @@ export function CurrentCard({ city, state, forecast, heldTempC, onRetry, saveBut
                       className={`flex items-start text-[88px] leading-none font-normal tracking-[-0.04em] tabular-nums transition-opacity motion-ui-slow sm:text-[104px] xl:text-[84px] min-[1440px]:text-[100px] ${data ? "" : "opacity-0"}`}
                     >
                       <RollingNumber value={Math.round(heldTempC)} />
-                      <span className="mt-[0.2em] ml-1 text-[0.32em] leading-none font-normal tracking-normal">°C</span>
+                      {/* The wrapper has the number's font size, so its top offset is in
+                          the number's em: it lines the °C up with the top of the
+                          digits (not the top of the line box). */}
+                      <span className="mt-[0.26em] ml-[0.04em] leading-none">
+                        <span className="block text-[0.32em] leading-none tracking-normal">°C</span>
+                      </span>
                     </span>
                   )}
                   {!data && (

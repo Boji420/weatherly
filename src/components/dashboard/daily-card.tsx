@@ -68,9 +68,9 @@ function DailyList({ forecast, nowTempC }: { forecast: ForecastResponse; nowTemp
               <span className="text-[11px] font-normal text-muted">{shortDate(day.date)}</span>
             </span>
             <DashWeatherIcon icon={day.icon} label={day.condition} size="sm" />
-            <span className="w-8 shrink-0 text-right text-muted tabular-nums">{degrees(low)}</span>
+            <span className="w-9 shrink-0 text-right text-muted tabular-nums">{degrees(low)}</span>
             <RangeBar start={start} width={Math.max(position(high) - start, 0.04)} dot={nowHere === null ? null : position(nowHere)} />
-            <span className="w-8 shrink-0 font-medium tabular-nums">{degrees(high)}</span>
+            <span className="w-9 shrink-0 font-medium tabular-nums">{degrees(high)}</span>
             <span className="flex w-10 shrink-0 items-center justify-end gap-0.5 text-[12px] text-muted tabular-nums">
               <DropIcon />
               {percent(day.maxPop)}
