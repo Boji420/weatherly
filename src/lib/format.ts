@@ -34,17 +34,6 @@ export function degrees(celsius: number): string {
   return withMinus(`${Math.round(celsius)}°`)
 }
 
-// "3,4°": one decimal, Bulgarian decimal comma (build spec Part F, item 8).
-// signDisplay "negative": a reading like -0.04 shows "0,0°", not "-0,0°".
-const temperatureOneDecimal = new Intl.NumberFormat("bg-BG", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-  signDisplay: "negative",
-})
-export function degreesOneDecimal(celsius: number): string {
-  return withMinus(`${temperatureOneDecimal.format(celsius)}°`)
-}
-
 // "8,2 м/с": Bulgarian decimal comma.
 export function windSpeed(metresPerSecond: number): string {
   return `${oneDecimal.format(metresPerSecond)} м/с`
@@ -63,6 +52,13 @@ export function percent(fraction: number): string {
 // "14:00 ч." in the city's local time.
 export function cityTime(unixSeconds: number, timezoneOffset: number): string {
   return timeFormat.format(new Date((unixSeconds + timezoneOffset) * 1000))
+}
+
+// "около 15:00" in the city's clock, but "около полунощ" for 00:00
+// ("около 00:00" reads like a machine; live review fix 3).
+export function aroundTime(unixSeconds: number, timezoneOffset: number): string {
+  const time = cityTime(unixSeconds, timezoneOffset)
+  return time === "00:00" ? "около полунощ" : `около ${time}`
 }
 
 // The city's local calendar date right now, "YYYY-MM-DD".

@@ -30,6 +30,10 @@ export function SiteFooter() {
           <Wordmark href="/" />
           <p className="type-body text-muted">Прогноза за времето за всеки град.</p>
           <p className="type-small text-muted">© 2026 Weatherly</p>
+          {/* The source code (live review fix 9). */}
+          <a href="https://github.com/Boji420/weatherly" className={linkClass}>
+            GitHub
+          </a>
         </div>
 
         {/* Phones: the three columns sit two per row under the wordmark. */}

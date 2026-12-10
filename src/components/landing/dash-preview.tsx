@@ -26,6 +26,7 @@ import { CurrentCard } from "@/components/dashboard/current-card"
 import { HourlyCard } from "@/components/dashboard/hourly-card"
 import { DailyCard } from "@/components/dashboard/daily-card"
 import { AirCard } from "@/components/dashboard/air-card"
+import { DetailsCard } from "@/components/dashboard/details-card"
 import { MyCities } from "@/components/dashboard/sidebar"
 import { SidebarGlobe } from "@/components/dashboard/sidebar-globe"
 import { CityChips } from "@/components/dashboard/city-chips"
@@ -63,15 +64,18 @@ function Cards({ active, children }: { active: LandingCity; children?: ReactNode
 
 // The desktop dashboard: sidebar (logo, "Моите градове", globe), the top
 // bar (search pill, the city and its clock), then current | hourly over
-// current | 5 days | air quality.
+// current | 5 days | air quality, with the details card under the current
+// card. The details card takes the bottom-left corner so the current card
+// is only as tall as its content (no empty band inside it; live review
+// fix 8).
 export function DesktopDash({ active, cities, air }: Props) {
   const { favorites, weather } = favouritesOf(cities)
   const grid: CSSProperties = {
     display: "grid",
     gap: 16,
     gridTemplateColumns: "34fr 40fr 26fr",
-    gridTemplateRows: "auto 1fr",
-    gridTemplateAreas: '"current hourly hourly" "current daily air"',
+    gridTemplateRows: "auto 1fr auto",
+    gridTemplateAreas: '"current hourly hourly" "current daily air" "details daily air"',
   }
   return (
     <FitScale width={DESKTOP_W} fitHeight grow>
@@ -96,7 +100,10 @@ export function DesktopDash({ active, cities, air }: Props) {
             </div>
           </header>
           <div className="min-h-0 flex-1" style={grid}>
-            <Cards active={active}>{air && <AirCard air={loaded(air)} onRetry={noop} />}</Cards>
+            <Cards active={active}>
+              {air && <AirCard air={loaded(air)} onRetry={noop} />}
+              <DetailsCard state={loaded(active.weather)} onRetry={noop} />
+            </Cards>
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@
 // and the sky ribbon behind it all.
 //
 // A server component. It is sent at once, without waiting for any
-// weather: the live line ("Сега в София · 3,4° · 14:32:07") arrives a
+// weather: the live line ("Сега в София · 3° · 14:32:07") arrives a
 // moment later, streamed in (landing-streams.tsx). Its line is reserved
 // from the start (one line high, empty), so nothing below it moves.
 //
@@ -11,7 +11,7 @@
 // empty (Part F, item 4): never a broken or made-up number.
 
 import type { ReactNode } from "react"
-import { degreesOneDecimal } from "@/lib/format"
+import { degrees } from "@/lib/format"
 import type { CurrentWeather } from "@/types/weather"
 import { SkyRibbon } from "./sky-ribbon"
 import { SofiaClock } from "./sofia-clock"
@@ -35,16 +35,12 @@ export function Hero({ liveLine, isLoggedIn }: HeroProps) {
 
           <h1 className="type-h1 headline-ink text-balance">
             Времето,{" "}
-            <span className="keyword-chip">
-              <span className="text-sky-gradient">ясно</span>
-            </span>{" "}
+            <span className="text-sky-gradient">ясно</span>{" "}
             и{" "}
-            <span className="keyword-chip">
-              <span className="text-sky-gradient">красиво</span>
-            </span>
-            ,{/* Desktop: break after the comma, keeping both chips on line
-                one. Phones: no forced break; text-balance evens the lines. */}
-            <br className="hidden sm:inline" /> за всеки град.
+            <span className="text-sky-gradient">красиво</span>
+            ,{/* Desktop: break after the comma, keeping both coloured words on
+                line one. Phones: no forced break; text-balance evens the lines. */}
+            <br className="hidden sm:inline" /> за&nbsp;всеки&nbsp;град.
           </h1>
 
           <p className="mt-6 max-w-[680px] type-lead text-pretty text-muted">
@@ -56,7 +52,7 @@ export function Hero({ liveLine, isLoggedIn }: HeroProps) {
             <CtaButtons isLoggedIn={isLoggedIn} />
           </div>
           {/* The action and its cost in the same frame. */}
-          {!isLoggedIn && <p className="mt-4 type-small text-muted">Безплатно, без карта</p>}
+          {!isLoggedIn && <p className="mt-4 type-small text-muted">Безплатно, без банкова карта</p>}
         </div>
       </div>
     </section>
@@ -67,7 +63,7 @@ export function Hero({ liveLine, isLoggedIn }: HeroProps) {
 export function HeroLiveLine({ sofia }: { sofia: CurrentWeather }) {
   return (
     <>
-      Сега в София · <span className="text-foreground">{degreesOneDecimal(sofia.tempC)}</span> ·{" "}
+      Сега в София · <span className="text-foreground">{degrees(sofia.tempC)}</span> ·{" "}
       <span className="text-foreground">
         <SofiaClock />
       </span>

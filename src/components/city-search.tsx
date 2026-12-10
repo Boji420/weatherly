@@ -14,6 +14,7 @@
 import { useEffect, useId, useState, type KeyboardEvent } from "react"
 import type { CitySearchResult } from "@/types/weather"
 import { errorMessageFor, GENERIC_ERROR_MESSAGE } from "@/lib/errors"
+import { countryName } from "@/lib/format"
 
 const DEBOUNCE_MS = 350
 
@@ -33,8 +34,14 @@ type View =
   | { status: "error"; message: string }
   | { status: "results"; cities: CitySearchResult[] }
 
+// "Пловдив, Пловдив, България": the country in Bulgarian (Intl), the
+// region only when it is written in Cyrillic. Open-Meteo has no Bulgarian
+// name for many foreign regions ("Masovian Voivodeship"), and a Latin
+// region in a Bulgarian line reads as a mistake (live review fix 4).
+const CYRILLIC = /[\u0400-\u04FF]/
 export function formatCity(city: CitySearchResult): string {
-  return [city.name, city.state, city.country].filter(Boolean).join(", ")
+  const region = city.state && CYRILLIC.test(city.state) ? city.state : undefined
+  return [city.name, region, countryName(city.country)].filter(Boolean).join(", ")
 }
 
 type Props = { onSelect: (city: CitySearchResult) => void }

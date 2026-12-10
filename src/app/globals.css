@@ -343,32 +343,6 @@
   color: transparent;
 }
 
-/* The keyword chip (Vantage), used on "ясно" and "красиво" in the hero
-   and "времето" in the final CTA. A word in sky-gradient letters, sitting
-   on a barely-there tinted pill with hairlines above and below.
-   All sizes are in em, so the chip scales with whatever heading it is in.
-   The negative side margin cancels the side padding (almost exactly), so
-   the word keeps its place in the sentence and only the tint spills out. */
-@utility keyword-chip {
-  display: inline-grid;
-  border-radius: 0.3125em;
-  padding: 0.015625em 0.25em;
-  margin: 0 -0.3125em;
-  border-block: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  background-image:
-    radial-gradient(
-      ellipse at 15% 0%,
-      color-mix(in srgb, var(--sky-peach) 8%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse at 85% 100%,
-      color-mix(in srgb, var(--sky-blue) 7%, transparent),
-      transparent 70%
-    );
-  font-weight: 500;
-}
-
 /* --------------------------------------------------------------------------
    6. Motion classes (spec A5). Each one sets a transition's duration AND
    curve from one token: `transition-transform motion-grow`.

@@ -38,7 +38,7 @@ const TYPE_SCALE = [
   { token: "type-lead", spec: "20/1.375 · mobile 17/1.4 · 500 · -0.02em", className: "type-lead text-muted", sample: "Текущото време, следващите 24 часа и 5 дни напред — плюс любимите Ви градове, запазени в акаунта Ви." },
   { token: "type-body-lg", spec: "18/1.375 · mobile 16/1.4 · 500 · -0.02em", className: "type-body-lg text-muted", sample: "Любимите Ви градове са защитени на ниво база данни — всеки потребител вижда само своите." },
   { token: "type-body", spec: "16/1.5 · 400 · 0", className: "type-body", sample: "Запазвайте любимите си градове и ги намирайте при всяко влизане." },
-  { token: "type-small", spec: "14/1.5 · 500 · 0", className: "type-small text-muted", sample: "Безплатно, без карта" },
+  { token: "type-small", spec: "14/1.5 · 500 · 0", className: "type-small text-muted", sample: "Безплатно, без банкова карта" },
   { token: "type-eyebrow", spec: "13 · 600 · +0.06em · uppercase", className: "type-eyebrow text-muted", sample: "Следващите 24 часа" },
 ] as const
 
@@ -211,7 +211,7 @@ function ThemePanel({ theme }: { theme: "light" | "dark" }) {
           Една прогноза, която се чете с един поглед.{" "}
           <span className="text-tone-2">Температура, валежи и вятър — събрани на едно място.</span>
         </p>
-        <p className="type-small text-muted">Безплатно, без карта</p>
+        <p className="type-small text-muted">Безплатно, без банкова карта</p>
         <p className="type-small text-accent">Отворете таблото →</p>
       </div>
 

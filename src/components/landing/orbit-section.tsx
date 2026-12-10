@@ -21,7 +21,7 @@
 import type { ReactNode } from "react"
 import type { CityWeather } from "@/lib/landing-data"
 import type { CurrentWeather, ForecastResponse } from "@/types/weather"
-import { cityTime, cityToday, degrees, percent } from "@/lib/format"
+import { aroundTime, cityToday, degrees, percent } from "@/lib/format"
 import { Reveal } from "@/components/reveal"
 import { revealStaggerMs } from "@/lib/motion"
 import { OrbitStage, type OrbitScenario } from "./orbit-stage"
@@ -96,7 +96,7 @@ function toScenario(name: string, weather: CurrentWeather, forecast: ForecastRes
   if (next) {
     answer =
       next.maxPop >= RAIN_THRESHOLD
-        ? `Да — до ${percent(next.maxPop)} вероятност около ${cityTime(next.maxPopTime, offset)}.`
+        ? `Да — до ${percent(next.maxPop)} вероятност ${aroundTime(next.maxPopTime, offset)}.`
         : `Не — утре е сухо, до ${degrees(next.maxC)}.`
   }
 
