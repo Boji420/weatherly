@@ -15,7 +15,7 @@
 
 import { useCallback, useOptimistic, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
+import type { AirQuality, CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
 import type { SavedFavorite } from "@/types/database"
 import { removeFavorite } from "@/app/dashboard/actions"
 import { useApi } from "@/lib/use-api"
@@ -28,7 +28,9 @@ import { Sidebar } from "@/components/dashboard/sidebar"
 import { TopBar } from "@/components/dashboard/top-bar"
 import { CityChips } from "@/components/dashboard/city-chips"
 import { CurrentCard } from "@/components/dashboard/current-card"
-import { DailySection, HourlySection } from "@/components/dashboard/forecast-sections"
+import { HourlyCard } from "@/components/dashboard/hourly-card"
+import { DailyCard } from "@/components/dashboard/daily-card"
+import { AirCard } from "@/components/dashboard/air-card"
 import { DetailTilesGrid } from "@/components/dashboard/detail-tiles-grid"
 
 // Shown on first load so the dashboard is never empty.
@@ -61,6 +63,9 @@ export function WeatherDashboard({ favorites, email }: Props) {
   const coords = new URLSearchParams({ lat: String(city.lat), lon: String(city.lon) })
   const current = useApi<CurrentWeather>(`/api/weather?${coords}`)
   const forecast = useApi<ForecastResponse>(`/api/forecast?${coords}`)
+  // Air quality has its own request (spec J0, J11): if it fails, only its
+  // card shows an error.
+  const air = useApi<AirQuality>(`/api/air?${coords}`)
 
   // The last reading that arrived, for any city: keeps the big number
   // rolling from the old value to the new one during a switch. (React's
@@ -143,12 +148,9 @@ export function WeatherDashboard({ favorites, email }: Props) {
           <div style={{ gridArea: "map" }} className="min-w-0">
             <WeatherMap lat={city.lat} lon={city.lon} />
           </div>
-          <div style={{ gridArea: "hourly" }} className="min-w-0">
-            <HourlySection forecast={forecast.state} current={current.state} onRetry={forecast.retry} />
-          </div>
-          <div style={{ gridArea: "daily" }} className="min-w-0">
-            <DailySection forecast={forecast.state} current={current.state} onRetry={forecast.retry} />
-          </div>
+          <HourlyCard forecast={forecast.state} cityKey={`${city.lat},${city.lon}`} onRetry={forecast.retry} />
+          <DailyCard forecast={forecast.state} current={current.state} onRetry={forecast.retry} />
+          <AirCard air={air.state} onRetry={air.retry} />
           <div style={{ gridArea: "details" }} className="min-w-0">
             <DetailTilesGrid state={current.state} onRetry={current.retry} revealFromMs={0} />
           </div>

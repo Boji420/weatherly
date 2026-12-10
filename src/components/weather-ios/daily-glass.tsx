@@ -71,30 +71,40 @@ export function DailyRows({ days, nowTempC, timezoneOffset, count, size }: Omit<
             <span className={`${s.day} font-medium`}>{isToday ? "Днес" : weekdayShort(day.date)}</span>
             <WeatherIcon icon={day.icon} label={day.condition} className={s.icon} />
             <span className={`${s.num} text-right font-medium text-muted`}>{degrees(low)}</span>
-            <span className="relative h-1.5 flex-1 rounded-pill bg-foreground/10">
-              <span
-                className="absolute inset-y-0 rounded-pill"
-                style={{
-                  left: `${start * 100}%`,
-                  width: `${width * 100}%`,
-                  // The full cold->warm gradient, stretched to the whole
-                  // track and shifted so this bar shows its own slice.
-                  backgroundImage: "var(--temp-gradient)",
-                  backgroundSize: `${100 / width}% 100%`,
-                  backgroundPosition: width < 1 ? `${(start / (1 - width)) * 100}% 0` : "0 0",
-                }}
-              />
-              {nowHere !== null && (
-                <span
-                  className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-background ring-1 ring-foreground/30"
-                  style={{ left: `${position(nowHere) * 100}%` }}
-                />
-              )}
-            </span>
+            <RangeBar start={start} width={width} dot={nowHere === null ? null : position(nowHere)} />
             <span className={`${s.num} font-medium`}>{degrees(high)}</span>
           </li>
         )
       })}
     </ol>
+  )
+}
+
+// One day's bar on the shared track (explained at the top of this file).
+// start and width are fractions of the track (0..1); dot is where today's
+// current temperature sits, or null for no dot. Also used by the
+// dashboard's 5-day card.
+export function RangeBar({ start, width, dot }: { start: number; width: number; dot: number | null }) {
+  return (
+    <span className="relative h-1.5 flex-1 rounded-pill bg-foreground/10">
+      <span
+        className="absolute inset-y-0 rounded-pill"
+        style={{
+          left: `${start * 100}%`,
+          width: `${width * 100}%`,
+          // The full cold->warm gradient, stretched to the whole track and
+          // shifted so this bar shows its own slice.
+          backgroundImage: "var(--temp-gradient)",
+          backgroundSize: `${100 / width}% 100%`,
+          backgroundPosition: width < 1 ? `${(start / (1 - width)) * 100}% 0` : "0 0",
+        }}
+      />
+      {dot !== null && (
+        <span
+          className="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-background ring-1 ring-foreground/30"
+          style={{ left: `${dot * 100}%` }}
+        />
+      )}
+    </span>
   )
 }

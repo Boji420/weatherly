@@ -1529,3 +1529,34 @@ section:has(.globe-stage[data-paused]) :is(.star, .shooting-star) {
     animation: none;
   }
 }
+
+/* J7: the hourly curve draws itself in, left to right (draw-chart token),
+   whenever it is (re)drawn: first load and every city switch. */
+@keyframes hourly-curve-draw {
+  from {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  to {
+    clip-path: inset(-8px -8px -8px -8px);
+  }
+}
+.hourly-curve {
+  animation: hourly-curve-draw var(--motion-draw-chart-duration) var(--motion-draw-chart-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hourly-curve {
+    animation: none;
+  }
+}
+
+/* J7: air quality levels 1-5 (OpenWeatherMap's index), green -> red.
+   Used for a dot, the sparkline and a light tint behind the badge; the
+   text itself is always the normal text colour, so contrast never
+   depends on the level. Same in both themes. */
+:root {
+  --aqi-1: #22c55e;
+  --aqi-2: #a3c635;
+  --aqi-3: #eab308;
+  --aqi-4: #f97316;
+  --aqi-5: #ef4444;
+}
