@@ -12,6 +12,7 @@
 import type { CSSProperties } from "react"
 import { Reveal } from "@/components/reveal"
 import { RollingNumber } from "@/components/rolling-number"
+import { seededRandom } from "@/lib/seeded-random"
 
 const STATS = [
   { value: 24, suffix: undefined, label: "часа почасова прогноза" },
@@ -94,16 +95,4 @@ function StarField() {
       <span className="shooting-star absolute top-[14%] left-[62%]" />
     </div>
   )
-}
-
-// A tiny repeatable random-number generator (mulberry32): the same seed
-// always gives the same sequence, unlike Math.random().
-function seededRandom(seed: number): () => number {
-  let state = seed
-  return () => {
-    state = (state + 0x6d2b79f5) | 0
-    let t = Math.imul(state ^ (state >>> 15), 1 | state)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
 }

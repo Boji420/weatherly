@@ -964,3 +964,136 @@ body {
     opacity: 1;
   }
 }
+
+/* --------------------------------------------------------------------------
+   16. The dashboard (stage 12; spec DESIGN DIRECTION "Dashboard" + Part C)
+   -------------------------------------------------------------------------- */
+
+/* On the dashboard every card sits on a coloured sky, not on white. So
+   inside .dash the glass is a little whiter in light mode (spec: "whiter
+   glass") and the secondary text a little stronger, so small grey labels
+   stay readable on top of any sky. Same token names, scoped to the
+   dashboard only: the landing page is unchanged. */
+.dash {
+  --glass: rgba(255, 255, 255, 0.62);
+  --muted: rgba(4, 4, 6, 0.68);
+}
+.dark .dash {
+  --glass: rgba(27, 25, 19, 0.5);
+  --muted: rgba(237, 236, 236, 0.72);
+}
+
+:root {
+  /* The sky before the first reading arrives (or after an error): a calm
+     blue-grey that belongs to no particular weather. */
+  --ios-sky-neutral: linear-gradient(180deg, #4f6684, #93a6bd);
+  /* A soft navy shade over the TOP of the sky, where the white city name
+     and temperature sit, so they stay readable on pale skies (snow, fog,
+     a bright clear day). It fades out further down. */
+  --dash-sky-shade: linear-gradient(
+    180deg,
+    rgba(13, 23, 56, 0.3) 0%,
+    rgba(13, 23, 56, 0.16) 45%,
+    rgba(13, 23, 56, 0.04) 100%
+  );
+}
+.dark {
+  /* Dark mode: the same sky, deeper all over (spec: "deeper sky
+     gradients"). The page colour at 35% on top of it. */
+  --dash-sky-shade: linear-gradient(
+    180deg,
+    rgba(20, 18, 11, 0.45),
+    rgba(20, 18, 11, 0.3)
+  );
+}
+
+/* A new sky fades in over the old one when the city changes. */
+@keyframes sky-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.sky-fade-in {
+  animation: sky-fade-in var(--motion-crossfade-duration) var(--motion-crossfade-ease) both;
+}
+
+/* Clouds: big soft white ovals drifting slowly sideways and back. */
+@keyframes cloud-drift {
+  from {
+    translate: -6vw 0;
+  }
+  to {
+    translate: 6vw 0;
+  }
+}
+.sky-cloud {
+  position: absolute;
+  background-image: radial-gradient(closest-side, var(--on-sky), transparent);
+  animation: cloud-drift var(--cloud-duration) var(--motion-drift-ease) var(--cloud-delay) infinite alternate;
+  will-change: translate;
+}
+
+/* Rain: thin streaks falling from above the screen to below it, slightly
+   slanted. Each streak has its own speed and start time. */
+@keyframes rain-fall {
+  from {
+    translate: 0 -20vh;
+  }
+  to {
+    translate: -8vh 110vh;
+  }
+}
+.rain-drop {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  rotate: 4deg;
+  background-image: linear-gradient(transparent, color-mix(in srgb, var(--on-sky) 55%, transparent));
+  animation: rain-fall var(--drop-duration) linear var(--drop-delay) infinite;
+  will-change: translate;
+}
+
+/* Snow: small soft dots falling slowly, drifting a little to one side. */
+@keyframes snow-fall {
+  from {
+    translate: 0 -5vh;
+  }
+  to {
+    translate: var(--flake-sway) 105vh;
+  }
+}
+.snow-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background-color: var(--on-sky);
+  animation: snow-fall var(--flake-duration) linear var(--flake-delay) infinite;
+  will-change: translate;
+}
+
+/* Reduced motion: the sky is a still picture. Clouds and stars stay where
+   they are; falling rain and snow are left out (a frozen streak would
+   look like a scratch on the screen). */
+@media (prefers-reduced-motion: reduce) {
+  .sky-cloud {
+    animation: none;
+  }
+  .rain-drop,
+  .snow-flake {
+    display: none;
+  }
+}
+
+/* First load: each card fades up into place, one after another (reveal
+   token + --reveal-delay). It is put on the glass card ITSELF, never on a
+   wrapper: a see-through wrapper would cut the card off from the sky
+   behind it, and the frosted blur would only appear at the very end. */
+@keyframes dash-reveal {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+.dash-reveal {
+  animation: dash-reveal var(--motion-reveal-duration) var(--motion-reveal-ease) var(--reveal-delay, 0ms) both;
+}

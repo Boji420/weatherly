@@ -1,6 +1,6 @@
 "use client"
 
-// The save button on the current-weather card. A toggle:
+// The save button under the city's temperature. A toggle:
 //   not saved -> "☆ Запази"  -> click saves    (addFavorite)
 //   saved     -> "★ Запазен" -> click removes  (removeFavorite, same as ×)
 //
@@ -45,20 +45,22 @@ export function SaveFavoriteButton({ city, savedId }: Props) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-center gap-1.5">
       <button
         type="button"
         onClick={handleClick}
         disabled={isPending}
         // Says what a click will DO, for screen readers.
         aria-label={saved ? `Премахни ${city.name} от любими` : `Запази ${city.name} в любими`}
-        className="flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1.5 text-sm font-medium hover:bg-surface disabled:cursor-wait disabled:opacity-60"
+        // A glass pill on the sky (stage 12). On hover (mouse only, that
+        // is how Tailwind 4's hover: works) the fill gets more solid.
+        className="glass flex h-9 items-center gap-1.5 rounded-pill px-4 text-sm font-medium text-foreground transition-colors motion-ui hover:bg-background/80 disabled:cursor-wait disabled:opacity-60"
       >
         <StarIcon filled={saved} />
         {isPending ? "Моля, изчакайте…" : saved ? "Запазен" : "Запази"}
       </button>
       {message && (
-        <p role="status" className="text-right text-xs">
+        <p role="status" className="glass rounded-pill px-3 py-1 text-center text-xs text-foreground">
           {message}
         </p>
       )}

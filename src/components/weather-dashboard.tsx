@@ -16,13 +16,15 @@ import { useState } from "react"
 import type { CitySearchResult, CurrentWeather, ForecastResponse } from "@/types/weather"
 import type { SavedFavorite } from "@/types/database"
 import { useApi } from "@/lib/use-api"
+import { skyFor } from "@/lib/sky"
 import { CitySearch } from "@/components/city-search"
-import { CurrentWeatherCard } from "@/components/current-weather-card"
 import { HourlyStrip } from "@/components/hourly-strip"
 import { DailyForecast } from "@/components/daily-forecast"
 import { FavoritesList } from "@/components/favorites-list"
 import { SaveFavoriteButton } from "@/components/save-favorite-button"
 import { WeatherMap } from "@/components/weather-map"
+import { SkyBackground } from "@/components/dashboard/sky-background"
+import { DashboardHero } from "@/components/dashboard/dashboard-hero"
 
 // Shown on first load so the dashboard is never empty.
 const DEFAULT_CITY: CitySearchResult = {
@@ -39,18 +41,45 @@ type Props = {
 }
 
 export function WeatherDashboard({ favorites }: Props) {
-  // The one piece of shared state. The search box is the only thing that
-  // changes it; everything below is derived from it.
+  // The one piece of shared state. The search box and the favourites
+  // change it; everything below is derived from it.
   const [city, setCity] = useState<CitySearchResult>(DEFAULT_CITY)
 
   // A new city means new URLs, and new URLs mean new requests. Both start
-  // at once, so all sections show their skeletons together during a switch.
-  // Two requests, not one: if one fails, only its own sections show an error.
+  // at once. Two requests, not one: if one fails, only its own sections
+  // show an error.
   const coords = new URLSearchParams({ lat: String(city.lat), lon: String(city.lon) })
   const current = useApi<CurrentWeather>(`/api/weather?${coords}`)
   // One forecast request feeds two sections: the hourly strip and the
   // 5-day list are both derived from the same 40 readings.
   const forecast = useApi<ForecastResponse>(`/api/forecast?${coords}`)
+
+  // The last reading that arrived, for any city. It is NOT shown as data
+  // while a new city loads (useApi says "loading" at once); it only keeps
+  // two things steady during the switch: the sky stays the old one until
+  // the new one can fade in, and the big number can roll from the old
+  // value to the new one. (Remembering a value from an earlier render by
+  // updating state during render is React's documented pattern for this.)
+  const [lastReading, setLastReading] = useState<CurrentWeather | null>(null)
+  if (current.state.status === "loaded" && current.state.data !== lastReading) {
+    setLastReading(current.state.data)
+  }
+
+  // A failed reading gets the neutral sky, never the previous city's.
+  const sky = current.state.status !== "error" && lastReading ? skyFor(lastReading.icon) : null
+  const heldTempC = current.state.status === "error" ? null : (lastReading?.tempC ?? null)
+
+  // Today's high and low: the forecast for today, widened to include the
+  // current reading (the forecast for "today" only covers hours still to
+  // come, so it can miss this morning's low or this afternoon's high).
+  const today = forecast.state.status === "loaded" ? forecast.state.data.daily[0] : undefined
+  const range =
+    current.state.status === "loaded" && today
+      ? {
+          highC: Math.max(current.state.data.tempC, today.maxC),
+          lowC: Math.min(current.state.data.tempC, today.minC),
+        }
+      : null
 
   // Is the displayed city saved? Same rule as the database's unique
   // constraint: name + country. The id is what the button needs to remove it.
@@ -59,12 +88,15 @@ export function WeatherDashboard({ favorites }: Props) {
   )
 
   return (
-    <div className="flex flex-col gap-6">
+    // .dash: the dashboard's own glass and text strengths (globals.css 16).
+    <div className="dash flex flex-col gap-4 sm:gap-5">
+      <SkyBackground sky={sky} />
       <CitySearch onSelect={setCity} />
-      <FavoritesList favorites={favorites} selected={city} onSelect={setCity} />
-      <CurrentWeatherCard
+      <DashboardHero
         city={city}
         state={current.state}
+        heldTempC={heldTempC}
+        range={range}
         onRetry={current.retry}
         action={
           // key: a new city gets a fresh button, so an old message
@@ -72,6 +104,7 @@ export function WeatherDashboard({ favorites }: Props) {
           <SaveFavoriteButton key={`${city.lat},${city.lon}`} city={city} savedId={savedFavorite?.id ?? null} />
         }
       />
+      <FavoritesList favorites={favorites} selected={city} onSelect={setCity} />
       <HourlyStrip state={forecast.state} onRetry={forecast.retry} />
       <DailyForecast state={forecast.state} onRetry={forecast.retry} />
       <WeatherMap lat={city.lat} lon={city.lon} />
