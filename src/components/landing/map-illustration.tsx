@@ -12,9 +12,11 @@
 //   14), with brighter streaks riding on them. The whole layer drifts
 //   east with a transform only (CSS, .map-wind-flow) and stops under
 //   reduced motion.
-// In the bento card it is a still picture on "Валежи" (no tabs: the card
-// itself is a button). In the map panel the tabs work (aria-pressed),
-// and the layers cross-fade (opacity).
+// In the bento card it is a still picture: the dots, the soft lines and
+// the city pins only. No rain areas there (live review: on a small card
+// they read as real radar data), and no tabs (the card itself is a
+// button). In the map panel the tabs work (aria-pressed), and the layers
+// cross-fade (opacity). Both carry the "Илюстрация" caption.
 
 import { useId, useState } from "react"
 import type { CityWeather } from "@/lib/landing-data"
@@ -105,11 +107,13 @@ export function MapIllustration({ cities, interactive = false }: { cities: CityW
             <path d="M-20 300 C 240 250, 440 360, 700 300 S 1020 240, 1220 290" />
             <path d="M-20 390 C 260 350, 520 430, 760 380 S 1060 340, 1220 370" />
           </g>
-          <g filter={`url(#map-ragged-${uid})`}>
-            <ellipse cx="330" cy="170" rx="170" ry="95" fill={`url(#map-rain-${uid})`} />
-            <ellipse cx="640" cy="120" rx="130" ry="70" fill={`url(#map-rain-${uid})`} />
-            <ellipse cx="930" cy="330" rx="190" ry="90" fill={`url(#map-rain-${uid})`} />
-          </g>
+          {interactive && (
+            <g filter={`url(#map-ragged-${uid})`}>
+              <ellipse cx="330" cy="170" rx="170" ry="95" fill={`url(#map-rain-${uid})`} />
+              <ellipse cx="640" cy="120" rx="130" ry="70" fill={`url(#map-rain-${uid})`} />
+              <ellipse cx="930" cy="330" rx="190" ry="90" fill={`url(#map-rain-${uid})`} />
+            </g>
+          )}
         </g>
 
         {/* Only drawn while visible: a hidden layer must not keep moving. */}
@@ -145,25 +149,23 @@ export function MapIllustration({ cities, interactive = false }: { cities: CityW
       </svg>
 
       {interactive && (
-        <>
-          <div role="group" aria-label="Илюстрация" className="absolute top-4 left-4 flex gap-1 rounded-pill bg-night/55 p-1 backdrop-blur-sm sm:top-5 sm:left-5">
-            {LAYERS.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={layer === name}
-                onClick={() => setLayer(name)}
-                className="rounded-pill px-3.5 py-1.5 text-[13px] font-semibold text-on-sky transition-colors motion-ui aria-pressed:bg-on-sky aria-pressed:text-night"
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <p className="absolute bottom-4 left-4 rounded-pill bg-night/55 px-3 py-1 text-[12px] font-medium text-on-sky sm:bottom-5 sm:left-5">
-            Илюстрация
-          </p>
-        </>
+        <div role="group" aria-label="Илюстрация" className="absolute top-4 left-4 flex gap-1 rounded-pill bg-night/55 p-1 backdrop-blur-sm sm:top-5 sm:left-5">
+          {LAYERS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={layer === name}
+              onClick={() => setLayer(name)}
+              className="rounded-pill px-3.5 py-1.5 text-[13px] font-semibold text-on-sky transition-colors motion-ui aria-pressed:bg-on-sky aria-pressed:text-night"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       )}
+      <p className="absolute bottom-4 left-4 rounded-pill bg-night/55 px-3 py-1 text-[12px] font-medium text-on-sky sm:bottom-5 sm:left-5">
+        Илюстрация
+      </p>
     </div>
   )
 }
