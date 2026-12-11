@@ -30,6 +30,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Weatherly",
+  // The search-result snippet (BULGARIAN-COPY.md, "Мета описание").
+  description:
+    "Weatherly — времето за всеки град: текущо време, прогноза за 24 часа и 5 дни, любими градове и карта. Безплатно и на български.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
