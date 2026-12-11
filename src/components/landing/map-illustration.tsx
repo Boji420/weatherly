@@ -2,8 +2,14 @@
 
 // The drawn weather map on the landing (Part F item 9, spec K). NOT the
 // Ventusky map, which is far too heavy for the landing page: a picture
-// of the idea, with the three example cities and their live temperatures
-// placed roughly where they are on a real map.
+// of the idea, with the three example cities and their live temperatures.
+//
+// The base is a real map: the outlines of Bulgaria and its neighbours
+// from Natural Earth (public domain), turned once into SVG paths in
+// bulgaria-map-data.ts. No map library runs in the browser. Bulgaria is
+// filled with dots like the globe, the neighbours are fainter, and the
+// sea is the darker area around them, so the coastline shows. The pins
+// sit at each city's real coordinates in the same projection.
 //
 // Three layers, like the dashboard's map:
 // - Температура: a warm-to-cool colour field (south warm, north cool);
@@ -21,18 +27,14 @@
 import { useId, useState } from "react"
 import type { CityWeather } from "@/lib/landing-data"
 import { degrees } from "@/lib/format"
+import { BULGARIA_PATH, MAP_PINS, NEIGHBOURS_PATH } from "./bulgaria-map-data"
 
 const LAYERS = ["Температура", "Валежи", "Вятър"] as const
 type Layer = (typeof LAYERS)[number]
 
 // "slice" crops it like a photo on narrow screens instead of squashing
-// it. The cluster stays inside the middle ~420 units, still visible on a
+// it. Bulgaria stays inside the middle ~420 units, still visible on a
 // phone after the crop.
-const MAP_CITIES = [
-  { name: "София", x: 440, y: 250 },
-  { name: "Пловдив", x: 515, y: 302 },
-  { name: "Варна", x: 680, y: 214 },
-]
 
 // Wind: each streamline is a gentle wave across the map, y = y0 +
 // A·sin(2πx/400 + phase). Every wave repeats each 400 units, and the
@@ -74,8 +76,9 @@ export function MapIllustration({ cities, interactive = false }: { cities: CityW
     <div className="absolute inset-0">
       <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="size-full">
         <defs>
-          <pattern id={`map-dots-${uid}`} width="22" height="22" patternUnits="userSpaceOnUse">
-            <circle cx="11" cy="11" r="1.2" style={{ fill: "var(--on-sky)" }} opacity="0.12" />
+          {/* Dot matrix, like the globe: one small light dot per cell. */}
+          <pattern id={`map-dots-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="1.6" style={{ fill: "var(--on-sky)" }} />
           </pattern>
           <radialGradient id={`map-rain-${uid}`}>
             <stop offset="0%" style={{ stopColor: "var(--sky-blue)" }} stopOpacity="0.55" />
@@ -94,7 +97,15 @@ export function MapIllustration({ cities, interactive = false }: { cities: CityW
           </filter>
         </defs>
 
-        <rect width="1200" height="440" fill={`url(#map-dots-${uid})`} />
+        {/* Base map. Sea: the darker area everywhere. Land is drawn over
+            it slightly lighter, with a thin outline, so the coast shows. */}
+        <rect width="1200" height="440" style={{ fill: "var(--night)" }} fillOpacity="0.35" />
+        <g style={{ stroke: "var(--on-sky)" }} strokeLinejoin="round">
+          <path d={NEIGHBOURS_PATH} style={{ fill: "var(--on-sky)" }} fillOpacity="0.05" strokeOpacity="0.22" strokeWidth="1" />
+          <path d={NEIGHBOURS_PATH} fill={`url(#map-dots-${uid})`} stroke="none" opacity="0.14" />
+          <path d={BULGARIA_PATH} style={{ fill: "var(--on-sky)" }} fillOpacity="0.08" strokeOpacity="0.6" strokeWidth="1.5" />
+          <path d={BULGARIA_PATH} fill={`url(#map-dots-${uid})`} stroke="none" opacity="0.7" />
+        </g>
 
         <g className="map-layer" style={show("Температура")}>
           <rect width="1200" height="440" fill={`url(#map-heat-${uid})`} />
@@ -130,17 +141,21 @@ export function MapIllustration({ cities, interactive = false }: { cities: CityW
           </g>
         )}
 
-        {MAP_CITIES.map((spot) => {
+        {MAP_PINS.map((spot) => {
           const city = cities.find((entry) => entry.name === spot.name)
           if (!city) return null
           const label = `${spot.name} ${degrees(city.weather.tempC)}`
           const width = label.length * 8.6 + 24
+          // Varna is on the coast near the edge: its label goes on the left
+          // of the pin, so the phone crop does not cut it off.
+          const left = spot.x > 700
+          const pillX = left ? spot.x - 16 - width : spot.x + 16
           return (
             <g key={spot.name}>
               <circle cx={spot.x} cy={spot.y} r="5" style={{ fill: "var(--on-sky)" }} />
               <circle cx={spot.x} cy={spot.y} r="11" fill="none" style={{ stroke: "var(--on-sky)" }} strokeOpacity="0.4" />
-              <rect x={spot.x + 16} y={spot.y - 15} width={width} height="30" rx="15" style={{ fill: "var(--on-sky)" }} fillOpacity="0.16" />
-              <text x={spot.x + 28} y={spot.y + 5} fontSize="15" fontWeight="600" style={{ fill: "var(--on-sky)" }}>
+              <rect x={pillX} y={spot.y - 15} width={width} height="30" rx="15" style={{ fill: "var(--on-sky)" }} fillOpacity="0.16" />
+              <text x={pillX + 12} y={spot.y + 5} fontSize="15" fontWeight="600" style={{ fill: "var(--on-sky)" }}>
                 {label}
               </text>
             </g>
